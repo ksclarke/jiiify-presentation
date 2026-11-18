@@ -49,7 +49,14 @@ Tests, `src/test/java/info/freelibrary/iiif/presentation/v3/jsonb/`:
 
 Other touched files: `pom.xml` (optional `io.avaje:avaje-jsonb` dependency with a version property; no annotation processor configured yet — note the `native` profile overrides `annotationProcessorPaths`, so the generator must be added there too).
 
-### Next step: motivation-dispatched annotation adapters
+### Done: motivation-dispatched annotation adapters
+
+- `AnnotationAdapter` reads the `target` through `TargetAdapter`, collects the other fields as trees, then `AnnotationFactory` resolves the motivation and populates the object. `AnnotationClasses` maps each purpose to its class. `AnnotationBodies` binds bodies by type, `AnnotationWriter` writes fields in Jackson's order.
+- Findings: `JsonWriter.rawValue` corrupts non-ASCII text, so `JacksonBridgeAdapter.writeRaw` now writes the bridged tree through the typed avaje writer (`writeTree`). The round trip was lossy until that fix.
+- Jackson drops `TimeMode` values it does not know (for example `trim-start`), and the avaje adapter does the same. Jackson's `ACCEPT_SINGLE_VALUE_AS_ARRAY` leniency is kept where the spike reads arrays.
+- The next stage is generated adapters for the plain model beans (below). The annotation adapter still bridges `label`, `stylesheet`, `seeAlso` and `textGranularity` through Jackson.
+
+### Next step (historical notes, now done)
 
 - Goal: an avaje adapter for annotations that picks the class from `motivation` (painting, supplementing, other `WebAnnotation`s) and reads straight from the stream, without the tree-then-`convertValue` round trip the Jackson code uses.
 - Copy behaviour from the Jackson classes in `src/main/java/info/freelibrary/iiif/presentation/v3/utils/json/`: `AnnotationDeserializer`, `CanvasAnnotationDeserializer`, `WebAnnotationDeserializer` (reading) and `PaintingAnnotationSerializer`, `SupplementingAnnotationSerializer`, `WebAnnotationSerializer` (writing). Reuse `TargetAdapter` for `target`; bridge `body` and other unported types through `JacksonBridgeAdapter`.
@@ -62,7 +69,7 @@ Other touched files: `pom.xml` (optional `io.avaje:avaje-jsonb` dependency with 
 - [x] Add a JSONB facade and a temporary Jackson bridge.
 - [x] Implement `PartOf` and `Target` adapters, including URI links and context-free embedded `partOf` resources.
 - [x] Add cookbook fragment parity/fidelity tests and representative edge-case tests (all 9 pass; run with `mvnd test -Dtest='info.freelibrary.iiif.presentation.v3.jsonb.*Test'`). Full `mvnd verify` (1,403 tests, Checkstyle, PMD) passes.
-- [ ] Add motivation-dispatched annotation adapters.
+- [x] Add motivation-dispatched annotation adapters (`AnnotationAdapter`; parity with Jackson for every cookbook annotation, checked by `CookbookAnnotationTest`). Full `mvnd -B verify -Dgpg.skip` passes: 1,411 tests, 0 Checkstyle violations.
 - [ ] Add generated adapters for ordinary model beans using `@Json.Import`/mix-ins.
 - [ ] Run selected whole-cookbook round trips.
 - [ ] Benchmark on the JVM and native-image builds; compare native reflection metadata and binary size.

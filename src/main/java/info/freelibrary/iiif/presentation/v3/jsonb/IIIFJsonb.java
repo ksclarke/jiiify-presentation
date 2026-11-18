@@ -2,6 +2,7 @@ package info.freelibrary.iiif.presentation.v3.jsonb;
 
 import io.avaje.jsonb.Jsonb;
 
+import info.freelibrary.iiif.presentation.v3.Annotation;
 import info.freelibrary.iiif.presentation.v3.annotation.Target;
 import info.freelibrary.iiif.presentation.v3.properties.PartOf;
 
@@ -51,6 +52,7 @@ public final class IIIFJsonb {
         return Jsonb.builder()
                 .add(PartOf.class, new PartOfAdapter(aUseURIs))
                 .add(Target.class, jsonb -> new TargetAdapter(jsonb, aUseURIs))
+                .add(Annotation.class, jsonb -> new AnnotationAdapter(jsonb, aUseURIs))
                 .build();
     }
 }

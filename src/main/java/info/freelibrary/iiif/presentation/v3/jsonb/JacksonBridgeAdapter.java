@@ -1,6 +1,9 @@
 package info.freelibrary.iiif.presentation.v3.jsonb;
 
+import java.io.IOException;
 import java.math.BigDecimal;
+import java.util.Iterator;
+import java.util.Map;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -167,9 +170,49 @@ public final class JacksonBridgeAdapter<T> implements JsonAdapter<T> {
                 .forType(aValue.getClass()).withAttribute(JSON.URI_LINKS, aUseURIs);
 
         try {
-            aWriter.rawValue(objectWriter.writeValueAsString(aValue));
-        } catch (final JsonProcessingException details) {
+            writeTree(aWriter, JSON.readTree(objectWriter.writeValueAsString(aValue)));
+        } catch (final IOException details) {
             throw new IllegalStateException(details);
+        }
+    }
+
+    /**
+     * Writes a Jackson tree with the typed avaje writer methods. Unlike {@code rawValue}, this keeps non-ASCII text
+     * intact.
+     *
+     * @param aWriter An avaje JSON writer
+     * @param aNode A Jackson tree
+     */
+    static void writeTree(final JsonWriter aWriter, final JsonNode aNode) {
+        if (aNode.isObject()) {
+            aWriter.beginObject();
+
+            final Iterator<Map.Entry<String, JsonNode>> fields = aNode.fields();
+
+            while (fields.hasNext()) {
+                final Map.Entry<String, JsonNode> field = fields.next();
+
+                aWriter.name(field.getKey());
+                writeTree(aWriter, field.getValue());
+            }
+
+            aWriter.endObject();
+        } else if (aNode.isArray()) {
+            aWriter.beginArray();
+
+            for (final JsonNode item : aNode) {
+                writeTree(aWriter, item);
+            }
+
+            aWriter.endArray();
+        } else if (aNode.isTextual()) {
+            aWriter.value(aNode.asText());
+        } else if (aNode.isBoolean()) {
+            aWriter.value(aNode.asBoolean());
+        } else if (aNode.isNumber()) {
+            aWriter.value(aNode.decimalValue());
+        } else {
+            aWriter.nullValue();
         }
     }
 }
