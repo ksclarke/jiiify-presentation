@@ -1,10 +1,20 @@
 package info.freelibrary.iiif.presentation.v3.jsonb;
 
 import io.avaje.jsonb.Jsonb;
+import io.avaje.jsonb.Types;
 
 import info.freelibrary.iiif.presentation.v3.Annotation;
 import info.freelibrary.iiif.presentation.v3.annotation.Target;
+import info.freelibrary.iiif.presentation.v3.properties.Homepage;
+import info.freelibrary.iiif.presentation.v3.properties.Label;
+import info.freelibrary.iiif.presentation.v3.properties.MediaType;
+import info.freelibrary.iiif.presentation.v3.properties.Metadata;
 import info.freelibrary.iiif.presentation.v3.properties.PartOf;
+import info.freelibrary.iiif.presentation.v3.properties.Rendering;
+import info.freelibrary.iiif.presentation.v3.properties.RequiredStatement;
+import info.freelibrary.iiif.presentation.v3.properties.SeeAlso;
+import info.freelibrary.iiif.presentation.v3.properties.Summary;
+import info.freelibrary.iiif.presentation.v3.properties.Value;
 
 /**
  * Creates avaje-jsonb configurations for the spike.
@@ -49,10 +59,20 @@ public final class IIIFJsonb {
      * @return A configured JSONB instance
      */
     private static Jsonb create(final boolean aUseURIs) {
-        return Jsonb.builder()
+        return Jsonb.builder().serializeEmpty(false)
                 .add(PartOf.class, new PartOfAdapter(aUseURIs))
                 .add(Target.class, jsonb -> new TargetAdapter(jsonb, aUseURIs))
                 .add(Annotation.class, jsonb -> new AnnotationAdapter(jsonb, aUseURIs))
+                .add(MediaType.class, jsonb -> new MediaTypeAdapter(jsonb))
+                .add(Types.listOf(String.class), jsonb -> new LenientStringListAdapter(jsonb))
+                .add(Label.class, jsonb -> new I18nAdapter<>(i18ns -> new Label(i18ns), Label::getI18ns))
+                .add(Summary.class, jsonb -> new I18nAdapter<>(i18ns -> new Summary(i18ns), Summary::getI18ns))
+                .add(Value.class, jsonb -> new I18nAdapter<>(i18ns -> new Value(i18ns), Value::getI18ns))
+                .add(Metadata.class, jsonb -> new LabelValueAdapter<>(jsonb, Metadata::new))
+                .add(RequiredStatement.class, jsonb -> new LabelValueAdapter<>(jsonb, RequiredStatement::new))
+                .add(Homepage.class, jsonb -> new HomepageAdapter(jsonb))
+                .add(SeeAlso.class, jsonb -> new SeeAlsoAdapter(jsonb))
+                .add(Rendering.class, jsonb -> new RenderingAdapter(jsonb))
                 .build();
     }
 }

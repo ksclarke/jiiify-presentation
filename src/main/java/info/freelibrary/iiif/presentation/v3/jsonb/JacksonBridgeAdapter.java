@@ -166,6 +166,11 @@ public final class JacksonBridgeAdapter<T> implements JsonAdapter<T> {
      */
     public static void writeRaw(final JsonWriter aWriter, final Object aValue, final boolean aIgnoreContext,
             final boolean aUseURIs) {
+        if (aValue == null) {
+            aWriter.nullValue();
+            return;
+        }
+
         final ObjectWriter objectWriter = (aIgnoreContext ? CONTEXT_FREE_WRITER : WRITER)
                 .forType(aValue.getClass()).withAttribute(JSON.URI_LINKS, aUseURIs);
 

@@ -29,7 +29,7 @@ This spike evaluates whether avaje-jsonb can replace Jackson for IIIF JSON bindi
 - Parameters use an `a` prefix (`aReader`, `aValue`), instance fields a `my` prefix (`myUseURIs`), constants `UPPER_SNAKE_CASE`, exceptions in catch blocks are named `details`.
 - Every class, method, constructor and field (including private ones and tests) has Javadoc; document thrown runtime exceptions with `@throws`.
 - Checkstyle rejects repeated string literals, also in tests: pull them into `private static final` constants.
-- PMD enforces complexity limits and the "God Class" rule. That's why `TargetAdapter` delegates reading to its inner `TargetFields` class and source-type selection to `TargetSources`, and why `PartOfAdapter` has separate `readReference`/`readEmbedded` methods. Split new adapters the same way rather than adding `@SuppressWarnings`.
+- PMD enforces complexity limits and the "God Class" rule. That's why `TargetAdapter` delegates reading to its inner `TargetFields` class and source-type selection to `TargetSources`, and why `PartOfAdapter` has separate `readReference`/`readEmbedded` methods. Split new adapters the same way rather than adding `@SuppressWarnings`. The spike adds no PMD suppressions, and the model classes match `develop`.
 - PMD also flags a field and a method with the same name (hence `STANDARD_JSONB`/`URI_LINKS_JSONB` in `IIIFJsonb`).
 
 ### File map
@@ -47,14 +47,25 @@ Tests, `src/test/java/info/freelibrary/iiif/presentation/v3/jsonb/`:
 - `CookbookFragmentTest` — walks every `src/test/resources/cookbook/**.json`, extracts every `target` and `partOf` value, round-trips it through avaje, asserts parity with Jackson's round trip, and reports fidelity differences against the original (by file and JSON path).
 - `PartOfAdapterTest`, `TargetAdapterTest` — focused edge cases (reference/URI-link/embedded/missing-type `partOf`; string, `SpecificResource` and `Canvas`-with-`partOf` targets).
 
-Other touched files: `pom.xml` (optional `io.avaje:avaje-jsonb` dependency with a version property; no annotation processor configured yet — note the `native` profile overrides `annotationProcessorPaths`, so the generator must be added there too).
+Link-property code: `HomepageAdapter`, `SeeAlsoAdapter`, `RenderingAdapter` (public model API only), `LinkFieldsCodec` (reads/writes the six shared fields), `LinkFields` (record carrying them), `MediaTypeAdapter`, `LenientStringListAdapter`. Tests: `LinkPropertyAdapterTest`, `CookbookLinkPropertyTest`.
+
+Other touched files: `pom.xml` (optional `io.avaje:avaje-jsonb` dependency with a version property only; no annotation processor, since no adapters are generated). If a later stage adds `avaje-jsonb-generator`, it must go in both `default-compile` and the `native` profile, which overrides `annotationProcessorPaths`.
+
+### Done: hand-written I18n and label/value adapters (public API only)
+
+- `I18nCodec` reads and writes the `lang -> [values]` object. Languages whose value isn't an array are skipped, as Jackson does. An empty list is written as `null` when nested in an object.
+- `I18nAdapter<T>` covers `Label`, `Summary` and `Value` through their public `List<I18n>` constructors and `getI18ns()`. `Label` strips HTML in its constructor, as `LabelDeserializer` does, and `Summary` and `Value` keep it.
+- `LabelValueAdapter<T>` covers `Metadata` and `RequiredStatement` through their public `(Label, Value)` constructors. A missing label or value throws `IllegalArgumentException`, because the constructors reject nulls.
+- `AnnotationFactory` and `AnnotationWriter` use `I18nCodec` instead of the Jackson bridge, so `Label` no longer goes through Jackson anywhere in the spike.
+- Finding: avaje writes a root-level `null` as an empty document, whereas Jackson writes the text `null`. Nested nulls, written after a field name, are correct. The cookbook has no root-level empty labels, so this doesn't affect parity. Recorded as a known deviation for root-level calls only.
+- Tests: `I18nAdapterTest` (multi-language labels, HTML stripping on label but not summary, non-array language skipped, metadata round trip, required statement without value rejected) and `CookbookI18nTest` (every `label`, `summary`, `value`, `metadata` and `requiredStatement` in the cookbook, parity with Jackson).
 
 ### Done: motivation-dispatched annotation adapters
 
 - `AnnotationAdapter` reads the `target` through `TargetAdapter`, collects the other fields as trees, then `AnnotationFactory` resolves the motivation and populates the object. `AnnotationClasses` maps each purpose to its class. `AnnotationBodies` binds bodies by type, `AnnotationWriter` writes fields in Jackson's order.
 - Findings: `JsonWriter.rawValue` corrupts non-ASCII text, so `JacksonBridgeAdapter.writeRaw` now writes the bridged tree through the typed avaje writer (`writeTree`). The round trip was lossy until that fix.
 - Jackson drops `TimeMode` values it does not know (for example `trim-start`), and the avaje adapter does the same. Jackson's `ACCEPT_SINGLE_VALUE_AS_ARRAY` leniency is kept where the spike reads arrays.
-- The next stage is generated adapters for the plain model beans (below). The annotation adapter still bridges `label`, `stylesheet`, `seeAlso` and `textGranularity` through Jackson.
+- The annotation adapter still bridges `stylesheet`, `seeAlso` and `textGranularity` through Jackson. `label` is now read and written through `I18nCodec`.
 
 ### Next step (historical notes, now done)
 
@@ -63,6 +74,16 @@ Other touched files: `pom.xml` (optional `io.avaje:avaje-jsonb` dependency with 
 - Test it like the existing stage: extend `CookbookFragmentTest` (or add a sibling) to extract every annotation from the cookbook fixtures, round-trip it through avaje, assert parity with Jackson and report fidelity; add a focused `*AdapterTest` for each motivation plus an unknown/missing motivation.
 - Expect to split the adapter (PMD) the way `TargetAdapter` is split.
 
+### Done: hand-written link-property adapters (public API only)
+
+- Decision: `Homepage`, `SeeAlso` and `Rendering` keep their model code unchanged (no mix-ins, no package-private accessors, no generator). `HomepageAdapter`, `SeeAlsoAdapter` and `RenderingAdapter` read through the public constructors and setters, and write through the existing getters. The shared six JSON fields are handled by `LinkFieldsCodec`, with the `LinkFields` record as the carrier.
+- `MediaTypeAdapter` (with the extension-guessing fallback from `MediaTypeDeserializer`) and `LenientStringListAdapter` (single string or array, Jackson's `ACCEPT_SINGLE_VALUE_AS_ARRAY`) are registered in `IIIFJsonb`. `serializeEmpty(false)` matches Jackson's `NON_EMPTY`.
+- A missing label on a homepage or rendering throws `IllegalArgumentException`, because the public constructors require one. Jackson accepts this input through its private constructor; the cookbook sweep finds no such case.
+- Tests: `LinkPropertyAdapterTest` (homepage round trip, single-string language, rendering profile, missing label rejected, empty languages omitted) and `CookbookLinkPropertyTest` (every `homepage`/`seeAlso`/`rendering` fragment in the cookbook, parity with Jackson).
+- Why the generator was dropped (findings from scratch compiles):
+  - An `Optional<X>` getter over an `X` field does not compile in generated code, and this model has many such getters (`getFormat()`, `getProfile()`, `SeeAlso.getLabel()`).
+  - The generator needs package-private accessors named after the JSON properties (`id()`, `profile()`, `language()`), which would add serialization-only methods to the model.
+
 ## Scope and status
 
 - [x] Add avaje-jsonb 3.16 as an optional dependency.
@@ -70,7 +91,9 @@ Other touched files: `pom.xml` (optional `io.avaje:avaje-jsonb` dependency with 
 - [x] Implement `PartOf` and `Target` adapters, including URI links and context-free embedded `partOf` resources.
 - [x] Add cookbook fragment parity/fidelity tests and representative edge-case tests (all 9 pass; run with `mvnd test -Dtest='info.freelibrary.iiif.presentation.v3.jsonb.*Test'`). Full `mvnd verify` (1,403 tests, Checkstyle, PMD) passes.
 - [x] Add motivation-dispatched annotation adapters (`AnnotationAdapter`; parity with Jackson for every cookbook annotation, checked by `CookbookAnnotationTest`). Full `mvnd -B verify -Dgpg.skip` passes: 1,411 tests, 0 Checkstyle violations.
-- [ ] Add generated adapters for ordinary model beans using `@Json.Import`/mix-ins.
+- [x] Add hand-written adapters for the link-property beans (`Homepage`, `SeeAlso`, `Rendering`) using only the public model API, with `MediaType` and lenient string-list adapters (`LinkPropertyAdapterTest`, `CookbookLinkPropertyTest`). The model classes are unchanged from `develop`.
+- [x] Port the I18n family (`Label`, `Summary`, `Value`) and the label/value beans (`Metadata`, `RequiredStatement`) to hand-written adapters using only the public model API (`I18nCodec`, `I18nAdapter`, `LabelValueAdapter`; `CookbookI18nTest`, `I18nAdapterTest`). `Label` is no longer bridged through Jackson, including in the annotation adapter.
+- [ ] Add hand-written adapters for the remaining model beans, as in the link-property and I18n stages (the generator is not used; see the link-property decision).
 - [ ] Run selected whole-cookbook round trips.
 - [ ] Benchmark on the JVM and native-image builds; compare native reflection metadata and binary size.
 

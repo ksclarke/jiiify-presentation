@@ -217,7 +217,7 @@ final class AnnotationWriter {
     private static void writeLabel(final JsonWriter aWriter, final Label aLabel) {
         if (aLabel != null) {
             aWriter.name(JsonKeys.LABEL);
-            JacksonBridgeAdapter.writeRaw(aWriter, aLabel, false, false);
+            I18nCodec.write(aWriter, aLabel.getI18ns());
         }
     }
 

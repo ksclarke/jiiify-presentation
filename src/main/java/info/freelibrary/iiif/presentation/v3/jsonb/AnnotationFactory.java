@@ -82,7 +82,7 @@ final class AnnotationFactory {
         }
 
         if (label != null) {
-            aAnnotation.setLabel(JacksonBridgeAdapter.treeToValue(label, Label.class));
+            aAnnotation.setLabel(new Label(I18nCodec.fromTree(label)));
         }
 
         populateExtras(aAnnotation, aNodes);
