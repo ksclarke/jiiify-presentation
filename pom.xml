@@ -45,6 +45,7 @@
         <jackson.version>2.22.3</jackson.version>
         <jackson.databind.version>2.22.4</jackson.databind.version>
         <jackson.annotations.version>2.22</jackson.annotations.version>
+        <avaje.jsonb.version>3.16</avaje.jsonb.version>
         <freelib.utils.version>6.0.0</freelib.utils.version>
         <jsoup.version>1.23.2</jsoup.version>
         <combinatorics.version>3.4.0</combinatorics.version>
@@ -125,6 +126,12 @@
             <groupId>com.fasterxml.jackson.dataformat</groupId>
             <artifactId>jackson-dataformat-csv</artifactId>
             <version>${jackson.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.avaje</groupId>
+            <artifactId>avaje-jsonb</artifactId>
+            <version>${avaje.jsonb.version}</version>
+            <optional>true</optional>
         </dependency>
         <dependency>
             <groupId>org.jsoup</groupId>
