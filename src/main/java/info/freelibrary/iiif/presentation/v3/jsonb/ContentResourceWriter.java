@@ -1,0 +1,264 @@
+package info.freelibrary.iiif.presentation.v3.jsonb;
+
+import java.util.List;
+
+import io.avaje.json.JsonAdapter;
+import io.avaje.json.JsonWriter;
+
+import info.freelibrary.iiif.presentation.v3.AbstractResource;
+import info.freelibrary.iiif.presentation.v3.content.AbstractContentResource;
+import info.freelibrary.iiif.presentation.v3.content.ContentResource;
+import info.freelibrary.iiif.presentation.v3.content.ImageContent;
+import info.freelibrary.iiif.presentation.v3.content.SoundContent;
+import info.freelibrary.iiif.presentation.v3.content.TextContent;
+import info.freelibrary.iiif.presentation.v3.content.VideoContent;
+import info.freelibrary.iiif.presentation.v3.properties.Behavior;
+import info.freelibrary.iiif.presentation.v3.properties.Homepage;
+import info.freelibrary.iiif.presentation.v3.properties.Label;
+import info.freelibrary.iiif.presentation.v3.properties.Metadata;
+import info.freelibrary.iiif.presentation.v3.properties.PartOf;
+import info.freelibrary.iiif.presentation.v3.properties.Rendering;
+import info.freelibrary.iiif.presentation.v3.properties.RequiredStatement;
+import info.freelibrary.iiif.presentation.v3.properties.SeeAlso;
+import info.freelibrary.iiif.presentation.v3.properties.Summary;
+import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
+
+/**
+ * Writes the image, video, sound, text, dataset and model content resources natively.
+ */
+final class ContentResourceWriter {
+
+    /**
+     * Prevents instantiation of this helper.
+     */
+    private ContentResourceWriter() {
+        // This intentionally left empty
+    }
+
+    /**
+     * Writes a content resource in the same shape Jackson writes it.
+     *
+     * @param aWriter The JSON writer
+     * @param aResource The content resource
+     */
+    static void write(final JsonWriter aWriter, final AbstractContentResource<?> aResource) {
+        if (aResource instanceof TextContent text && aResource.equals(new TextContent(text.getID()))) {
+            aWriter.value(text.getID());
+            return;
+        }
+
+        aWriter.beginObject();
+        aWriter.name(JsonKeys.ID);
+        aWriter.value(aResource.getID());
+        aWriter.name(JsonKeys.TYPE);
+        aWriter.value(aResource.getType().orElseThrow(
+                () -> new IllegalArgumentException("Content resource has no type: " + aResource.getID())));
+
+        writeLabelAndText(aWriter, aResource);
+        writeLinks(aWriter, aResource);
+        writeContent(aWriter, aResource);
+        writeBridged(aWriter, aResource);
+
+        aWriter.endObject();
+    }
+
+    /**
+     * Writes the label, summary, rights, behavior and required statement.
+     *
+     * @param aWriter The JSON writer
+     * @param aResource The resource
+     */
+    private static void writeLabelAndText(final JsonWriter aWriter, final AbstractResource<?> aResource) {
+        aResource.getLabel().ifPresent(label -> writeValue(aWriter, JsonKeys.LABEL, label,
+                ContentResourceFactory.JSONB.adapter(Label.class)));
+        aResource.getSummary().ifPresent(summary -> writeValue(aWriter, JsonKeys.SUMMARY, summary,
+                ContentResourceFactory.JSONB.adapter(Summary.class)));
+        aResource.getRights().ifPresent(rights -> writeString(aWriter, JsonKeys.RIGHTS, rights));
+        aResource.getRequiredStatement().ifPresent(statement -> writeValue(aWriter, JsonKeys.REQUIRED_STATEMENT,
+                statement, ContentResourceFactory.JSONB.adapter(RequiredStatement.class)));
+
+        if (!aResource.getBehaviors().isEmpty()) {
+            aWriter.name(JsonKeys.BEHAVIOR);
+            aWriter.beginArray();
+
+            for (final Behavior behavior : aResource.getBehaviors()) {
+                aWriter.value(behavior.label());
+            }
+
+            aWriter.endArray();
+        }
+    }
+
+    /**
+     * Writes the link, part-of, metadata and thumbnail values.
+     *
+     * @param aWriter The JSON writer
+     * @param aResource The resource
+     */
+    private static void writeLinks(final JsonWriter aWriter, final AbstractResource<?> aResource) {
+        writeList(aWriter, JsonKeys.HOMEPAGE, aResource.getHomepages(),
+                ContentResourceFactory.JSONB.adapter(Homepage.class));
+        writeList(aWriter, JsonKeys.SEE_ALSO, aResource.getSeeAlsoRefs(),
+                ContentResourceFactory.JSONB.adapter(SeeAlso.class));
+        writeList(aWriter, JsonKeys.RENDERING, aResource.getRenderings(),
+                ContentResourceFactory.JSONB.adapter(Rendering.class));
+        writeList(aWriter, JsonKeys.PART_OF, aResource.getPartOfs(),
+                ContentResourceFactory.JSONB.adapter(PartOf.class));
+        writeList(aWriter, JsonKeys.METADATA, aResource.getMetadata(),
+                ContentResourceFactory.JSONB.adapter(Metadata.class));
+
+        if (!aResource.getThumbnails().isEmpty()) {
+            aWriter.name(JsonKeys.THUMBNAIL);
+            aWriter.beginArray();
+
+            for (final ContentResource<?> thumbnail : aResource.getThumbnails()) {
+                ContentResources.write(aWriter, thumbnail);
+            }
+
+            aWriter.endArray();
+        }
+    }
+
+    /**
+     * Writes the format, languages, dimensions and duration of a content resource.
+     *
+     * @param aWriter The JSON writer
+     * @param aResource The resource
+     */
+    private static void writeContent(final JsonWriter aWriter, final AbstractContentResource<?> aResource) {
+        aResource.getFormat().ifPresent(format -> writeString(aWriter, JsonKeys.FORMAT, format.toString()));
+
+        final List<String> languages = aResource.getLanguages();
+
+        if (languages.size() == 1 && !(aResource instanceof TextContent)) {
+            writeString(aWriter, JsonKeys.LANGUAGE, languages.getFirst());
+        } else if (!languages.isEmpty()) {
+            aWriter.name(JsonKeys.LANGUAGE);
+            aWriter.beginArray();
+
+            for (final String language : languages) {
+                aWriter.value(language);
+            }
+
+            aWriter.endArray();
+        }
+
+        if (aResource instanceof ImageContent image) {
+            writeDimensions(aWriter, image.getWidth(), image.getHeight());
+        } else if (aResource instanceof VideoContent video) {
+            writeDimensions(aWriter, video.getWidth(), video.getHeight());
+            writeDuration(aWriter, video.getDuration());
+        } else if (aResource instanceof SoundContent sound) {
+            writeDuration(aWriter, sound.getDuration());
+        }
+    }
+
+    /**
+     * Writes the dimensions that are set.
+     *
+     * @param aWriter The JSON writer
+     * @param aWidth The width
+     * @param aHeight The height
+     */
+    private static void writeDimensions(final JsonWriter aWriter, final int aWidth, final int aHeight) {
+        if (aWidth > 0) {
+            aWriter.name(JsonKeys.WIDTH);
+            aWriter.value(aWidth);
+        }
+
+        if (aHeight > 0) {
+            aWriter.name(JsonKeys.HEIGHT);
+            aWriter.value(aHeight);
+        }
+    }
+
+    /**
+     * Writes the duration when it's set, using the float's shortest decimal form.
+     *
+     * @param aWriter The JSON writer
+     * @param aDuration The duration in seconds
+     */
+    private static void writeDuration(final JsonWriter aWriter, final float aDuration) {
+        if (aDuration > 0) {
+            aWriter.name(JsonKeys.DURATION);
+            aWriter.value(Double.parseDouble(Float.toString(aDuration)));
+        }
+    }
+
+    /**
+     * Writes the values that are still bound through Jackson: providers, services and annotations.
+     *
+     * @param aWriter The JSON writer
+     * @param aResource The resource
+     */
+    private static void writeBridged(final JsonWriter aWriter, final AbstractResource<?> aResource) {
+        if (!aResource.getProviders().isEmpty()) {
+            aWriter.name(JsonKeys.PROVIDER);
+            aWriter.beginArray();
+
+            aResource.getProviders().forEach(provider -> JacksonBridgeAdapter.writeRaw(aWriter, provider, false,
+                    false));
+            aWriter.endArray();
+        }
+
+        if (!aResource.getServices().isEmpty()) {
+            aWriter.name(JsonKeys.SERVICE);
+            aWriter.beginArray();
+            aResource.getServices().forEach(service -> JacksonBridgeAdapter.writeRaw(aWriter, service, false, false));
+            aWriter.endArray();
+        }
+
+        if (aResource instanceof AbstractContentResource<?> content && !content.getAnnotations().isEmpty()) {
+            aWriter.name(JsonKeys.ANNOTATIONS);
+            aWriter.beginArray();
+            content.getAnnotations().forEach(page -> JacksonBridgeAdapter.writeRaw(aWriter, page, false, false));
+            aWriter.endArray();
+        }
+    }
+
+    /**
+     * Writes a named list of values, if the list is not empty.
+     *
+     * @param <T> The type of value
+     * @param aWriter The JSON writer
+     * @param aName The field name
+     * @param aValues The values
+     * @param aAdapter The adapter for each value
+     */
+    private static <T> void writeList(final JsonWriter aWriter, final String aName, final List<T> aValues,
+            final JsonAdapter<T> aAdapter) {
+        if (!aValues.isEmpty()) {
+            aWriter.name(aName);
+            aWriter.beginArray();
+            aValues.forEach(value -> aAdapter.toJson(aWriter, value));
+            aWriter.endArray();
+        }
+    }
+
+    /**
+     * Writes a named value using its adapter.
+     *
+     * @param <T> The type of value
+     * @param aWriter The JSON writer
+     * @param aName The field name
+     * @param aValue The value
+     * @param aAdapter The adapter for the value
+     */
+    private static <T> void writeValue(final JsonWriter aWriter, final String aName, final T aValue,
+            final JsonAdapter<T> aAdapter) {
+        aWriter.name(aName);
+        aAdapter.toJson(aWriter, aValue);
+    }
+
+    /**
+     * Writes a named string value.
+     *
+     * @param aWriter The JSON writer
+     * @param aName The field name
+     * @param aValue The string value
+     */
+    private static void writeString(final JsonWriter aWriter, final String aName, final String aValue) {
+        aWriter.name(aName);
+        aWriter.value(aValue);
+    }
+}

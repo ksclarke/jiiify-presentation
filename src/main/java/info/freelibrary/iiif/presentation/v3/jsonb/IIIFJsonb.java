@@ -6,6 +6,12 @@ import io.avaje.jsonb.Types;
 import info.freelibrary.iiif.presentation.v3.Annotation;
 import info.freelibrary.iiif.presentation.v3.annotation.PaintingAnnotation.Stylesheet;
 import info.freelibrary.iiif.presentation.v3.annotation.Target;
+import info.freelibrary.iiif.presentation.v3.content.DatasetContent;
+import info.freelibrary.iiif.presentation.v3.content.ImageContent;
+import info.freelibrary.iiif.presentation.v3.content.ModelContent;
+import info.freelibrary.iiif.presentation.v3.content.SoundContent;
+import info.freelibrary.iiif.presentation.v3.content.TextContent;
+import info.freelibrary.iiif.presentation.v3.content.VideoContent;
 import info.freelibrary.iiif.presentation.v3.properties.Homepage;
 import info.freelibrary.iiif.presentation.v3.properties.Label;
 import info.freelibrary.iiif.presentation.v3.properties.MediaType;
@@ -79,6 +85,12 @@ public final class IIIFJsonb {
                 .add(Stylesheet.class, jsonb -> new StylesheetAdapter())
                 .add(TextGranularity.class, jsonb -> new TextGranularityAdapter())
                 .add(Rendering.class, jsonb -> new RenderingAdapter(jsonb))
+                .add(ImageContent.class, jsonb -> new ContentResourceAdapter<>(ImageContent.class))
+                .add(VideoContent.class, jsonb -> new ContentResourceAdapter<>(VideoContent.class))
+                .add(SoundContent.class, jsonb -> new ContentResourceAdapter<>(SoundContent.class))
+                .add(TextContent.class, jsonb -> new ContentResourceAdapter<>(TextContent.class))
+                .add(DatasetContent.class, jsonb -> new ContentResourceAdapter<>(DatasetContent.class))
+                .add(ModelContent.class, jsonb -> new ContentResourceAdapter<>(ModelContent.class))
                 .build();
     }
 }

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 
 import info.freelibrary.iiif.presentation.v3.ResourceTypes;
 import info.freelibrary.iiif.presentation.v3.annotation.Purpose;
+import info.freelibrary.iiif.presentation.v3.content.AbstractContentResource;
 import info.freelibrary.iiif.presentation.v3.content.ContentResource;
 import info.freelibrary.iiif.presentation.v3.content.OtherContent;
 import info.freelibrary.iiif.presentation.v3.content.TextualBody;
@@ -37,7 +38,24 @@ final class ContentResources {
             return textualBodyFromTree(aNode);
         }
 
+        if (ContentResourceFactory.supports(aType)) {
+            return ContentResourceFactory.create(aNode, aType);
+        }
+
         return (ContentResource<?>) JacksonBridgeAdapter.treeToValue(aNode, aType);
+    }
+
+    /**
+     * Binds a content resource tree whose class is chosen by its type field.
+     *
+     * @param aNode The resource tree
+     * @return The content resource
+     */
+    static ContentResource<?> fromTypedTree(final JsonNode aNode) {
+        final Class<?> type = ContentResourceFactory.classOf(aNode.path(JsonKeys.TYPE).asText());
+
+        return type == null ? (ContentResource<?>) JacksonBridgeAdapter.treeToValue(aNode, ContentResource.class)
+                : fromTree(aNode, type);
     }
 
     /**
@@ -51,6 +69,9 @@ final class ContentResources {
             writeTextualBody(aWriter, textualBody);
         } else if (aResource instanceof OtherContent otherContent) {
             JacksonBridgeAdapter.writeTree(aWriter, otherContent.getJSON());
+        } else if (aResource instanceof AbstractContentResource<?> content
+                && ContentResourceFactory.supports(content.getClass())) {
+            ContentResourceWriter.write(aWriter, content);
         } else {
             JacksonBridgeAdapter.writeRaw(aWriter, aResource, false, false);
         }
