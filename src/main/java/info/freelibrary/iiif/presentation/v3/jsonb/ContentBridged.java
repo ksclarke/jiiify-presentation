@@ -14,7 +14,7 @@ import info.freelibrary.iiif.presentation.v3.properties.Provider;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 
 /**
- * Reads the providers, services and annotations of a content resource, which are still bound through Jackson.
+ * Reads the providers, services and annotation pages of a content resource.
  */
 final class ContentBridged {
 
@@ -41,7 +41,7 @@ final class ContentBridged {
         ContentResourceFactory.elements(aNode.get(JsonKeys.SERVICE)).forEach(item -> services.add(
                 ServiceAdapter.fromTree(item)));
         ContentResourceFactory.elements(aNode.get(JsonKeys.ANNOTATIONS)).forEach(item -> pages.add(
-                JacksonBridgeAdapter.treeToValue(item, AnnotationPage.class)));
+                ContentResourceFactory.JSONB.type(AnnotationPage.class).fromJson(item.toString())));
 
         if (!providers.isEmpty()) {
             aResource.setProviders(providers);

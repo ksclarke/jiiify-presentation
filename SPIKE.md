@@ -53,6 +53,7 @@ Main code, `src/main/java/info/freelibrary/iiif/presentation/v3/jsonb/`:
 - `ProviderAdapter` — provider (`id`, `type` must be `Agent`, `label`, `homepage`, `logo`, `seeAlso`) through the public `Provider` constructor and setters. Homepage, logo and seeAlso accept a single object or an array. Writes in Jackson's order and omits empty lists.
 - `ServiceAdapter` — services. Image services (`ImageService2`/`ImageService3`, by profile) are built natively from a tree through the public model API, with nested services built the same way. Other services go through the Jackson bridge. Exposes a static `fromTree` used by `ContentBridged`.
 - `ServiceWriter` — writes services in Jackson's order: image services natively (tiles, sizes, formats, qualities, protocol, nested services), other services through the bridge.
+- `AnnotationPageAdapter` — annotation pages (`id`, `type`, `@context`, shared fields, `items`, `next`, `prev`). Reads the page as a tree, builds each item through the registered `Annotation` adapter, and writes `next`/`prev` as nested pages or as ID strings with URI links. Used by `ContentBridged` and `ContentResourceWriter`.
 
 Tests, `src/test/java/info/freelibrary/iiif/presentation/v3/jsonb/`:
 
@@ -127,6 +128,15 @@ Other touched files: `pom.xml` (optional `io.avaje:avaje-jsonb` dependency with 
 - `ContentBridged` reads services through `fromTree`, and `ContentResourceWriter` writes them through the registered adapter.
 - Tests: `ServiceAdapterTest` (level 0 and level 1 round trips, version 2 keys, nested service kept, missing ID rejected, profile read) and `CookbookServiceTest` (every `service` in the cookbook, parity with Jackson).
 
+### Done: annotation page adapter
+
+- `AnnotationPageAdapter` reads an annotation page as a tree, builds each item through the registered `Annotation` adapter, and applies the shared fields (label, summary, links and so on) through `ContentResourceFactory.applyShared`. Writes `@context` when the page has the presentation context, then `id`, `type`, the shared fields through `ContentResourceWriter.writeShared`, `items`, and `next`/`prev`. Empty `items` are omitted.
+- `next` and `prev` are written as nested pages, or as ID strings when URI links are requested (`IIIFJsonb.uriLinks()`).
+- Finding: reading the `items` array straight from the page's stream failed (end of input) when an annotation body carried a `label`. The root cause inside the streaming path was not isolated; reading the page as a tree first removed the failure, so the page adapter now follows the same tree-based pattern as services.
+- Deviation: a page with no ID is rejected with `IllegalArgumentException`, because the public constructor requires one. Jackson accepts it.
+- Still bridged inside `ContentBridged`: `Canvas` and the non-image services.
+- Tests: `AnnotationPageAdapterTest` (painting page parity, external context kept, nested and URI navigation, wrong type rejected, empty items omitted) and `CookbookAnnotationPageTest` (every `AnnotationPage` in the cookbook, parity with Jackson).
+
 ### Next step (historical notes, now done)
 
 - Goal: an avaje adapter for annotations that picks the class from `motivation` (painting, supplementing, other `WebAnnotation`s) and reads straight from the stream, without the tree-then-`convertValue` round trip the Jackson code uses.
@@ -158,7 +168,8 @@ Other touched files: `pom.xml` (optional `io.avaje:avaje-jsonb` dependency with 
 - [x] Port the image, video, sound, text, dataset and model content resources to hand-written adapters (`ContentResourceAdapter`, `ContentResourceFactory`, `ContentResourceWriter`, `ContentLinks`, `ContentBridged`), with `ContentResourceAdapterTest` and `CookbookContentTest`. Full `mvnd -B verify -Dgpg.skip` passes: 1,439 tests, 0 Checkstyle violations, PMD clean.
 - [x] Port `Provider` to a hand-written adapter using only the public model API (`ProviderAdapter`), used by `ContentBridged` and `ContentResourceWriter` (`ProviderAdapterTest`, `CookbookProviderTest`). Full `mvnd -B verify -Dgpg.skip` passes: 1,445 tests, 0 Checkstyle violations, BUILD SUCCESS.
 - [x] Port image services (`ImageService2`/`ImageService3`, including tiles, sizes, formats, qualities and nested services) to a hand-written adapter using the public model API (`ServiceAdapter`, `ServiceWriter`; `ServiceAdapterTest`, `CookbookServiceTest`). Other service types still go through the Jackson bridge.
-- [ ] Port the remaining bridged parts: `Canvas`, the annotation-page fields in `ContentBridged`, the non-image services, the `PartOf` embedded resource bridge, and the remaining model beans (the generator is not used; see the link-property decision).
+- [x] Port annotation pages to a hand-written adapter using only the public model API (`AnnotationPageAdapter`), used by `ContentBridged` and `ContentResourceWriter` (`AnnotationPageAdapterTest`, `CookbookAnnotationPageTest`).
+- [ ] Port the remaining bridged parts: `Canvas`, the non-image services, the `PartOf` embedded resource bridge, and the remaining model beans (the generator is not used; see the link-property decision).
 - [ ] Run selected whole-cookbook round trips.
 - [ ] Benchmark on the JVM and native-image builds; compare native reflection metadata and binary size.
 

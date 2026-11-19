@@ -6,6 +6,7 @@ import io.avaje.json.JsonAdapter;
 import io.avaje.json.JsonWriter;
 
 import info.freelibrary.iiif.presentation.v3.AbstractResource;
+import info.freelibrary.iiif.presentation.v3.AnnotationPage;
 import info.freelibrary.iiif.presentation.v3.Service;
 import info.freelibrary.iiif.presentation.v3.content.AbstractContentResource;
 import info.freelibrary.iiif.presentation.v3.content.ContentResource;
@@ -24,6 +25,7 @@ import info.freelibrary.iiif.presentation.v3.properties.RequiredStatement;
 import info.freelibrary.iiif.presentation.v3.properties.SeeAlso;
 import info.freelibrary.iiif.presentation.v3.properties.Summary;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
+import info.freelibrary.util.warnings.JDK;
 
 /**
  * Writes the image, video, sound, text, dataset and model content resources natively.
@@ -56,12 +58,23 @@ final class ContentResourceWriter {
         aWriter.value(aResource.getType().orElseThrow(
                 () -> new IllegalArgumentException("Content resource has no type: " + aResource.getID())));
 
-        writeLabelAndText(aWriter, aResource);
-        writeLinks(aWriter, aResource);
+        writeShared(aWriter, aResource);
         writeContent(aWriter, aResource);
-        writeBridged(aWriter, aResource);
+        writeAnnotations(aWriter, aResource);
 
         aWriter.endObject();
+    }
+
+    /**
+     * Writes the properties that all resources share, in Jackson's order, except the annotation pages.
+     *
+     * @param aWriter The JSON writer
+     * @param aResource The resource
+     */
+    static void writeShared(final JsonWriter aWriter, final AbstractResource<?> aResource) {
+        writeLabelAndText(aWriter, aResource);
+        writeLinks(aWriter, aResource);
+        writeBridged(aWriter, aResource);
     }
 
     /**
@@ -199,11 +212,26 @@ final class ContentResourceWriter {
 
         writeList(aWriter, JsonKeys.SERVICE, aResource.getServices(),
                 ContentResourceFactory.JSONB.adapter(Service.class));
+    }
 
+    /**
+     * Writes the annotation pages of a content resource, if there are any.
+     *
+     * @param aWriter The JSON writer
+     * @param aResource The resource
+     */
+    @SuppressWarnings({ JDK.UNCHECKED })
+    private static void writeAnnotations(final JsonWriter aWriter, final AbstractResource<?> aResource) {
         if (aResource instanceof AbstractContentResource<?> content && !content.getAnnotations().isEmpty()) {
+            final JsonAdapter<AnnotationPage> adapter = ContentResourceFactory.JSONB.adapter(AnnotationPage.class);
+
             aWriter.name(JsonKeys.ANNOTATIONS);
             aWriter.beginArray();
-            content.getAnnotations().forEach(page -> JacksonBridgeAdapter.writeRaw(aWriter, page, false, false));
+
+            for (final AnnotationPage<?> page : content.getAnnotations()) {
+                adapter.toJson(aWriter, page);
+            }
+
             aWriter.endArray();
         }
     }

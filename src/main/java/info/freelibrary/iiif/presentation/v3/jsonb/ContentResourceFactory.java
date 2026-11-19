@@ -199,7 +199,7 @@ final class ContentResourceFactory {
      * @param aResource The resource
      * @param aNode The resource tree
      */
-    private static void applyShared(final AbstractResource<?> aResource, final JsonNode aNode) {
+    static void applyShared(final AbstractResource<?> aResource, final JsonNode aNode) {
         if (has(aNode.get(JsonKeys.LABEL))) {
             aResource.setLabel(JSONB.type(Label.class).fromJson(aNode.get(JsonKeys.LABEL).toString()));
         }
