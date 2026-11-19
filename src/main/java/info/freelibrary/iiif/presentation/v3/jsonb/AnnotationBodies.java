@@ -126,6 +126,6 @@ final class AnnotationBodies {
             return new OtherContent(aNode);
         }
 
-        return (ContentResource<?>) JacksonBridgeAdapter.treeToValue(aNode, type);
+        return ContentResources.fromTree(aNode, type);
     }
 }

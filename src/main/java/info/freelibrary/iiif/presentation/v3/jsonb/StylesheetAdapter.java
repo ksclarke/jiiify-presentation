@@ -2,6 +2,8 @@ package info.freelibrary.iiif.presentation.v3.jsonb;
 
 import java.net.URI;
 
+import com.fasterxml.jackson.databind.JsonNode;
+
 import io.avaje.json.JsonAdapter;
 import io.avaje.json.JsonReader;
 import io.avaje.json.JsonReader.Token;
@@ -60,6 +62,33 @@ public final class StylesheetAdapter implements JsonAdapter<Stylesheet> {
             aWriter.value(aStylesheet.getValue().get());
             aWriter.endObject();
         }
+    }
+
+    /**
+     * Builds a stylesheet from its tree, which is either a URI string or an object with inline CSS.
+     *
+     * @param aNode The stylesheet tree
+     * @return The stylesheet
+     * @throws IllegalArgumentException If the stylesheet has neither a URI nor a CSS value
+     */
+    static Stylesheet fromTree(final JsonNode aNode) {
+        final String value = aNode.isTextual() ? aNode.asText() : textOf(aNode.get(JsonKeys.VALUE));
+
+        if (StringUtils.trimToNull(value) == null) {
+            throw new IllegalArgumentException(MISSING_VALUE);
+        }
+
+        return aNode.isTextual() ? new Stylesheet(URI.create(value)) : new Stylesheet(value);
+    }
+
+    /**
+     * Gets the text of a value node.
+     *
+     * @param aNode A node, which may be {@code null}
+     * @return The text, or {@code null} if the node is missing or null
+     */
+    private static String textOf(final JsonNode aNode) {
+        return aNode == null || aNode.isNull() ? null : aNode.asText();
     }
 
     /**

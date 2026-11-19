@@ -44,6 +44,7 @@ Main code, `src/main/java/info/freelibrary/iiif/presentation/v3/jsonb/`:
 - `SelectorAdapter` — dispatches selectors by `type` and writes them in Jackson's field order. `SelectorReader` holds the per-type readers (`FragmentSelector` conformance check, `ImageApiSelector`, `PointSelector`, `SvgSelector`) split out to keep the adapter under PMD's God Class limit.
 - `StylesheetAdapter` — painting stylesheet as a URI string or `{type: CssStylesheet, value}`.
 - `TextGranularityAdapter` — text granularity as its label string.
+- `ContentResources` — reads and writes content resources. `TextualBody` is handled natively (`id`, `type`, `value`, `language`, `format`, `purpose`, with empty `id` and `value` omitted); `OtherContent` is written from its stored JSON; other resource types still go through the bridge.
 
 Tests, `src/test/java/info/freelibrary/iiif/presentation/v3/jsonb/`:
 
@@ -80,6 +81,16 @@ Other touched files: `pom.xml` (optional `io.avaje:avaje-jsonb` dependency with 
 - Tests: `SelectorAdapterTest` (point, image API and fragment round trips against Jackson, unknown fragment `conformsTo` rejected, incomplete point rejected). Cookbook parity for selectors, stylesheets and text granularity comes from `CookbookAnnotationTest` and `CookbookFragmentTest`, which read every annotation and target in the fixtures.
 - Findings: `PointSelector` can have a null `Optional` field, so the writer guards for it. The model's `getSeconds()` returns `Optional<Float>`.
 
+### Done: content resources, textual bodies and selector reads from the stream
+
+- `ContentResources` handles `TextualBody` natively, with the same `id` / `type` / `value` / `language` / `format` / `purpose` fields and order as Jackson. Unknown purposes are rejected. `OtherContent` is written from its stored JSON, so unknown bodies survive a round trip unchanged. Other resource types (`Image`, `Sound`, `Video`, `Text`, `Dataset`, `Model`, `Canvas`) still go through the bridge.
+- `AnnotationBodies` and `TargetSources` read content through `ContentResources.fromTree`. `AnnotationWriter` and the target `source` write through `ContentResources.write`.
+- `TargetAdapter` reads its `selector` straight from the stream with `SelectorAdapter`, and no longer converts it from a tree. Its `useURIs` flag was unused, so it was removed (the constructor is now `TargetAdapter(Jsonb)`).
+- `AnnotationFactory` builds the text granularity directly and reads the painting stylesheet with the new `StylesheetAdapter.fromTree`. The `seeAlso` values are read through the registered `SeeAlso` adapter from the `Jsonb` instance.
+- `MediaTypeAdapter.parse` holds the extension-guessing logic, which `ContentResources` reuses for `format`.
+- Tests: `TextualBodyAdapterTest` (round trip against Jackson, `id` omitted when absent, unknown purpose rejected, unknown body type kept as its JSON).
+- Still bridged: `Image`, `Sound`, `Video`, `Text`, `Dataset`, `Model` and `Canvas` content resources, the `PartOf` embedded resource, and the `seeAlso` tree conversion inside `AnnotationFactory` (which still goes through the tree, not the stream).
+
 ### Next step (historical notes, now done)
 
 - Goal: an avaje adapter for annotations that picks the class from `motivation` (painting, supplementing, other `WebAnnotation`s) and reads straight from the stream, without the tree-then-`convertValue` round trip the Jackson code uses.
@@ -107,7 +118,8 @@ Other touched files: `pom.xml` (optional `io.avaje:avaje-jsonb` dependency with 
 - [x] Add hand-written adapters for the link-property beans (`Homepage`, `SeeAlso`, `Rendering`) using only the public model API, with `MediaType` and lenient string-list adapters (`LinkPropertyAdapterTest`, `CookbookLinkPropertyTest`). The model classes are unchanged from `develop`.
 - [x] Port the I18n family (`Label`, `Summary`, `Value`) and the label/value beans (`Metadata`, `RequiredStatement`) to hand-written adapters using only the public model API (`I18nCodec`, `I18nAdapter`, `LabelValueAdapter`; `CookbookI18nTest`, `I18nAdapterTest`). `Label` is no longer bridged through Jackson, including in the annotation adapter.
 - [x] Port the selectors, `Stylesheet` and `TextGranularity` to hand-written adapters (`SelectorAdapter`, `SelectorReader`, `StylesheetAdapter`, `TextGranularityAdapter`), and write annotation and target selectors through them. Covered by `SelectorAdapterTest` and the cookbook annotation and fragment sweeps.
-- [ ] Port the remaining bridged parts: annotation bodies and target `source` (content resources), the `PartOf` embedded resource bridge, and the remaining model beans (the generator is not used; see the link-property decision).
+- [x] Port `TextualBody` and `OtherContent` natively through `ContentResources`, read the target selector from the stream, and drop the unused `useURIs` flag from `TargetAdapter` (`TextualBodyAdapterTest`). Full `mvnd -B verify -Dgpg.skip` passes: 1,433 tests, 0 Checkstyle violations, PMD clean.
+- [ ] Port the remaining bridged content resources (`Image`, `Sound`, `Video`, `Text`, `Dataset`, `Model`, `Canvas`), the `PartOf` embedded resource bridge, and the remaining model beans (the generator is not used; see the link-property decision).
 - [ ] Run selected whole-cookbook round trips.
 - [ ] Benchmark on the JVM and native-image builds; compare native reflection metadata and binary size.
 

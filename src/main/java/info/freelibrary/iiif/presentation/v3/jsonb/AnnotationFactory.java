@@ -8,10 +8,11 @@ import java.util.Optional;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
+import io.avaje.jsonb.Jsonb;
+
 import info.freelibrary.iiif.presentation.v3.Annotation;
 import info.freelibrary.iiif.presentation.v3.annotation.ContentStateAnnotation;
 import info.freelibrary.iiif.presentation.v3.annotation.PaintingAnnotation;
-import info.freelibrary.iiif.presentation.v3.annotation.PaintingAnnotation.Stylesheet;
 import info.freelibrary.iiif.presentation.v3.annotation.Purpose;
 import info.freelibrary.iiif.presentation.v3.annotation.SupplementingAnnotation;
 import info.freelibrary.iiif.presentation.v3.annotation.WebAnnotation;
@@ -68,8 +69,9 @@ final class AnnotationFactory {
      *
      * @param aAnnotation The annotation to populate
      * @param aNodes The annotation's property nodes, keyed by JSON field name
+     * @param aJsonb The Jsonb instance that supplies the see also adapter
      */
-    static void populate(final Annotation<?> aAnnotation, final Map<String, JsonNode> aNodes) {
+    static void populate(final Annotation<?> aAnnotation, final Map<String, JsonNode> aNodes, final Jsonb aJsonb) {
         final JsonNode body = aNodes.get(JsonKeys.BODY);
         final JsonNode label = aNodes.get(JsonKeys.LABEL);
         final JsonNode timeMode = aNodes.get(JsonKeys.TIMEMODE);
@@ -85,7 +87,7 @@ final class AnnotationFactory {
             aAnnotation.setLabel(new Label(I18nCodec.fromTree(label)));
         }
 
-        populateExtras(aAnnotation, aNodes);
+        populateExtras(aAnnotation, aNodes, aJsonb);
     }
 
     /**
@@ -93,8 +95,10 @@ final class AnnotationFactory {
      *
      * @param aAnnotation The annotation to populate
      * @param aNodes The annotation's property nodes, keyed by JSON field name
+     * @param aJsonb The Jsonb instance that supplies the see also adapter
      */
-    private static void populateExtras(final Annotation<?> aAnnotation, final Map<String, JsonNode> aNodes) {
+    private static void populateExtras(final Annotation<?> aAnnotation, final Map<String, JsonNode> aNodes,
+            final Jsonb aJsonb) {
         final JsonNode seeAlso = aNodes.get(JsonKeys.SEE_ALSO);
         final JsonNode stylesheet = aNodes.get(JsonKeys.STYLESHEET);
         final JsonNode contexts = aNodes.get(JsonKeys.CONTEXT);
@@ -103,7 +107,7 @@ final class AnnotationFactory {
         if (seeAlso != null && seeAlso.isArray() && aAnnotation instanceof PaintingAnnotation painting) {
             final List<SeeAlso> seeAlsoRefs = new ArrayList<>();
 
-            seeAlso.forEach(item -> seeAlsoRefs.add(JacksonBridgeAdapter.treeToValue(item, SeeAlso.class)));
+            seeAlso.forEach(item -> seeAlsoRefs.add(aJsonb.type(SeeAlso.class).fromJson(item.toString())));
             painting.setSeeAlsoRefs(seeAlsoRefs);
         }
 
@@ -116,7 +120,7 @@ final class AnnotationFactory {
         }
 
         if (textGranularity != null && aAnnotation instanceof SupplementingAnnotation supplementing) {
-            supplementing.setTextGranularity(JacksonBridgeAdapter.treeToValue(textGranularity, TextGranularity.class));
+            supplementing.setTextGranularity(new TextGranularity(textGranularity.asText()));
         }
     }
 
@@ -128,7 +132,7 @@ final class AnnotationFactory {
      */
     private static void applyStylesheet(final Annotation<?> aAnnotation, final JsonNode aStylesheet) {
         if (aAnnotation instanceof PaintingAnnotation painting) {
-            painting.setStylesheet(JacksonBridgeAdapter.treeToValue(aStylesheet, Stylesheet.class));
+            painting.setStylesheet(StylesheetAdapter.fromTree(aStylesheet));
         } else if (aAnnotation instanceof WebAnnotation web) {
             web.setStylesheet(aStylesheet.asText());
         }

@@ -65,6 +65,6 @@ final class TargetSources {
             throw new IllegalArgumentException("Unsupported target source type: " + typeNode.asText());
         }
 
-        return (ContentResource<?>) JacksonBridgeAdapter.treeToValue(aSource, sourceClass);
+        return ContentResources.fromTree(aSource, sourceClass);
     }
 }

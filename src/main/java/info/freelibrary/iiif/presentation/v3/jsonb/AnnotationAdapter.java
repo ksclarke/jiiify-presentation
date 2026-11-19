@@ -79,7 +79,7 @@ public class AnnotationAdapter implements JsonAdapter<Annotation<?>> {
         final Purpose purpose = AnnotationFactory.purposeOf(nodes.get(JsonKeys.MOTIVATION));
         final Annotation<?> annotation = AnnotationClasses.create(purpose, id.asText(), targets);
 
-        AnnotationFactory.populate(annotation, nodes);
+        AnnotationFactory.populate(annotation, nodes, myJsonb);
 
         return annotation;
     }

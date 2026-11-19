@@ -30,19 +30,14 @@ public final class TargetAdapter implements JsonAdapter<Target> {
     /** The adapter for selectors. */
     private final JsonAdapter<Selector> mySelectorAdapter;
 
-    /** Whether eligible nested references should be written as URI strings. */
-    private final boolean myUseURIs;
-
     /**
      * Creates a target adapter.
      *
      * @param aJsonb The avaje JSON configuration
-     * @param aUseURIs Whether eligible nested references should be written as URI strings
      */
-    public TargetAdapter(final Jsonb aJsonb, final boolean aUseURIs) {
+    public TargetAdapter(final Jsonb aJsonb) {
         myPartOfAdapter = aJsonb.adapter(PartOf.class);
         mySelectorAdapter = aJsonb.adapter(Selector.class);
-        myUseURIs = aUseURIs;
     }
 
     @Override
@@ -114,6 +109,21 @@ public final class TargetAdapter implements JsonAdapter<Target> {
     }
 
     /**
+     * Reads a selector that may be null.
+     *
+     * @param aReader The JSON reader
+     * @return The selector, or {@code null}
+     */
+    private Selector readNullableSelector(final JsonReader aReader) {
+        if (aReader.isNullValue()) {
+            aReader.skipValue();
+            return null;
+        }
+
+        return mySelectorAdapter.fromJson(aReader);
+    }
+
+    /**
      * Consumes a null JSON value.
      *
      * @param aReader The JSON reader
@@ -163,7 +173,7 @@ public final class TargetAdapter implements JsonAdapter<Target> {
         aWriter.name(JsonKeys.TYPE);
         aWriter.value(ResourceTypes.SPECIFIC_RESOURCE);
         aWriter.name(JsonKeys.SOURCE);
-        JacksonBridgeAdapter.writeRaw(aWriter, aResource.getSource(), false, myUseURIs);
+        ContentResources.write(aWriter, aResource.getSource());
         aResource.getSelector().ifPresent(selector -> {
             aWriter.name(JsonKeys.SELECTOR);
             mySelectorAdapter.toJson(aWriter, selector);
@@ -225,7 +235,7 @@ public final class TargetAdapter implements JsonAdapter<Target> {
         private JsonNode mySource;
 
         /** The SpecificResource selector. */
-        private JsonNode mySelector;
+        private Selector mySelector;
 
         /** The SpecificResource style class. */
         private String myStyleClass;
@@ -241,7 +251,7 @@ public final class TargetAdapter implements JsonAdapter<Target> {
                 case JsonKeys.ID -> myID = readNullableString(aReader);
                 case JsonKeys.TYPE -> myType = readNullableString(aReader);
                 case JsonKeys.SOURCE -> mySource = readNullableTree(aReader);
-                case JsonKeys.SELECTOR -> mySelector = readNullableTree(aReader);
+                case JsonKeys.SELECTOR -> mySelector = readNullableSelector(aReader);
                 case JsonKeys.STYLE_CLASS -> myStyleClass = readNullableString(aReader);
                 case JsonKeys.PART_OF -> readPartOfs(aReader, myPartOfs);
                 default -> aReader.skipValue();
@@ -280,7 +290,7 @@ public final class TargetAdapter implements JsonAdapter<Target> {
             final SpecificResource specificResource = new SpecificResource(TargetSources.read(mySource));
 
             if (mySelector != null) {
-                specificResource.setSelector(JacksonBridgeAdapter.treeToValue(mySelector, Selector.class));
+                specificResource.setSelector(mySelector);
             }
 
             if (myStyleClass != null) {

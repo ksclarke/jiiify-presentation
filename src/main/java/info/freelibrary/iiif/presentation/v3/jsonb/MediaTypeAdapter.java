@@ -35,15 +35,25 @@ public final class MediaTypeAdapter implements JsonAdapter<MediaType> {
 
     @Override
     public MediaType fromJson(final JsonReader aReader) {
-        final String value = aReader.readString();
-        final Optional<MediaType> mediaType = MediaType.fromString(value == null ? EMPTY : value);
+        return parse(aReader.readString());
+    }
+
+    /**
+     * Parses a media type string, guessing from an extension when the string isn't a media type.
+     *
+     * @param aValue A media type string, which may be {@code null}
+     * @return The media type, or {@code null} if none can be found
+     */
+    static MediaType parse(final String aValue) {
+        final String value = aValue == null ? EMPTY : aValue;
+        final Optional<MediaType> mediaType = MediaType.fromString(value);
 
         if (mediaType.isPresent()) {
             return mediaType.get();
         }
 
         // We take a stab at guessing based on the supplied value, as the Jackson deserializer does
-        final String[] parts = (value == null ? EMPTY : value).split(Constants.SLASH);
+        final String[] parts = value.split(Constants.SLASH);
         final Optional<MediaType> guess;
 
         if (parts.length > SINGLE_INSTANCE) {
@@ -52,7 +62,7 @@ public final class MediaTypeAdapter implements JsonAdapter<MediaType> {
             guess = MediaType.fromExt(parts[0]);
 
             if (guess.isEmpty()) {
-                LOGGER.warn(MessageCodes.JPA_133, value);
+                LOGGER.warn(MessageCodes.JPA_133, aValue);
             }
         }
 

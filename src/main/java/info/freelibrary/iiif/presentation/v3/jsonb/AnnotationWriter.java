@@ -302,7 +302,7 @@ final class AnnotationWriter {
         if (aResource == null) {
             aWriter.value(ResourceTypes.RDF_NIL);
         } else {
-            JacksonBridgeAdapter.writeRaw(aWriter, aResource, false, false);
+            ContentResources.write(aWriter, aResource);
         }
     }
 

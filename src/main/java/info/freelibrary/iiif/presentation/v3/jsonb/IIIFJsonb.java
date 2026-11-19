@@ -64,7 +64,7 @@ public final class IIIFJsonb {
     private static Jsonb create(final boolean aUseURIs) {
         return Jsonb.builder().serializeEmpty(false)
                 .add(PartOf.class, new PartOfAdapter(aUseURIs))
-                .add(Target.class, jsonb -> new TargetAdapter(jsonb, aUseURIs))
+                .add(Target.class, jsonb -> new TargetAdapter(jsonb))
                 .add(Annotation.class, jsonb -> new AnnotationAdapter(jsonb))
                 .add(MediaType.class, jsonb -> new MediaTypeAdapter(jsonb))
                 .add(Types.listOf(String.class), jsonb -> new LenientStringListAdapter(jsonb))
