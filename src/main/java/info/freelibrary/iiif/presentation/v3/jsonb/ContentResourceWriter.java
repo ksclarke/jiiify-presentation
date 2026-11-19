@@ -17,6 +17,7 @@ import info.freelibrary.iiif.presentation.v3.properties.Homepage;
 import info.freelibrary.iiif.presentation.v3.properties.Label;
 import info.freelibrary.iiif.presentation.v3.properties.Metadata;
 import info.freelibrary.iiif.presentation.v3.properties.PartOf;
+import info.freelibrary.iiif.presentation.v3.properties.Provider;
 import info.freelibrary.iiif.presentation.v3.properties.Rendering;
 import info.freelibrary.iiif.presentation.v3.properties.RequiredStatement;
 import info.freelibrary.iiif.presentation.v3.properties.SeeAlso;
@@ -192,14 +193,8 @@ final class ContentResourceWriter {
      * @param aResource The resource
      */
     private static void writeBridged(final JsonWriter aWriter, final AbstractResource<?> aResource) {
-        if (!aResource.getProviders().isEmpty()) {
-            aWriter.name(JsonKeys.PROVIDER);
-            aWriter.beginArray();
-
-            aResource.getProviders().forEach(provider -> JacksonBridgeAdapter.writeRaw(aWriter, provider, false,
-                    false));
-            aWriter.endArray();
-        }
+        writeList(aWriter, JsonKeys.PROVIDER, aResource.getProviders(),
+                ContentResourceFactory.JSONB.adapter(Provider.class));
 
         if (!aResource.getServices().isEmpty()) {
             aWriter.name(JsonKeys.SERVICE);

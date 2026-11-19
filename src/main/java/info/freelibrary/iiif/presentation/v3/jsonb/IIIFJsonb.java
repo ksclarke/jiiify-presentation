@@ -17,6 +17,7 @@ import info.freelibrary.iiif.presentation.v3.properties.Label;
 import info.freelibrary.iiif.presentation.v3.properties.MediaType;
 import info.freelibrary.iiif.presentation.v3.properties.Metadata;
 import info.freelibrary.iiif.presentation.v3.properties.PartOf;
+import info.freelibrary.iiif.presentation.v3.properties.Provider;
 import info.freelibrary.iiif.presentation.v3.properties.Rendering;
 import info.freelibrary.iiif.presentation.v3.properties.RequiredStatement;
 import info.freelibrary.iiif.presentation.v3.properties.SeeAlso;
@@ -81,6 +82,7 @@ public final class IIIFJsonb {
                 .add(RequiredStatement.class, jsonb -> new LabelValueAdapter<>(jsonb, RequiredStatement::new))
                 .add(Homepage.class, jsonb -> new HomepageAdapter(jsonb))
                 .add(SeeAlso.class, jsonb -> new SeeAlsoAdapter(jsonb))
+                .add(Provider.class, jsonb -> new ProviderAdapter(jsonb))
                 .add(Selector.class, jsonb -> new SelectorAdapter())
                 .add(Stylesheet.class, jsonb -> new StylesheetAdapter())
                 .add(TextGranularity.class, jsonb -> new TextGranularityAdapter())

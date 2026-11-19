@@ -49,7 +49,8 @@ Main code, `src/main/java/info/freelibrary/iiif/presentation/v3/jsonb/`:
 - `ContentResourceFactory` — builds the six content classes through their public constructors and setters, dispatched by class and `type` (`classOf`). Unknown behaviours are rejected.
 - `ContentResourceWriter` — writes the six content classes in Jackson's field order, with `TextContent` written as a bare string when it has only an ID (as `TextContentSerializer` does).
 - `ContentLinks` — reads homepage, seeAlso, rendering, partOf, metadata and thumbnail values for content resources.
-- `ContentBridged` — reads providers, services and annotation pages through Jackson, the only remaining bridged content fields.
+- `ContentBridged` — reads services and annotation pages through Jackson, the remaining bridged content fields. Providers go through `ProviderAdapter`.
+- `ProviderAdapter` — provider (`id`, `type` must be `Agent`, `label`, `homepage`, `logo`, `seeAlso`) through the public `Provider` constructor and setters. Homepage, logo and seeAlso accept a single object or an array. Writes in Jackson's order and omits empty lists.
 
 Tests, `src/test/java/info/freelibrary/iiif/presentation/v3/jsonb/`:
 
@@ -108,6 +109,14 @@ Other touched files: `pom.xml` (optional `io.avaje:avaje-jsonb` dependency with 
   - `TextContent` with only an ID and type `Text` equals `new TextContent(id)`, so Jackson writes it as a bare string. `ContentResourceAdapterTest` expects the same.
 - Tests: `ContentResourceAdapterTest` (image with service, video dimensions and duration, single and multiple languages, bare text, unknown body type kept) and `CookbookContentTest` (every content body, source, thumbnail and logo in the cookbook, parity with Jackson, one allowed deviation).
 
+### Done: provider adapter (public API only)
+
+- `ProviderAdapter` reads `id`, `label`, `homepage`, `logo` and `seeAlso` (single object or array) from the stream and builds the provider with the public `Provider(id, label)` constructor, then `setHomepages`, `setLogos` and `setSeeAlsoRefs`. Unknown fields are skipped.
+- A provider `type` other than `Agent` is rejected, and a missing label throws `IllegalArgumentException`, because the public constructor requires one.
+- `ContentBridged` reads providers through the registered adapter, and `ContentResourceWriter` writes them through the same adapter, so providers no longer use the Jackson bridge.
+- Finding: a logo whose identifier ends in `.png` gains a guessed `format` (`image/png`), the same constructor behaviour as content logos. `CookbookProviderTest` allows only that field and fails on anything else. `0234-provider` is the one cookbook fixture that shows it.
+- Tests: `ProviderAdapterTest` (full provider round trip, single logo object, empty lists omitted, wrong type rejected, missing label rejected) and `CookbookProviderTest` (every `provider` in the cookbook, parity with Jackson, one allowed deviation).
+
 ### Next step (historical notes, now done)
 
 - Goal: an avaje adapter for annotations that picks the class from `motivation` (painting, supplementing, other `WebAnnotation`s) and reads straight from the stream, without the tree-then-`convertValue` round trip the Jackson code uses.
@@ -137,7 +146,8 @@ Other touched files: `pom.xml` (optional `io.avaje:avaje-jsonb` dependency with 
 - [x] Port the selectors, `Stylesheet` and `TextGranularity` to hand-written adapters (`SelectorAdapter`, `SelectorReader`, `StylesheetAdapter`, `TextGranularityAdapter`), and write annotation and target selectors through them. Covered by `SelectorAdapterTest` and the cookbook annotation and fragment sweeps.
 - [x] Port `TextualBody` and `OtherContent` natively through `ContentResources`, read the target selector from the stream, and drop the unused `useURIs` flag from `TargetAdapter` (`TextualBodyAdapterTest`). Full `mvnd -B verify -Dgpg.skip` passes: 1,433 tests, 0 Checkstyle violations, PMD clean.
 - [x] Port the image, video, sound, text, dataset and model content resources to hand-written adapters (`ContentResourceAdapter`, `ContentResourceFactory`, `ContentResourceWriter`, `ContentLinks`, `ContentBridged`), with `ContentResourceAdapterTest` and `CookbookContentTest`. Full `mvnd -B verify -Dgpg.skip` passes: 1,439 tests, 0 Checkstyle violations, PMD clean.
-- [ ] Port the remaining bridged parts: `Canvas`, the `Service`, `Provider` and annotation-page fields in `ContentBridged`, the `PartOf` embedded resource bridge, and the remaining model beans (the generator is not used; see the link-property decision).
+- [x] Port `Provider` to a hand-written adapter using only the public model API (`ProviderAdapter`), used by `ContentBridged` and `ContentResourceWriter` (`ProviderAdapterTest`, `CookbookProviderTest`). Full `mvnd -B verify -Dgpg.skip` passes: 1,445 tests, 0 Checkstyle violations, BUILD SUCCESS.
+- [ ] Port the remaining bridged parts: `Canvas`, the `Service` and annotation-page fields in `ContentBridged`, the `PartOf` embedded resource bridge, and the remaining model beans (the generator is not used; see the link-property decision).
 - [ ] Run selected whole-cookbook round trips.
 - [ ] Benchmark on the JVM and native-image builds; compare native reflection metadata and binary size.
 
@@ -159,3 +169,4 @@ Other touched files: `pom.xml` (optional `io.avaje:avaje-jsonb` dependency with 
   - `0045-css` targets: `FragmentSelector` adds a default `conformsTo`.
   - `0309-annotation-collection` embedded `partOf`: URI-string `first`/`last` become `{id, type: AnnotationPage}` objects.
   These are existing model behaviours, not adapter gaps; decide later whether to preserve the original form.
+- Provider parity with Jackson holds for every `provider` in the cookbook. The one allowed deviation is a guessed logo `format` (`0234-provider`, `.png` logo), the same as the content-logo deviation above.

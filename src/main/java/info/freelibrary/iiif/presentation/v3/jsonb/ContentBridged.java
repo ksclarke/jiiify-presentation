@@ -37,7 +37,7 @@ final class ContentBridged {
         final List<AnnotationPage<WebAnnotation>> pages = new ArrayList<>();
 
         ContentResourceFactory.elements(aNode.get(JsonKeys.PROVIDER)).forEach(item -> providers.add(
-                JacksonBridgeAdapter.treeToValue(item, Provider.class)));
+                ContentResourceFactory.JSONB.type(Provider.class).fromJson(item.toString())));
         ContentResourceFactory.elements(aNode.get(JsonKeys.SERVICE)).forEach(item -> services.add(
                 JacksonBridgeAdapter.treeToValue(item, Service.class)));
         ContentResourceFactory.elements(aNode.get(JsonKeys.ANNOTATIONS)).forEach(item -> pages.add(
