@@ -4,6 +4,7 @@ import io.avaje.jsonb.Jsonb;
 import io.avaje.jsonb.Types;
 
 import info.freelibrary.iiif.presentation.v3.Annotation;
+import info.freelibrary.iiif.presentation.v3.Service;
 import info.freelibrary.iiif.presentation.v3.annotation.PaintingAnnotation.Stylesheet;
 import info.freelibrary.iiif.presentation.v3.annotation.Target;
 import info.freelibrary.iiif.presentation.v3.content.DatasetContent;
@@ -83,6 +84,7 @@ public final class IIIFJsonb {
                 .add(Homepage.class, jsonb -> new HomepageAdapter(jsonb))
                 .add(SeeAlso.class, jsonb -> new SeeAlsoAdapter(jsonb))
                 .add(Provider.class, jsonb -> new ProviderAdapter(jsonb))
+                .add(Service.class, jsonb -> new ServiceAdapter())
                 .add(Selector.class, jsonb -> new SelectorAdapter())
                 .add(Stylesheet.class, jsonb -> new StylesheetAdapter())
                 .add(TextGranularity.class, jsonb -> new TextGranularityAdapter())

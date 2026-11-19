@@ -6,6 +6,7 @@ import io.avaje.json.JsonAdapter;
 import io.avaje.json.JsonWriter;
 
 import info.freelibrary.iiif.presentation.v3.AbstractResource;
+import info.freelibrary.iiif.presentation.v3.Service;
 import info.freelibrary.iiif.presentation.v3.content.AbstractContentResource;
 import info.freelibrary.iiif.presentation.v3.content.ContentResource;
 import info.freelibrary.iiif.presentation.v3.content.ImageContent;
@@ -196,12 +197,8 @@ final class ContentResourceWriter {
         writeList(aWriter, JsonKeys.PROVIDER, aResource.getProviders(),
                 ContentResourceFactory.JSONB.adapter(Provider.class));
 
-        if (!aResource.getServices().isEmpty()) {
-            aWriter.name(JsonKeys.SERVICE);
-            aWriter.beginArray();
-            aResource.getServices().forEach(service -> JacksonBridgeAdapter.writeRaw(aWriter, service, false, false));
-            aWriter.endArray();
-        }
+        writeList(aWriter, JsonKeys.SERVICE, aResource.getServices(),
+                ContentResourceFactory.JSONB.adapter(Service.class));
 
         if (aResource instanceof AbstractContentResource<?> content && !content.getAnnotations().isEmpty()) {
             aWriter.name(JsonKeys.ANNOTATIONS);

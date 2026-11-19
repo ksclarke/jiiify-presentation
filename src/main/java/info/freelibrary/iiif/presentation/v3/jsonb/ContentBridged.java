@@ -39,7 +39,7 @@ final class ContentBridged {
         ContentResourceFactory.elements(aNode.get(JsonKeys.PROVIDER)).forEach(item -> providers.add(
                 ContentResourceFactory.JSONB.type(Provider.class).fromJson(item.toString())));
         ContentResourceFactory.elements(aNode.get(JsonKeys.SERVICE)).forEach(item -> services.add(
-                JacksonBridgeAdapter.treeToValue(item, Service.class)));
+                ServiceAdapter.fromTree(item)));
         ContentResourceFactory.elements(aNode.get(JsonKeys.ANNOTATIONS)).forEach(item -> pages.add(
                 JacksonBridgeAdapter.treeToValue(item, AnnotationPage.class)));
 
