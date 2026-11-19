@@ -4,6 +4,7 @@ import io.avaje.jsonb.Jsonb;
 import io.avaje.jsonb.Types;
 
 import info.freelibrary.iiif.presentation.v3.Annotation;
+import info.freelibrary.iiif.presentation.v3.annotation.PaintingAnnotation.Stylesheet;
 import info.freelibrary.iiif.presentation.v3.annotation.Target;
 import info.freelibrary.iiif.presentation.v3.properties.Homepage;
 import info.freelibrary.iiif.presentation.v3.properties.Label;
@@ -14,7 +15,9 @@ import info.freelibrary.iiif.presentation.v3.properties.Rendering;
 import info.freelibrary.iiif.presentation.v3.properties.RequiredStatement;
 import info.freelibrary.iiif.presentation.v3.properties.SeeAlso;
 import info.freelibrary.iiif.presentation.v3.properties.Summary;
+import info.freelibrary.iiif.presentation.v3.properties.TextGranularity;
 import info.freelibrary.iiif.presentation.v3.properties.Value;
+import info.freelibrary.iiif.presentation.v3.properties.selectors.Selector;
 
 /**
  * Creates avaje-jsonb configurations for the spike.
@@ -62,7 +65,7 @@ public final class IIIFJsonb {
         return Jsonb.builder().serializeEmpty(false)
                 .add(PartOf.class, new PartOfAdapter(aUseURIs))
                 .add(Target.class, jsonb -> new TargetAdapter(jsonb, aUseURIs))
-                .add(Annotation.class, jsonb -> new AnnotationAdapter(jsonb, aUseURIs))
+                .add(Annotation.class, jsonb -> new AnnotationAdapter(jsonb))
                 .add(MediaType.class, jsonb -> new MediaTypeAdapter(jsonb))
                 .add(Types.listOf(String.class), jsonb -> new LenientStringListAdapter(jsonb))
                 .add(Label.class, jsonb -> new I18nAdapter<>(i18ns -> new Label(i18ns), Label::getI18ns))
@@ -72,6 +75,9 @@ public final class IIIFJsonb {
                 .add(RequiredStatement.class, jsonb -> new LabelValueAdapter<>(jsonb, RequiredStatement::new))
                 .add(Homepage.class, jsonb -> new HomepageAdapter(jsonb))
                 .add(SeeAlso.class, jsonb -> new SeeAlsoAdapter(jsonb))
+                .add(Selector.class, jsonb -> new SelectorAdapter())
+                .add(Stylesheet.class, jsonb -> new StylesheetAdapter())
+                .add(TextGranularity.class, jsonb -> new TextGranularityAdapter())
                 .add(Rendering.class, jsonb -> new RenderingAdapter(jsonb))
                 .build();
     }

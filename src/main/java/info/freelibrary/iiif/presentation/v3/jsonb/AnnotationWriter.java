@@ -5,17 +5,20 @@ import java.util.List;
 
 import io.avaje.json.JsonAdapter;
 import io.avaje.json.JsonWriter;
+import io.avaje.jsonb.Jsonb;
 
 import info.freelibrary.iiif.presentation.v3.Annotation;
 import info.freelibrary.iiif.presentation.v3.ResourceTypes;
 import info.freelibrary.iiif.presentation.v3.annotation.ContentStateAnnotation;
 import info.freelibrary.iiif.presentation.v3.annotation.PaintingAnnotation;
+import info.freelibrary.iiif.presentation.v3.annotation.PaintingAnnotation.Stylesheet;
 import info.freelibrary.iiif.presentation.v3.annotation.SupplementingAnnotation;
 import info.freelibrary.iiif.presentation.v3.annotation.Target;
 import info.freelibrary.iiif.presentation.v3.annotation.WebAnnotation;
 import info.freelibrary.iiif.presentation.v3.content.ContentResource;
 import info.freelibrary.iiif.presentation.v3.properties.Label;
 import info.freelibrary.iiif.presentation.v3.properties.SeeAlso;
+import info.freelibrary.iiif.presentation.v3.properties.TextGranularity;
 import info.freelibrary.iiif.presentation.v3.properties.TimeMode;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 
@@ -39,17 +42,17 @@ final class AnnotationWriter {
      *
      * @param aWriter The JSON writer
      * @param aAnnotation The annotation
+     * @param aJsonb The Jsonb instance that supplies the nested adapters
      * @param aTargetAdapter The adapter for targets
-     * @param aUseURIs Whether eligible references should be written as URI strings
      */
-    static void write(final JsonWriter aWriter, final Annotation<?> aAnnotation,
-            final JsonAdapter<Target> aTargetAdapter, final boolean aUseURIs) {
+    static void write(final JsonWriter aWriter, final Annotation<?> aAnnotation, final Jsonb aJsonb,
+            final JsonAdapter<Target> aTargetAdapter) {
         aWriter.beginObject();
 
         if (aAnnotation instanceof PaintingAnnotation painting) {
-            writePainting(aWriter, painting, aTargetAdapter, aUseURIs);
+            writePainting(aWriter, painting, aJsonb, aTargetAdapter);
         } else if (aAnnotation instanceof SupplementingAnnotation supplementing) {
-            writeSupplementing(aWriter, supplementing, aTargetAdapter, aUseURIs);
+            writeSupplementing(aWriter, supplementing, aJsonb, aTargetAdapter);
         } else if (aAnnotation instanceof WebAnnotation web) {
             writeWeb(aWriter, web, aTargetAdapter);
         }
@@ -62,15 +65,15 @@ final class AnnotationWriter {
      *
      * @param aWriter The JSON writer
      * @param aPainting The painting annotation
+     * @param aJsonb The Jsonb instance that supplies the nested adapters
      * @param aTargetAdapter The adapter for targets
-     * @param aUseURIs Whether eligible references should be written as URI strings
      */
     private static void writePainting(final JsonWriter aWriter, final PaintingAnnotation aPainting,
-            final JsonAdapter<Target> aTargetAdapter, final boolean aUseURIs) {
+            final Jsonb aJsonb, final JsonAdapter<Target> aTargetAdapter) {
         writeHeader(aWriter, aPainting);
         writeMotivation(aWriter, aPainting.getMotivation().orElse(null));
         writeTimeMode(aWriter, aPainting.getTimeMode().orElse(null));
-        writeStylesheet(aWriter, aPainting.getStylesheet().orElse(null));
+        writeStylesheet(aWriter, aPainting.getStylesheet().orElse(null), aJsonb);
         writeLabel(aWriter, aPainting.getLabel().orElse(null));
         writeBody(aWriter, aPainting.getBody(), aPainting.bodyHasChoice(), aPainting.getBodyID().orElse(null));
 
@@ -78,8 +81,10 @@ final class AnnotationWriter {
             aWriter.name(JsonKeys.SEE_ALSO);
             aWriter.beginArray();
 
+            final JsonAdapter<SeeAlso> seeAlsoAdapter = aJsonb.adapter(SeeAlso.class);
+
             for (final SeeAlso seeAlso : aPainting.getSeeAlsoRefs()) {
-                JacksonBridgeAdapter.writeRaw(aWriter, seeAlso, false, aUseURIs);
+                seeAlsoAdapter.toJson(aWriter, seeAlso);
             }
 
             aWriter.endArray();
@@ -93,16 +98,16 @@ final class AnnotationWriter {
      *
      * @param aWriter The JSON writer
      * @param aSupplementing The supplementing annotation
+     * @param aJsonb The Jsonb instance that supplies the nested adapters
      * @param aTargetAdapter The adapter for targets
-     * @param aUseURIs Whether eligible references should be written as URI strings
      */
     private static void writeSupplementing(final JsonWriter aWriter, final SupplementingAnnotation aSupplementing,
-            final JsonAdapter<Target> aTargetAdapter, final boolean aUseURIs) {
+            final Jsonb aJsonb, final JsonAdapter<Target> aTargetAdapter) {
         writeHeader(aWriter, aSupplementing);
 
         if (aSupplementing.getTextGranularity().isPresent()) {
             aWriter.name(JsonKeys.TEXT_GRANULARITY);
-            JacksonBridgeAdapter.writeRaw(aWriter, aSupplementing.getTextGranularity().get(), false, aUseURIs);
+            aJsonb.adapter(TextGranularity.class).toJson(aWriter, aSupplementing.getTextGranularity().get());
         }
 
         writeMotivation(aWriter, aSupplementing.getMotivation().orElse(null));
@@ -127,7 +132,7 @@ final class AnnotationWriter {
 
         writeHeader(aWriter, aWeb);
         writeMotivation(aWriter, aWeb.getMotivation().orElse(null));
-        writeStylesheet(aWriter, aWeb.getStylesheet().orElse(null));
+        writeWebStylesheet(aWriter, aWeb.getStylesheet().orElse(null));
         writeLabel(aWriter, aWeb.getLabel().orElse(null));
         writeBody(aWriter, aWeb.getBody(), aWeb.bodyHasChoice(), null);
         writeTargets(aWriter, aWeb.getTargets(), aTargetAdapter);
@@ -200,11 +205,25 @@ final class AnnotationWriter {
      *
      * @param aWriter The JSON writer
      * @param aStylesheet The stylesheet, which may be {@code null}
+     * @param aJsonb The Jsonb instance that supplies the stylesheet adapter
      */
-    private static void writeStylesheet(final JsonWriter aWriter, final Object aStylesheet) {
+    private static void writeStylesheet(final JsonWriter aWriter, final Stylesheet aStylesheet, final Jsonb aJsonb) {
         if (aStylesheet != null) {
             aWriter.name(JsonKeys.STYLESHEET);
-            JacksonBridgeAdapter.writeRaw(aWriter, aStylesheet, false, false);
+            aJsonb.adapter(Stylesheet.class).toJson(aWriter, aStylesheet);
+        }
+    }
+
+    /**
+     * Writes a web annotation's stylesheet, which the model holds as a string, when one is set.
+     *
+     * @param aWriter The JSON writer
+     * @param aStylesheet The stylesheet text, which may be {@code null}
+     */
+    private static void writeWebStylesheet(final JsonWriter aWriter, final String aStylesheet) {
+        if (aStylesheet != null) {
+            aWriter.name(JsonKeys.STYLESHEET);
+            aWriter.value(aStylesheet);
         }
     }
 

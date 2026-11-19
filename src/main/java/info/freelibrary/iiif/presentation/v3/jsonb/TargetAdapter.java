@@ -27,6 +27,9 @@ public final class TargetAdapter implements JsonAdapter<Target> {
     /** The adapter used for {@code partOf} values. */
     private final JsonAdapter<PartOf> myPartOfAdapter;
 
+    /** The adapter for selectors. */
+    private final JsonAdapter<Selector> mySelectorAdapter;
+
     /** Whether eligible nested references should be written as URI strings. */
     private final boolean myUseURIs;
 
@@ -38,6 +41,7 @@ public final class TargetAdapter implements JsonAdapter<Target> {
      */
     public TargetAdapter(final Jsonb aJsonb, final boolean aUseURIs) {
         myPartOfAdapter = aJsonb.adapter(PartOf.class);
+        mySelectorAdapter = aJsonb.adapter(Selector.class);
         myUseURIs = aUseURIs;
     }
 
@@ -162,7 +166,7 @@ public final class TargetAdapter implements JsonAdapter<Target> {
         JacksonBridgeAdapter.writeRaw(aWriter, aResource.getSource(), false, myUseURIs);
         aResource.getSelector().ifPresent(selector -> {
             aWriter.name(JsonKeys.SELECTOR);
-            JacksonBridgeAdapter.writeRaw(aWriter, selector, false, myUseURIs);
+            mySelectorAdapter.toJson(aWriter, selector);
         });
         aResource.getStyleClass().ifPresent(styleClass -> {
             aWriter.name(JsonKeys.STYLE_CLASS);

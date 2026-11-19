@@ -24,21 +24,20 @@ import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
  */
 public class AnnotationAdapter implements JsonAdapter<Annotation<?>> {
 
+    /** The Jsonb instance that supplies the nested adapters. */
+    private final Jsonb myJsonb;
+
     /** The adapter for annotation targets. */
     private final JsonAdapter<Target> myTargetAdapter;
-
-    /** Whether eligible references should be written as URI strings. */
-    private final boolean myUseURIs;
 
     /**
      * Creates an annotation adapter.
      *
-     * @param aJsonb The Jsonb instance that supplies the target adapter
-     * @param aUseURIs Whether eligible references should be written as URI strings
+     * @param aJsonb The Jsonb instance that supplies the nested adapters
      */
-    public AnnotationAdapter(final Jsonb aJsonb, final boolean aUseURIs) {
+    public AnnotationAdapter(final Jsonb aJsonb) {
+        myJsonb = aJsonb;
         myTargetAdapter = aJsonb.adapter(Target.class);
-        myUseURIs = aUseURIs;
     }
 
     /**
@@ -93,7 +92,7 @@ public class AnnotationAdapter implements JsonAdapter<Annotation<?>> {
      */
     @Override
     public void toJson(final JsonWriter aWriter, final Annotation<?> aAnnotation) {
-        AnnotationWriter.write(aWriter, aAnnotation, myTargetAdapter, myUseURIs);
+        AnnotationWriter.write(aWriter, aAnnotation, myJsonb, myTargetAdapter);
     }
 
     /**
