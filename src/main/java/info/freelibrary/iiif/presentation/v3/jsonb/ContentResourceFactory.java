@@ -2,9 +2,11 @@ package info.freelibrary.iiif.presentation.v3.jsonb;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
@@ -200,6 +202,18 @@ final class ContentResourceFactory {
      * @param aNode The resource tree
      */
     static void applyShared(final AbstractResource<?> aResource, final JsonNode aNode) {
+        applyShared(aResource, aNode, ResourceBehavior::fromLabel);
+    }
+
+    /**
+     * Sets the properties that all resources share, using the supplied parser for behavior labels.
+     *
+     * @param aResource The resource
+     * @param aNode The resource tree
+     * @param aBehaviors The parser that maps a behavior label to a behavior
+     */
+    static void applyShared(final AbstractResource<?> aResource, final JsonNode aNode,
+            final Function<String, Optional<? extends Behavior>> aBehaviors) {
         if (has(aNode.get(JsonKeys.LABEL))) {
             aResource.setLabel(JSONB.type(Label.class).fromJson(aNode.get(JsonKeys.LABEL).toString()));
         }
@@ -217,7 +231,7 @@ final class ContentResourceFactory {
                     .fromJson(aNode.get(JsonKeys.REQUIRED_STATEMENT).toString()));
         }
 
-        applyBehaviors(aResource, aNode.get(JsonKeys.BEHAVIOR));
+        applyBehaviors(aResource, aNode.get(JsonKeys.BEHAVIOR), aBehaviors);
         ContentLinks.apply(aResource, aNode);
         ContentBridged.apply(aResource, aNode);
     }
@@ -227,12 +241,14 @@ final class ContentResourceFactory {
      *
      * @param aResource The resource
      * @param aNode The behavior node, which may be {@code null}
+     * @param aBehaviors The parser that maps a behavior label to a behavior
      */
-    private static void applyBehaviors(final AbstractResource<?> aResource, final JsonNode aNode) {
+    private static void applyBehaviors(final AbstractResource<?> aResource, final JsonNode aNode,
+            final Function<String, Optional<? extends Behavior>> aBehaviors) {
         final List<Behavior> behaviors = new ArrayList<>();
 
         for (final JsonNode item : elements(aNode)) {
-            behaviors.add(ResourceBehavior.fromLabel(item.asText()).orElseThrow(
+            behaviors.add(aBehaviors.apply(item.asText()).orElseThrow(
                     () -> new IllegalArgumentException("Unknown behavior: " + item.asText())));
         }
 

@@ -48,6 +48,7 @@ Main code, `src/main/java/info/freelibrary/iiif/presentation/v3/jsonb/`:
 - `ContentResourceAdapter<T>` — avaje adapter registered for each of `ImageContent`, `VideoContent`, `SoundContent`, `TextContent`, `DatasetContent` and `ModelContent`; delegates to `ContentResources`.
 - `ContentResourceFactory` — builds the six content classes through their public constructors and setters, dispatched by class and `type` (`classOf`). Unknown behaviours are rejected.
 - `ContentResourceWriter` — writes the six content classes in Jackson's field order, with `TextContent` written as a bare string when it has only an ID (as `TextContentSerializer` does).
+- `CanvasAdapter<T>` — `Canvas`, `PlaceholderCanvas` and `AccompanyingCanvas` through their public constructors and setters. Reads and writes the annotation pages through `AnnotationPageAdapter`; the placeholder and accompanying canvases are handled only for `Canvas`.
 - `ContentLinks` — reads homepage, seeAlso, rendering, partOf, metadata and thumbnail values for content resources.
 - `ContentBridged` — reads services and annotation pages through Jackson, the remaining bridged content fields. Providers go through `ProviderAdapter`.
 - `ProviderAdapter` — provider (`id`, `type` must be `Agent`, `label`, `homepage`, `logo`, `seeAlso`) through the public `Provider` constructor and setters. Homepage, logo and seeAlso accept a single object or an array. Writes in Jackson's order and omits empty lists.
@@ -137,6 +138,17 @@ Other touched files: `pom.xml` (optional `io.avaje:avaje-jsonb` dependency with 
 - Still bridged inside `ContentBridged`: `Canvas` and the non-image services.
 - Tests: `AnnotationPageAdapterTest` (painting page parity, external context kept, nested and URI navigation, wrong type rejected, empty items omitted) and `CookbookAnnotationPageTest` (every `AnnotationPage` in the cookbook, parity with Jackson).
 
+### Done: canvas adapter (public API only)
+
+- `CanvasAdapter<T extends AbstractCanvas<T>>` is registered for `Canvas`, `PlaceholderCanvas` and `AccompanyingCanvas`. It reads a canvas as a tree, builds it through its public constructor, and sets width and height (only when both are positive), duration, navigation date and place, the painting pages (`items`), and the annotation pages. Supplementing pages stay separate from other annotation pages, as the model does.
+- `Canvas` alone carries the placeholder and accompanying canvases, so those are read and written only for `Canvas` (through `instanceof`).
+- Writes in Jackson's order (id, type, height, width, duration, the shared fields, navigation, placeholder and accompanying canvases, `items`, `annotations`). `items` is always written, even when empty, as Jackson does. The navigation place goes through the Jackson bridge, because `NavPlace` is not ported.
+- Model change: `AbstractCanvas` is now `public` (it was package-private), so the adapter can reach it. This is a visibility-only change to the model.
+- Decision: canvases never write `@context`. Jackson writes none for a canvas round trip, so the adapter matches that. Canvases are not `AbstractContentResource`s, so they stay out of `ContentResourceFactory`.
+- Decision: `CanvasContent` stays on the bridge. Making it native exposed the nested-parse failure again (see the finding below), so it was reverted for this stage.
+- Finding: a canvas nested inside a native content source failed when its shared fields were read while the outer reader was active. The source path keeps the bridge until the nested-parse issue is resolved.
+- Tests: `CanvasAdapterTest` (full canvas parity with painting, supplementing and commenting pages; page split; placeholder and navigation date; wrong behaviour and missing ID rejected; no `@context`) and `CookbookCanvasTest` (every `type: Canvas` in the cookbook, parity with Jackson, with the thumbnail format deviation allowed). Full `mvnd -B verify -Dgpg.skip` passes: 1,468 tests, 0 Checkstyle violations, BUILD SUCCESS.
+
 ### Next step (historical notes, now done)
 
 - Goal: an avaje adapter for annotations that picks the class from `motivation` (painting, supplementing, other `WebAnnotation`s) and reads straight from the stream, without the tree-then-`convertValue` round trip the Jackson code uses.
@@ -169,7 +181,8 @@ Other touched files: `pom.xml` (optional `io.avaje:avaje-jsonb` dependency with 
 - [x] Port `Provider` to a hand-written adapter using only the public model API (`ProviderAdapter`), used by `ContentBridged` and `ContentResourceWriter` (`ProviderAdapterTest`, `CookbookProviderTest`). Full `mvnd -B verify -Dgpg.skip` passes: 1,445 tests, 0 Checkstyle violations, BUILD SUCCESS.
 - [x] Port image services (`ImageService2`/`ImageService3`, including tiles, sizes, formats, qualities and nested services) to a hand-written adapter using the public model API (`ServiceAdapter`, `ServiceWriter`; `ServiceAdapterTest`, `CookbookServiceTest`). Other service types still go through the Jackson bridge.
 - [x] Port annotation pages to a hand-written adapter using only the public model API (`AnnotationPageAdapter`), used by `ContentBridged` and `ContentResourceWriter` (`AnnotationPageAdapterTest`, `CookbookAnnotationPageTest`).
-- [ ] Port the remaining bridged parts: `Canvas`, the non-image services, the `PartOf` embedded resource bridge, and the remaining model beans (the generator is not used; see the link-property decision).
+- [x] Port `Canvas`, `PlaceholderCanvas` and `AccompanyingCanvas` to a hand-written adapter using only the public model API (`CanvasAdapter`; `CanvasAdapterTest`, `CookbookCanvasTest`). `AbstractCanvas` is now public, which is the only model change.
+- [ ] Port the remaining bridged parts: content sources and bodies for canvases (`CanvasContent`), the non-image services, the `PartOf` embedded resource bridge, and the remaining model beans (the generator is not used; see the link-property decision).
 - [ ] Run selected whole-cookbook round trips.
 - [ ] Benchmark on the JVM and native-image builds; compare native reflection metadata and binary size.
 

@@ -3,8 +3,11 @@ package info.freelibrary.iiif.presentation.v3.jsonb;
 import io.avaje.jsonb.Jsonb;
 import io.avaje.jsonb.Types;
 
+import info.freelibrary.iiif.presentation.v3.AccompanyingCanvas;
 import info.freelibrary.iiif.presentation.v3.Annotation;
 import info.freelibrary.iiif.presentation.v3.AnnotationPage;
+import info.freelibrary.iiif.presentation.v3.Canvas;
+import info.freelibrary.iiif.presentation.v3.PlaceholderCanvas;
 import info.freelibrary.iiif.presentation.v3.Service;
 import info.freelibrary.iiif.presentation.v3.annotation.PaintingAnnotation.Stylesheet;
 import info.freelibrary.iiif.presentation.v3.annotation.Target;
@@ -76,6 +79,9 @@ public final class IIIFJsonb {
                 .add(Target.class, jsonb -> new TargetAdapter(jsonb))
                 .add(Annotation.class, jsonb -> new AnnotationAdapter(jsonb))
                 .add(AnnotationPage.class, jsonb -> new AnnotationPageAdapter(jsonb, aUseURIs))
+                .add(Canvas.class, jsonb -> new CanvasAdapter<>(jsonb, Canvas::new))
+                .add(PlaceholderCanvas.class, jsonb -> new CanvasAdapter<>(jsonb, PlaceholderCanvas::new))
+                .add(AccompanyingCanvas.class, jsonb -> new CanvasAdapter<>(jsonb, AccompanyingCanvas::new))
                 .add(MediaType.class, jsonb -> new MediaTypeAdapter(jsonb))
                 .add(Types.listOf(String.class), jsonb -> new LenientStringListAdapter(jsonb))
                 .add(Label.class, jsonb -> new I18nAdapter<>(i18ns -> new Label(i18ns), Label::getI18ns))

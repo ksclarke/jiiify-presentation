@@ -57,7 +57,7 @@ import java.util.Optional;
 @JsonPropertyOrder({ JsonKeys.ID, JsonKeys.TYPE, JsonKeys.LABEL, JsonKeys.HEIGHT, JsonKeys.WIDTH, JsonKeys.DURATION,
     JsonKeys.THUMBNAIL, JsonKeys.PLACEHOLDER_CANVAS, JsonKeys.ACCOMPANYING_CANVAS, JsonKeys.METADATA, JsonKeys.ITEMS,
     JsonKeys.ANNOTATIONS })
-abstract class AbstractCanvas<T extends AbstractCanvas<T>> extends NavigableResource<T> {
+public abstract class AbstractCanvas<T extends AbstractCanvas<T>> extends NavigableResource<T> {
 
     /** The abstract canvas' logger. */
     private static final Logger LOGGER = LoggerFactory.getLogger(AbstractCanvas.class, MessageCodes.BUNDLE);
