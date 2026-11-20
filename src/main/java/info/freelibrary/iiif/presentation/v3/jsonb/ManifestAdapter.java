@@ -5,7 +5,6 @@ import io.avaje.json.JsonReader;
 import io.avaje.json.JsonWriter;
 import io.avaje.jsonb.Jsonb;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import info.freelibrary.iiif.presentation.v3.Manifest;
 import info.freelibrary.iiif.presentation.v3.Range;
@@ -50,7 +49,7 @@ public final class ManifestAdapter implements JsonAdapter<Manifest> {
 
     @Override
     public Manifest fromJson(final JsonReader aReader) {
-        final JsonNode node = JacksonBridgeAdapter.readTree(aReader);
+        final JsonTree node = JsonTrees.read(aReader);
 
         return myReader.read(node);
     }

@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import io.avaje.json.JsonAdapter;
 import io.avaje.json.JsonReader;
@@ -99,13 +98,13 @@ public final class TargetAdapter implements JsonAdapter<Target> {
      * @param aReader The JSON reader
      * @return The value as a tree, or {@code null}
      */
-    private static JsonNode readNullableTree(final JsonReader aReader) {
+    private static JsonTree readNullableTree(final JsonReader aReader) {
         if (aReader.isNullValue()) {
             aReader.skipValue();
             return null;
         }
 
-        return JacksonBridgeAdapter.readTree(aReader);
+        return JsonTrees.read(aReader);
     }
 
     /**
@@ -232,7 +231,7 @@ public final class TargetAdapter implements JsonAdapter<Target> {
         private String myType;
 
         /** The SpecificResource source. */
-        private JsonNode mySource;
+        private JsonTree mySource;
 
         /** The SpecificResource selector. */
         private Selector mySelector;

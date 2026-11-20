@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import io.avaje.json.JsonAdapter;
 import io.avaje.json.JsonReader;
@@ -30,7 +29,7 @@ public final class ServiceAdapter implements JsonAdapter<Service> {
 
     @Override
     public Service fromJson(final JsonReader aReader) {
-        return fromTree(JacksonBridgeAdapter.readTree(aReader));
+        return fromTree(JsonTrees.read(aReader));
     }
 
     @Override
@@ -50,7 +49,7 @@ public final class ServiceAdapter implements JsonAdapter<Service> {
      * @return The service
      * @throws IllegalArgumentException If an image service has no ID
      */
-    static Service fromTree(final JsonNode aNode) {
+    static Service fromTree(final JsonTree aNode) {
         if (isImageService(aNode)) {
             return readImageService(aNode);
         }
@@ -64,8 +63,8 @@ public final class ServiceAdapter implements JsonAdapter<Service> {
      * @param aNode A service tree
      * @return The profile label, or {@code null} if the service has no profile
      */
-    private static String profileLabel(final JsonNode aNode) {
-        final JsonNode profile = aNode.get(JsonKeys.PROFILE);
+    private static String profileLabel(final JsonTree aNode) {
+        final JsonTree profile = aNode.get(JsonKeys.PROFILE);
 
         if (profile == null) {
             return null;
@@ -84,7 +83,7 @@ public final class ServiceAdapter implements JsonAdapter<Service> {
      * @param aNode A service tree
      * @return {@code true} if the profile is an image service profile
      */
-    private static boolean isImageService(final JsonNode aNode) {
+    private static boolean isImageService(final JsonTree aNode) {
         final String label = profileLabel(aNode);
 
         return label != null && ImageService.Profile.fromLabel(label).isPresent();
@@ -97,7 +96,7 @@ public final class ServiceAdapter implements JsonAdapter<Service> {
      * @return The image service
      * @throws IllegalArgumentException If the service has no ID
      */
-    private static Service readImageService(final JsonNode aNode) {
+    private static Service readImageService(final JsonTree aNode) {
         final String label = profileLabel(aNode);
         final Optional<ImageService3.Profile> v3Profile = ImageService3.Profile.fromLabel(label);
         final ImageService service;
@@ -122,8 +121,8 @@ public final class ServiceAdapter implements JsonAdapter<Service> {
      * @return The ID
      * @throws IllegalArgumentException If the ID is missing
      */
-    private static String requireID(final JsonNode aNode, final String aKey) {
-        JsonNode id = aNode.get(aKey);
+    private static String requireID(final JsonTree aNode, final String aKey) {
+        JsonTree id = aNode.get(aKey);
 
         if (id == null) {
             id = aNode.get(JsonKeys.V2_ID);
@@ -142,7 +141,7 @@ public final class ServiceAdapter implements JsonAdapter<Service> {
      * @param aNode A service tree
      * @param aService The image service to populate
      */
-    private static void applyImageFields(final JsonNode aNode, final ImageService aService) {
+    private static void applyImageFields(final JsonTree aNode, final ImageService aService) {
         if (aNode.has(ImageAPI.PROTOCOL)) {
             aService.setProtocol(true);
         }
@@ -186,13 +185,13 @@ public final class ServiceAdapter implements JsonAdapter<Service> {
      * @param aNode A service tree
      * @param aService The service to populate
      */
-    static void applyServices(final JsonNode aNode, final Service aService) {
-        final JsonNode services = aNode.get(JsonKeys.SERVICE);
+    static void applyServices(final JsonTree aNode, final Service aService) {
+        final JsonTree services = aNode.get(JsonKeys.SERVICE);
 
         if (services != null) {
             final List<Service> nested = new ArrayList<>();
 
-            for (final JsonNode item : elements(services)) {
+            for (final JsonTree item : elements(services)) {
                 nested.add(fromTree(item));
             }
 
@@ -206,8 +205,8 @@ public final class ServiceAdapter implements JsonAdapter<Service> {
      * @param aNode A JSON node
      * @return The items, which holds the node itself when it isn't an array
      */
-    private static List<JsonNode> elements(final JsonNode aNode) {
-        final List<JsonNode> items = new ArrayList<>();
+    private static List<JsonTree> elements(final JsonTree aNode) {
+        final List<JsonTree> items = new ArrayList<>();
 
         if (aNode.isArray()) {
             aNode.forEach(items::add);
@@ -226,11 +225,11 @@ public final class ServiceAdapter implements JsonAdapter<Service> {
      * @param aLookup Finds a value from its label
      * @return The recognized values
      */
-    private static <T> List<T> readLabels(final JsonNode aNode, final Function<String, Optional<T>> aLookup) {
+    private static <T> List<T> readLabels(final JsonTree aNode, final Function<String, Optional<T>> aLookup) {
         final List<T> values = new ArrayList<>();
 
         if (aNode != null) {
-            for (final JsonNode item : elements(aNode)) {
+            for (final JsonTree item : elements(aNode)) {
                 aLookup.apply(item.asText()).ifPresent(values::add);
             }
         }
@@ -244,11 +243,11 @@ public final class ServiceAdapter implements JsonAdapter<Service> {
      * @param aNode A JSON array of tiles, or {@code null}
      * @return The tiles
      */
-    private static List<Tile> readTiles(final JsonNode aNode) {
+    private static List<Tile> readTiles(final JsonTree aNode) {
         final List<Tile> tiles = new ArrayList<>();
 
         if (aNode != null) {
-            for (final JsonNode item : elements(aNode)) {
+            for (final JsonTree item : elements(aNode)) {
                 tiles.add(new Tile(item.path(JsonKeys.WIDTH).asInt(), item.path(JsonKeys.HEIGHT).asInt(),
                         scaleFactors(item.get(ImageAPI.SCALE_FACTORS))));
             }
@@ -263,8 +262,8 @@ public final class ServiceAdapter implements JsonAdapter<Service> {
      * @param aNode A JSON array of scale factors, or {@code null}
      * @return The scale factors
      */
-    private static int[] scaleFactors(final JsonNode aNode) {
-        final List<JsonNode> items = aNode == null ? List.of() : elements(aNode);
+    private static int[] scaleFactors(final JsonTree aNode) {
+        final List<JsonTree> items = aNode == null ? List.of() : elements(aNode);
         final int[] factors = new int[items.size()];
 
         for (int index = 0; index < factors.length; index++) {
@@ -280,11 +279,11 @@ public final class ServiceAdapter implements JsonAdapter<Service> {
      * @param aNode A JSON array of sizes, or {@code null}
      * @return The sizes
      */
-    private static List<Size> readSizes(final JsonNode aNode) {
+    private static List<Size> readSizes(final JsonTree aNode) {
         final List<Size> sizes = new ArrayList<>();
 
         if (aNode != null) {
-            for (final JsonNode item : elements(aNode)) {
+            for (final JsonTree item : elements(aNode)) {
                 sizes.add(new Size(item.path(JsonKeys.WIDTH).asInt(), item.path(JsonKeys.HEIGHT).asInt()));
             }
         }

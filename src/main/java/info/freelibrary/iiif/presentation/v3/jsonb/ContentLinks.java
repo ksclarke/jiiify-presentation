@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import io.avaje.jsonb.Jsonb;
 
@@ -42,7 +41,7 @@ final class ContentLinks {
      * @param aNode The resource tree
      * @param aBehaviors The parser that maps a behavior label to a behavior
      */
-    static void applyLabelAndLinks(final AbstractResource<?> aResource, final JsonNode aNode,
+    static void applyLabelAndLinks(final AbstractResource<?> aResource, final JsonTree aNode,
             final Function<String, Optional<? extends Behavior>> aBehaviors) {
         final Jsonb jsonb = ContentResourceFactory.JSONB;
 
@@ -74,11 +73,11 @@ final class ContentLinks {
      * @param aNode The behavior node, which may be {@code null}
      * @param aBehaviors The parser that maps a behavior label to a behavior
      */
-    private static void applyBehaviors(final AbstractResource<?> aResource, final JsonNode aNode,
+    private static void applyBehaviors(final AbstractResource<?> aResource, final JsonTree aNode,
             final Function<String, Optional<? extends Behavior>> aBehaviors) {
         final List<Behavior> behaviors = new ArrayList<>();
 
-        for (final JsonNode item : ContentResourceFactory.elements(aNode)) {
+        for (final JsonTree item : ContentResourceFactory.elements(aNode)) {
             behaviors.add(aBehaviors.apply(item.asText()).orElseThrow(
                     () -> new IllegalArgumentException("Unknown behavior: " + item.asText())));
         }
@@ -94,7 +93,7 @@ final class ContentLinks {
      * @param aResource The resource
      * @param aNode The resource tree
      */
-    static void apply(final AbstractResource<?> aResource, final JsonNode aNode) {
+    static void apply(final AbstractResource<?> aResource, final JsonTree aNode) {
         final Jsonb jsonb = ContentResourceFactory.JSONB;
         final List<Homepage> homepages = new ArrayList<>();
         final List<SeeAlso> seeAlsos = new ArrayList<>();

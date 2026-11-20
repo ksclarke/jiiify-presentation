@@ -1,6 +1,5 @@
 package info.freelibrary.iiif.presentation.v3.jsonb;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import io.avaje.json.JsonAdapter;
 import io.avaje.json.JsonReader;
@@ -51,7 +50,7 @@ public final class ContentResourceAdapter<T extends ContentResource<?>> implemen
 
     @Override
     public T fromJson(final JsonReader aReader) {
-        final JsonNode node = JacksonBridgeAdapter.readTree(aReader);
+        final JsonTree node = JsonTrees.read(aReader);
 
         return myType.cast(ContentResources.fromTree(node, myType));
     }

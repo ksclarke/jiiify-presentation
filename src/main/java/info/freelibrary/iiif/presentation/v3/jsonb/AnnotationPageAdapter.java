@@ -4,9 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import io.avaje.json.JsonAdapter;
 import io.avaje.json.JsonReader;
@@ -53,13 +50,13 @@ public final class AnnotationPageAdapter implements JsonAdapter<AnnotationPage<?
      */
     @Override
     public AnnotationPage<?> fromJson(final JsonReader aReader) {
-        final JsonNode node = JacksonBridgeAdapter.readTree(aReader);
-        final ObjectNode shared = JsonNodeFactory.instance.objectNode();
+        final JsonTree node = JsonTrees.read(aReader);
+        final JsonTree shared = JsonTree.object();
         final List<Annotation<?>> items = new ArrayList<>();
         AnnotationPage<?> next = null;
         AnnotationPage<?> previous = null;
 
-        for (final JsonNode element : ContentResourceFactory.elements(node.get(JsonKeys.ITEMS))) {
+        for (final JsonTree element : ContentResourceFactory.elements(node.get(JsonKeys.ITEMS))) {
             items.add(ContentResourceFactory.JSONB.type(Annotation.class).fromJson(element.toString()));
         }
 
@@ -133,7 +130,7 @@ public final class AnnotationPageAdapter implements JsonAdapter<AnnotationPage<?
      * @throws IllegalArgumentException If the page has no ID or is not an annotation page
      */
     @SuppressWarnings({ JDK.UNCHECKED })
-    private static AnnotationPage<?> build(final ObjectNode aShared, final List<Annotation<?>> aItems,
+    private static AnnotationPage<?> build(final JsonTree aShared, final List<Annotation<?>> aItems,
             final AnnotationPage<?> aNext, final AnnotationPage<?> aPrevious) {
         final AnnotationPage<?> page = new AnnotationPage<>(checkedID(aShared));
 
@@ -165,9 +162,9 @@ public final class AnnotationPageAdapter implements JsonAdapter<AnnotationPage<?
      * @return The ID of the page
      * @throws IllegalArgumentException If the page has no ID or is not an annotation page
      */
-    private static String checkedID(final ObjectNode aShared) {
-        final JsonNode id = aShared.get(JsonKeys.ID);
-        final JsonNode type = aShared.get(JsonKeys.TYPE);
+    private static String checkedID(final JsonTree aShared) {
+        final JsonTree id = aShared.get(JsonKeys.ID);
+        final JsonTree type = aShared.get(JsonKeys.TYPE);
 
         if (id == null) {
             throw new IllegalArgumentException("An annotation page requires an ID");
@@ -186,11 +183,11 @@ public final class AnnotationPageAdapter implements JsonAdapter<AnnotationPage<?
      * @param aNode The context value, which may be {@code null}
      * @return {@code true} if the presentation context is present
      */
-    private static boolean isPresentationContext(final JsonNode aNode) {
+    private static boolean isPresentationContext(final JsonTree aNode) {
         final String uri = ContextList.PRESENTATION_CONTEXT_URI.toString();
         boolean found = false;
 
-        for (final JsonNode item : ContentResourceFactory.elements(aNode)) {
+        for (final JsonTree item : ContentResourceFactory.elements(aNode)) {
             found = found || uri.equalsIgnoreCase(item.asText());
         }
 
@@ -204,7 +201,7 @@ public final class AnnotationPageAdapter implements JsonAdapter<AnnotationPage<?
      * @return The page, or {@code null} if the value is JSON null
      */
     @SuppressWarnings({ JDK.UNCHECKED })
-    private AnnotationPage<?> readPage(final JsonNode aNode) {
+    private AnnotationPage<?> readPage(final JsonTree aNode) {
         final AnnotationPage<?> page;
 
         if (aNode.isObject()) {

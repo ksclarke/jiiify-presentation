@@ -660,6 +660,151 @@
                 </plugins>
             </build>
         </profile>
+
+        <!-- Opt-in JMH benchmarks (src/jmh/java); run with -Pbenchmark, not part of the normal build -->
+        <profile>
+            <id>benchmark</id>
+            <properties>
+                <jmh.version>1.37</jmh.version>
+                <benchmark.lib>${project.build.directory}/benchmark-lib</benchmark.lib>
+            </properties>
+            <dependencies>
+                <dependency>
+                    <groupId>org.openjdk.jmh</groupId>
+                    <artifactId>jmh-core</artifactId>
+                    <version>${jmh.version}</version>
+                    <scope>test</scope>
+                </dependency>
+            </dependencies>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>build-helper-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>add-jmh-sources</id>
+                                <phase>generate-test-sources</phase>
+                                <goals>
+                                    <goal>add-test-source</goal>
+                                </goals>
+                                <configuration>
+                                    <sources>
+                                        <source>${project.basedir}/src/jmh/java</source>
+                                    </sources>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-compiler-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>default-testCompile</id>
+                                <configuration>
+                                    <annotationProcessorPaths>
+                                        <path>
+                                            <groupId>org.openjdk.jmh</groupId>
+                                            <artifactId>jmh-generator-annprocess</artifactId>
+                                            <version>${jmh.version}</version>
+                                        </path>
+                                    </annotationProcessorPaths>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-dependency-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>benchmark-dependencies</id>
+                                <phase>prepare-package</phase>
+                                <goals>
+                                    <goal>copy-dependencies</goal>
+                                </goals>
+                                <configuration>
+                                    <includeScope>runtime</includeScope>
+                                    <outputDirectory>${project.build.directory}/benchmark-lib</outputDirectory>
+                                    <stripVersion>true</stripVersion>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.graalvm.buildtools</groupId>
+                        <artifactId>native-maven-plugin</artifactId>
+                        <version>${native.maven.plugin.version}</version>
+                        <!-- The plugin keeps only classpath entries that exist as files, so each runtime jar is listed -->
+                        <configuration>
+                            <classpath>
+                                <param>${project.build.testOutputDirectory}</param>
+                                <param>${project.build.outputDirectory}</param>
+                                <param>${benchmark.lib}/avaje-jsonb.jar</param>
+                                <param>${benchmark.lib}/avaje-jsonb-inject-plugin.jar</param>
+                                <param>${benchmark.lib}/avaje-json-core.jar</param>
+                                <param>${benchmark.lib}/combinatoricslib3.jar</param>
+                                <param>${benchmark.lib}/freelib-utils.jar</param>
+                                <param>${benchmark.lib}/jackson-annotations.jar</param>
+                                <param>${benchmark.lib}/jackson-core.jar</param>
+                                <param>${benchmark.lib}/jackson-databind.jar</param>
+                                <param>${benchmark.lib}/jackson-dataformat-csv.jar</param>
+                                <param>${benchmark.lib}/jackson-datatype-jdk8.jar</param>
+                                <param>${benchmark.lib}/jsoup.jar</param>
+                                <param>${benchmark.lib}/jspecify.jar</param>
+                                <param>${benchmark.lib}/media-fragments-uri.jar</param>
+                                <param>${benchmark.lib}/slf4j-api.jar</param>
+                                <param>${benchmark.lib}/snakeyaml.jar</param>
+                            </classpath>
+                            <buildArgs>
+                                <arg>-O3</arg>
+                                <arg>--no-fallback</arg>
+                            </buildArgs>
+                            <metadataRepository>
+                                <enabled>true</enabled>
+                            </metadataRepository>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <id>build-avaje-benchmark</id>
+                                <goals>
+                                    <goal>compile-no-fork</goal>
+                                </goals>
+                                <phase>package</phase>
+                                <configuration>
+                                    <imageName>avaje-benchmark</imageName>
+                                    <mainClass>info.freelibrary.iiif.presentation.v3.jsonb.AvajeNativeBenchmark</mainClass>
+                                    <!-- Leaves out the library's Jackson-oriented metadata and uses this benchmark's own trace -->
+                                    <buildArgs combine.children="append">
+                                        <arg>--exclude-config</arg>
+                                        <arg>.*/target/classes</arg>
+                                        <arg>META-INF/native-image/.*</arg>
+                                        <arg>-H:ConfigurationFileDirectories=${project.build.directory}/jmh/avaje-agent</arg>
+                                    </buildArgs>
+                                </configuration>
+                            </execution>
+                            <execution>
+                                <id>build-jackson-benchmark</id>
+                                <goals>
+                                    <goal>compile-no-fork</goal>
+                                </goals>
+                                <phase>package</phase>
+                                <configuration>
+                                    <imageName>jackson-benchmark</imageName>
+                                    <mainClass>info.freelibrary.iiif.presentation.v3.jsonb.JacksonNativeBenchmark</mainClass>
+                                    <!-- The library's shipped metadata misses some model classes; the trace of this benchmark fills
+                                         them (see SPIKE.md for the command that writes target/jmh/jackson-agent) -->
+                                    <buildArgs combine.children="append">
+                                        <arg>-H:ConfigurationFileDirectories=${project.build.directory}/jmh/jackson-agent</arg>
+                                    </buildArgs>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
     </profiles>
 
     <distributionManagement>

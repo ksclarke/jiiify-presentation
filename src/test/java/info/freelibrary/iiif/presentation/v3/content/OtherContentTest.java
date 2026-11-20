@@ -91,4 +91,25 @@ public class OtherContentTest {
         assertEquals(type, content.getType().get());
     }
 
+    /**
+     * Tests that content created from JSON text reads its ID and type, and writes the same JSON back.
+     */
+    @Test
+    public void testJsonTextRoundTrip() {
+        final String json = "{\"id\":\"https://example.org/other.json\",\"type\":\"Other\",\"note\":\"ä\"}";
+        final OtherContent content = new OtherContent(json);
+
+        assertEquals("https://example.org/other.json", content.getID());
+        assertEquals("Other", content.getType().get());
+        assertEquals(json, content.toJSON());
+    }
+
+    /**
+     * Tests that invalid JSON text is rejected.
+     */
+    @Test(expected = IllegalArgumentException.class)
+    public void testInvalidJsonTextIsRejected() {
+        new OtherContent("{not json");
+    }
+
 }

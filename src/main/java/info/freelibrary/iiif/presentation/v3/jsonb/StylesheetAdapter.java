@@ -2,7 +2,6 @@ package info.freelibrary.iiif.presentation.v3.jsonb;
 
 import java.net.URI;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import io.avaje.json.JsonAdapter;
 import io.avaje.json.JsonReader;
@@ -71,7 +70,7 @@ public final class StylesheetAdapter implements JsonAdapter<Stylesheet> {
      * @return The stylesheet
      * @throws IllegalArgumentException If the stylesheet has neither a URI nor a CSS value
      */
-    static Stylesheet fromTree(final JsonNode aNode) {
+    static Stylesheet fromTree(final JsonTree aNode) {
         final String value = aNode.isTextual() ? aNode.asText() : textOf(aNode.get(JsonKeys.VALUE));
 
         if (StringUtils.trimToNull(value) == null) {
@@ -87,7 +86,7 @@ public final class StylesheetAdapter implements JsonAdapter<Stylesheet> {
      * @param aNode A node, which may be {@code null}
      * @return The text, or {@code null} if the node is missing or null
      */
-    private static String textOf(final JsonNode aNode) {
+    private static String textOf(final JsonTree aNode) {
         return aNode == null || aNode.isNull() ? null : aNode.asText();
     }
 

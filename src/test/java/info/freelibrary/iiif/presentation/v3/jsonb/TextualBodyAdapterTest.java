@@ -101,6 +101,21 @@ public class TextualBodyAdapterTest {
     }
 
     /**
+     * Checks that a body given as a plain URI string is kept as that string.
+     *
+     * @throws Exception If the test JSON cannot be read
+     */
+    @Test
+    public void testStringBodyIsKept() throws Exception {
+        final String uri = "https://example.org/body/14";
+        final String json = ANNOTATION_HEAD + "14\"," + ANNOTATION_TAIL + "\"body\":\"" + uri + "\"," + TARGET_TAIL;
+        final JsonNode body = readBack(IIIFJsonb.standard().type(Annotation.class).fromJson(json)).get(BODY);
+
+        assertTrue(body.isTextual());
+        assertEquals(uri, body.asText());
+    }
+
+    /**
      * Reads an annotation with Jackson and writes it back, so the avaje output can be compared with Jackson's.
      *
      * @param aJson The annotation JSON

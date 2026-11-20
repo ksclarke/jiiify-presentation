@@ -3,7 +3,6 @@ package info.freelibrary.iiif.presentation.v3.jsonb;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import io.avaje.json.JsonAdapter;
 import io.avaje.json.JsonReader;
@@ -21,7 +20,7 @@ public final class NavPlaceAdapter implements JsonAdapter<NavPlace> {
 
     @Override
     public NavPlace fromJson(final JsonReader aReader) {
-        return fromTree(JacksonBridgeAdapter.readTree(aReader));
+        return fromTree(JsonTrees.read(aReader));
     }
 
     @Override
@@ -37,8 +36,8 @@ public final class NavPlaceAdapter implements JsonAdapter<NavPlace> {
      * @throws IllegalArgumentException If the navigation place has no ID or is not a feature collection, or a feature
      *         is malformed
      */
-    static NavPlace fromTree(final JsonNode aNode) {
-        final JsonNode id = aNode.get(JsonKeys.ID);
+    static NavPlace fromTree(final JsonTree aNode) {
+        final JsonTree id = aNode.get(JsonKeys.ID);
 
         if (!ContentResourceFactory.has(id)) {
             throw new IllegalArgumentException("A navPlace requires an ID");
@@ -47,12 +46,12 @@ public final class NavPlaceAdapter implements JsonAdapter<NavPlace> {
         checkType(aNode, JsonKeys.FEATURE_COLLECTION);
 
         final NavPlace navPlace = new NavPlace(id.asText());
-        final JsonNode features = aNode.get(JsonKeys.FEATURES);
+        final JsonTree features = aNode.get(JsonKeys.FEATURES);
 
         if (features != null && features.isArray()) {
             final List<NavPlaceFeature> list = new ArrayList<>();
 
-            for (final JsonNode feature : features) {
+            for (final JsonTree feature : features) {
                 list.add(readFeature(feature));
             }
 
@@ -93,14 +92,14 @@ public final class NavPlaceAdapter implements JsonAdapter<NavPlace> {
      * @return The feature
      * @throws IllegalArgumentException If the feature is not a feature, or its geometry or bounding box is malformed
      */
-    private static NavPlaceFeature readFeature(final JsonNode aNode) {
+    private static NavPlaceFeature readFeature(final JsonTree aNode) {
         checkType(aNode, JsonKeys.FEATURE);
 
         final NavPlaceFeature feature = new NavPlaceFeature();
-        final JsonNode id = aNode.get(JsonKeys.ID);
-        final JsonNode properties = aNode.get(JsonKeys.PROPERTIES);
-        final JsonNode geometry = aNode.get(JsonKeys.GEOMETRY);
-        final JsonNode boundingBox = aNode.get(JsonKeys.BOUNDING_BOX);
+        final JsonTree id = aNode.get(JsonKeys.ID);
+        final JsonTree properties = aNode.get(JsonKeys.PROPERTIES);
+        final JsonTree geometry = aNode.get(JsonKeys.GEOMETRY);
+        final JsonTree boundingBox = aNode.get(JsonKeys.BOUNDING_BOX);
 
         if (ContentResourceFactory.has(id)) {
             feature.setID(id.asText());
@@ -161,8 +160,8 @@ public final class NavPlaceAdapter implements JsonAdapter<NavPlace> {
      * @param aExpected The expected type
      * @throws IllegalArgumentException If the type is missing or different
      */
-    private static void checkType(final JsonNode aNode, final String aExpected) {
-        final JsonNode type = aNode.get(JsonKeys.TYPE);
+    private static void checkType(final JsonTree aNode, final String aExpected) {
+        final JsonTree type = aNode.get(JsonKeys.TYPE);
 
         if (type == null || !aExpected.equals(type.asText())) {
             throw new IllegalArgumentException("Expected a GeoJSON " + aExpected + " but found: "

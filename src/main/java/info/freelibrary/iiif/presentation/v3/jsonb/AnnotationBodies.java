@@ -4,8 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import com.fasterxml.jackson.databind.JsonNode;
-
 import info.freelibrary.iiif.presentation.v3.ResourceTypes;
 import info.freelibrary.iiif.presentation.v3.annotation.SpecificResource;
 import info.freelibrary.iiif.presentation.v3.content.CanvasContent;
@@ -21,7 +19,7 @@ import info.freelibrary.iiif.presentation.v3.content.VideoContent;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 
 /**
- * Reads annotation bodies from a tree, following the Jackson annotation deserializers.
+ * Reads annotation bodies from a tree, following the rules of the annotation deserializers.
  */
 final class AnnotationBodies {
 
@@ -50,7 +48,7 @@ final class AnnotationBodies {
      * @param aNode The body node, which may be {@code null}
      * @return The body resources, where {@code null} marks an {@code rdf:nil} entry
      */
-    static List<ContentResource<?>> read(final JsonNode aNode) {
+    static List<ContentResource<?>> read(final JsonTree aNode) {
         final List<ContentResource<?>> resources = new ArrayList<>();
 
         if (aNode == null) {
@@ -60,7 +58,7 @@ final class AnnotationBodies {
         if (isNil(aNode)) {
             resources.add(null);
         } else if (aNode.isTextual()) {
-            resources.add(new OtherContent(aNode));
+            resources.add(new OtherContent(aNode.toString()));
         } else if (aNode.has(JsonKeys.ITEMS)) {
             aNode.get(JsonKeys.ITEMS).forEach(item -> resources.add(readItem(item)));
         } else if (aNode.isArray()) {
@@ -78,12 +76,12 @@ final class AnnotationBodies {
      * @param aNode The body node, which may be {@code null}
      * @return {@code true} if the body is a Choice
      */
-    static boolean isChoice(final JsonNode aNode) {
+    static boolean isChoice(final JsonTree aNode) {
         if (aNode == null) {
             return false;
         }
 
-        final JsonNode type = aNode.get(JsonKeys.TYPE);
+        final JsonTree type = aNode.get(JsonKeys.TYPE);
 
         return type != null && type.isValueNode() && ResourceTypes.CHOICE.equals(type.asText());
     }
@@ -94,7 +92,7 @@ final class AnnotationBodies {
      * @param aNode The item node
      * @return The resource, or {@code null} for {@code rdf:nil}
      */
-    private static ContentResource<?> readItem(final JsonNode aNode) {
+    private static ContentResource<?> readItem(final JsonTree aNode) {
         if (isNil(aNode)) {
             return null;
         }
@@ -108,7 +106,7 @@ final class AnnotationBodies {
      * @param aNode The node
      * @return {@code true} if the node is {@code rdf:nil}
      */
-    private static boolean isNil(final JsonNode aNode) {
+    private static boolean isNil(final JsonTree aNode) {
         return aNode.isValueNode() && ResourceTypes.RDF_NIL.equals(aNode.asText());
     }
 
@@ -119,11 +117,11 @@ final class AnnotationBodies {
      * @param aNode The resource node
      * @return The content resource
      */
-    private static ContentResource<?> readResource(final String aType, final JsonNode aNode) {
+    private static ContentResource<?> readResource(final String aType, final JsonTree aNode) {
         final Class<?> type = CONTENT_CLASSES.get(aType);
 
         if (type == null) {
-            return new OtherContent(aNode);
+            return new OtherContent(aNode.toString());
         }
 
         return ContentResources.fromTree(aNode, type);

@@ -5,7 +5,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import io.avaje.json.JsonAdapter;
 import io.avaje.json.JsonReader;
@@ -58,8 +57,8 @@ public final class SelectorAdapter implements JsonAdapter<Selector> {
             return null;
         }
 
-        final Map<String, JsonNode> nodes = readNodes(aReader);
-        final JsonNode type = nodes.get(JsonKeys.TYPE);
+        final Map<String, JsonTree> nodes = readNodes(aReader);
+        final JsonTree type = nodes.get(JsonKeys.TYPE);
 
         if (type == null) {
             return null;
@@ -82,14 +81,14 @@ public final class SelectorAdapter implements JsonAdapter<Selector> {
      * @param aReader The JSON reader, positioned at the selector object
      * @return The field nodes
      */
-    private static Map<String, JsonNode> readNodes(final JsonReader aReader) {
-        final Map<String, JsonNode> nodes = new HashMap<>();
+    private static Map<String, JsonTree> readNodes(final JsonReader aReader) {
+        final Map<String, JsonTree> nodes = new HashMap<>();
 
         aReader.beginObject();
 
         while (aReader.hasNextField()) {
             final String name = aReader.nextField();
-            final JsonNode node = JacksonBridgeAdapter.readTree(aReader);
+            final JsonTree node = JsonTrees.read(aReader);
 
             if (!node.isNull()) {
                 nodes.put(name, node);

@@ -5,7 +5,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import io.avaje.json.JsonWriter;
 
@@ -51,10 +50,10 @@ final class GeoJsonCodec {
      * @return The geometry
      * @throws IllegalArgumentException If the geometry type is unknown or unsupported, or its coordinates are malformed
      */
-    static Geometry readGeometry(final JsonNode aNode) {
+    static Geometry readGeometry(final JsonTree aNode) {
         final Geometry.Type type = Geometry.Type.fromLabel(aNode.path(JsonKeys.TYPE).asText())
                 .orElseThrow(() -> new IllegalArgumentException(UNSUPPORTED_GEOMETRY + aNode));
-        final JsonNode coordinates = aNode.get(JsonKeys.COORDINATES);
+        final JsonTree coordinates = aNode.get(JsonKeys.COORDINATES);
 
         if (coordinates == null || !coordinates.isArray()) {
             throw new IllegalArgumentException("A " + type.label() + " geometry requires coordinates");
@@ -99,12 +98,12 @@ final class GeoJsonCodec {
      * @param aNode A JSON object of property names to language maps
      * @return The properties
      */
-    static Properties readProperties(final JsonNode aNode) {
+    static Properties readProperties(final JsonTree aNode) {
         final Properties properties = new Properties();
-        final Iterator<Map.Entry<String, JsonNode>> fields = aNode.fields();
+        final Iterator<Map.Entry<String, JsonTree>> fields = aNode.fields();
 
         while (fields.hasNext()) {
-            final Map.Entry<String, JsonNode> field = fields.next();
+            final Map.Entry<String, JsonTree> field = fields.next();
 
             properties.add(new Property(field.getKey(), I18nCodec.fromTree(field.getValue())));
         }
@@ -136,7 +135,7 @@ final class GeoJsonCodec {
      * @return The bounding box
      * @throws IllegalArgumentException If the array does not hold four or six numbers
      */
-    static BoundingBox readBoundingBox(final JsonNode aNode) {
+    static BoundingBox readBoundingBox(final JsonTree aNode) {
         final int size = aNode.size();
 
         if (!aNode.isArray() || size != BOX_2D && size != BOX_3D) {
@@ -186,7 +185,7 @@ final class GeoJsonCodec {
      * @return The point
      * @throws IllegalArgumentException If the coordinates have fewer than two values
      */
-    private static Point readPoint(final JsonNode aCoordinates) {
+    private static Point readPoint(final JsonTree aCoordinates) {
         if (aCoordinates.size() < POINT_SIZE) {
             throw new IllegalArgumentException("A point requires two coordinates");
         }
@@ -200,10 +199,10 @@ final class GeoJsonCodec {
      * @param aCoordinates An array of coordinate pairs
      * @return The points
      */
-    private static List<Point> readPoints(final JsonNode aCoordinates) {
+    private static List<Point> readPoints(final JsonTree aCoordinates) {
         final List<Point> points = new ArrayList<>();
 
-        for (final JsonNode coordinates : aCoordinates) {
+        for (final JsonTree coordinates : aCoordinates) {
             points.add(readPoint(coordinates));
         }
 
@@ -216,10 +215,10 @@ final class GeoJsonCodec {
      * @param aCoordinates An array of arrays of coordinate pairs
      * @return The line strings
      */
-    private static List<LineString> readLineStrings(final JsonNode aCoordinates) {
+    private static List<LineString> readLineStrings(final JsonTree aCoordinates) {
         final List<LineString> lineStrings = new ArrayList<>();
 
-        for (final JsonNode coordinates : aCoordinates) {
+        for (final JsonTree coordinates : aCoordinates) {
             lineStrings.add(new LineString(readPoints(coordinates)));
         }
 

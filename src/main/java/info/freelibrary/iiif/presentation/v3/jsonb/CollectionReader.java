@@ -5,7 +5,6 @@ import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import io.avaje.jsonb.Jsonb;
 
@@ -57,7 +56,7 @@ final class CollectionReader {
      * @return The collection
      * @throws IllegalArgumentException If the collection has no ID or no label
      */
-    Collection read(final JsonNode aNode) {
+    Collection read(final JsonTree aNode) {
         final Collection collection = new Collection(checkedID(aNode), label(aNode));
 
         applyContexts(collection, aNode.get(JsonKeys.CONTEXT));
@@ -80,7 +79,7 @@ final class CollectionReader {
      * @return The collection ID
      * @throws IllegalArgumentException If the collection has no ID
      */
-    private static String checkedID(final JsonNode aNode) {
+    private static String checkedID(final JsonTree aNode) {
         if (!ContentResourceFactory.has(aNode.get(JsonKeys.ID))) {
             throw new IllegalArgumentException("A collection requires an ID");
         }
@@ -95,7 +94,7 @@ final class CollectionReader {
      * @return The collection label
      * @throws IllegalArgumentException If the collection has no label
      */
-    private Label label(final JsonNode aNode) {
+    private Label label(final JsonTree aNode) {
         if (!ContentResourceFactory.has(aNode.get(JsonKeys.LABEL))) {
             throw new IllegalArgumentException("A collection requires a label");
         }
@@ -109,10 +108,10 @@ final class CollectionReader {
      * @param aCollection The collection
      * @param aNode The context node, which may be a single URI or an array of URIs
      */
-    private static void applyContexts(final Collection aCollection, final JsonNode aNode) {
+    private static void applyContexts(final Collection aCollection, final JsonTree aNode) {
         final List<URI> contexts = new ArrayList<>();
 
-        for (final JsonNode item : ContentResourceFactory.elements(aNode)) {
+        for (final JsonTree item : ContentResourceFactory.elements(aNode)) {
             contexts.add(URI.create(item.asText()));
         }
 
@@ -127,7 +126,7 @@ final class CollectionReader {
      * @param aCollection The collection
      * @param aNode The collection tree
      */
-    private static void applyDirection(final Collection aCollection, final JsonNode aNode) {
+    private static void applyDirection(final Collection aCollection, final JsonTree aNode) {
         if (ContentResourceFactory.has(aNode.get(JsonKeys.VIEWING_DIRECTION))) {
             ViewingDirection.fromLabel(aNode.get(JsonKeys.VIEWING_DIRECTION).asText())
                     .ifPresent(aCollection::setViewingDirection);
@@ -140,9 +139,9 @@ final class CollectionReader {
      * @param aCollection The collection
      * @param aNode The collection tree
      */
-    private static void applyNavigation(final Collection aCollection, final JsonNode aNode) {
-        final JsonNode navDate = aNode.get(JsonKeys.NAV_DATE);
-        final JsonNode navPlace = aNode.get(NAV_PLACE);
+    private static void applyNavigation(final Collection aCollection, final JsonTree aNode) {
+        final JsonTree navDate = aNode.get(JsonKeys.NAV_DATE);
+        final JsonTree navPlace = aNode.get(NAV_PLACE);
 
         if (ContentResourceFactory.has(navDate)) {
             aCollection.setNavDate(new NavDate(ZonedDateTime.parse(navDate.asText())));
@@ -159,7 +158,7 @@ final class CollectionReader {
      * @param aCollection The collection
      * @param aNode The collection tree
      */
-    private void applyCanvases(final Collection aCollection, final JsonNode aNode) {
+    private void applyCanvases(final Collection aCollection, final JsonTree aNode) {
         if (ContentResourceFactory.has(aNode.get(JsonKeys.PLACEHOLDER_CANVAS))) {
             aCollection.setPlaceholderCanvas(myJsonb.type(PlaceholderCanvas.class)
                     .fromJson(aNode.get(JsonKeys.PLACEHOLDER_CANVAS).toString()));
@@ -178,10 +177,10 @@ final class CollectionReader {
      * @param aNode The items node, which may be {@code null}
      * @throws IllegalArgumentException If an item has an unknown type or no ID
      */
-    private void applyItems(final Collection aCollection, final JsonNode aNode) {
+    private void applyItems(final Collection aCollection, final JsonTree aNode) {
         final List<Collection.Item> items = new ArrayList<>();
 
-        for (final JsonNode item : ContentResourceFactory.elements(aNode)) {
+        for (final JsonTree item : ContentResourceFactory.elements(aNode)) {
             items.add(toItem(item));
         }
 
@@ -196,7 +195,7 @@ final class CollectionReader {
      * @return The collection item
      * @throws IllegalArgumentException If the item has an unknown type or no ID
      */
-    private Collection.Item toItem(final JsonNode aNode) {
+    private Collection.Item toItem(final JsonTree aNode) {
         final String type = aNode.path(JsonKeys.TYPE).asText();
         final String id = aNode.path(JsonKeys.ID).asText();
         final Collection.Item item;
@@ -216,8 +215,8 @@ final class CollectionReader {
             item.setLabel(myJsonb.type(Label.class).fromJson(aNode.get(JsonKeys.LABEL).toString()));
         }
 
-        final JsonNode navDate = aNode.get(JsonKeys.NAV_DATE);
-        final JsonNode navPlace = aNode.get(NAV_PLACE);
+        final JsonTree navDate = aNode.get(JsonKeys.NAV_DATE);
+        final JsonTree navPlace = aNode.get(NAV_PLACE);
 
         if (ContentResourceFactory.has(navDate)) {
             item.setNavDate(new NavDate(ZonedDateTime.parse(navDate.asText())));
@@ -245,10 +244,10 @@ final class CollectionReader {
      * @param aCollection The collection
      * @param aNode The services node, which may be {@code null}
      */
-    private static void applyServices(final Collection aCollection, final JsonNode aNode) {
+    private static void applyServices(final Collection aCollection, final JsonTree aNode) {
         final List<Service> services = new ArrayList<>();
 
-        for (final JsonNode item : ContentResourceFactory.elements(aNode)) {
+        for (final JsonTree item : ContentResourceFactory.elements(aNode)) {
             services.add(ServiceAdapter.fromTree(item));
         }
 
@@ -263,10 +262,10 @@ final class CollectionReader {
      * @param aCollection The collection
      * @param aNode The annotations node, which may be {@code null}
      */
-    private void applyAnnotations(final Collection aCollection, final JsonNode aNode) {
+    private void applyAnnotations(final Collection aCollection, final JsonTree aNode) {
         final List<AnnotationPage<WebAnnotation>> pages = new ArrayList<>();
 
-        for (final JsonNode item : ContentResourceFactory.elements(aNode)) {
+        for (final JsonTree item : ContentResourceFactory.elements(aNode)) {
             pages.add(myJsonb.type(AnnotationPage.class).fromJson(item.toString()));
         }
 

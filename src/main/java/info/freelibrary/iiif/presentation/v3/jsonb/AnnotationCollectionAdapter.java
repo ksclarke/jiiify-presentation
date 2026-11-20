@@ -2,7 +2,6 @@ package info.freelibrary.iiif.presentation.v3.jsonb;
 
 import java.util.Optional;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import io.avaje.json.JsonAdapter;
 import io.avaje.json.JsonReader;
@@ -47,7 +46,7 @@ public final class AnnotationCollectionAdapter implements JsonAdapter<Annotation
 
     @Override
     public AnnotationCollection fromJson(final JsonReader aReader) {
-        return read(JacksonBridgeAdapter.readTree(aReader));
+        return read(JsonTrees.read(aReader));
     }
 
     @Override
@@ -82,7 +81,7 @@ public final class AnnotationCollectionAdapter implements JsonAdapter<Annotation
      * @return The annotation collection
      * @throws IllegalArgumentException If the collection has no ID or label, or is not an annotation collection
      */
-    private AnnotationCollection read(final JsonNode aNode) {
+    private AnnotationCollection read(final JsonTree aNode) {
         final AnnotationCollection collection = new AnnotationCollection(checkedID(aNode), label(aNode));
 
         ContentLinks.applyLabelAndLinks(collection, aNode, ResourceBehavior::fromLabel);
@@ -115,8 +114,8 @@ public final class AnnotationCollectionAdapter implements JsonAdapter<Annotation
      * @return The ID of the collection
      * @throws IllegalArgumentException If the collection has no ID or is not an annotation collection
      */
-    private static String checkedID(final JsonNode aNode) {
-        final JsonNode type = aNode.get(JsonKeys.TYPE);
+    private static String checkedID(final JsonTree aNode) {
+        final JsonTree type = aNode.get(JsonKeys.TYPE);
 
         if (!ContentResourceFactory.has(aNode.get(JsonKeys.ID))) {
             throw new IllegalArgumentException("An annotation collection requires an ID");
@@ -136,7 +135,7 @@ public final class AnnotationCollectionAdapter implements JsonAdapter<Annotation
      * @return The label
      * @throws IllegalArgumentException If the collection has no label
      */
-    private Label label(final JsonNode aNode) {
+    private Label label(final JsonTree aNode) {
         if (!ContentResourceFactory.has(aNode.get(JsonKeys.LABEL))) {
             throw new IllegalArgumentException("An annotation collection requires a label");
         }
@@ -151,7 +150,7 @@ public final class AnnotationCollectionAdapter implements JsonAdapter<Annotation
      * @return The annotation page
      */
     @SuppressWarnings({ JDK.UNCHECKED })
-    private AnnotationPage<?> readPage(final JsonNode aNode) {
+    private AnnotationPage<?> readPage(final JsonTree aNode) {
         final AnnotationPage<?> page;
 
         if (aNode.isObject()) {

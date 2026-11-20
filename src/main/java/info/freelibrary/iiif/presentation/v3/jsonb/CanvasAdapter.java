@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import io.avaje.json.JsonAdapter;
 import io.avaje.json.JsonReader;
@@ -60,7 +59,7 @@ public final class CanvasAdapter<T extends AbstractCanvas<T>> implements JsonAda
      */
     @Override
     public T fromJson(final JsonReader aReader) {
-        final JsonNode node = JacksonBridgeAdapter.readTree(aReader);
+        final JsonTree node = JsonTrees.read(aReader);
         final T canvas = myFactory.apply(checkedID(node));
 
         applyDimensions(canvas, node);
@@ -133,7 +132,7 @@ public final class CanvasAdapter<T extends AbstractCanvas<T>> implements JsonAda
      * @return The ID
      * @throws IllegalArgumentException If the canvas has no ID
      */
-    private static String checkedID(final JsonNode aNode) {
+    private static String checkedID(final JsonTree aNode) {
         if (!aNode.has(JsonKeys.ID)) {
             throw new IllegalArgumentException("A canvas requires an ID");
         }
@@ -147,10 +146,10 @@ public final class CanvasAdapter<T extends AbstractCanvas<T>> implements JsonAda
      * @param aCanvas The canvas
      * @param aNode The canvas tree
      */
-    private static void applyDimensions(final AbstractCanvas<?> aCanvas, final JsonNode aNode) {
-        final JsonNode width = aNode.get(JsonKeys.WIDTH);
-        final JsonNode height = aNode.get(JsonKeys.HEIGHT);
-        final JsonNode duration = aNode.get(JsonKeys.DURATION);
+    private static void applyDimensions(final AbstractCanvas<?> aCanvas, final JsonTree aNode) {
+        final JsonTree width = aNode.get(JsonKeys.WIDTH);
+        final JsonTree height = aNode.get(JsonKeys.HEIGHT);
+        final JsonTree duration = aNode.get(JsonKeys.DURATION);
 
         if (isPresent(width) && isPresent(height) && width.asInt() > 0 && height.asInt() > 0) {
             aCanvas.setWidthHeight(width.asInt(), height.asInt());
@@ -167,7 +166,7 @@ public final class CanvasAdapter<T extends AbstractCanvas<T>> implements JsonAda
      * @param aCanvas The canvas
      * @param aNode The canvas tree
      */
-    private void applyCanvasOnly(final AbstractCanvas<?> aCanvas, final JsonNode aNode) {
+    private void applyCanvasOnly(final AbstractCanvas<?> aCanvas, final JsonTree aNode) {
         if (!(aCanvas instanceof Canvas canvas)) {
             return;
         }
@@ -231,9 +230,9 @@ public final class CanvasAdapter<T extends AbstractCanvas<T>> implements JsonAda
      * @param aCanvas The canvas
      * @param aNode The canvas tree
      */
-    private static void applyNavigation(final AbstractCanvas<?> aCanvas, final JsonNode aNode) {
-        final JsonNode navDate = aNode.get(JsonKeys.NAV_DATE);
-        final JsonNode navPlace = aNode.get(JsonKeys.NAV_PLACE);
+    private static void applyNavigation(final AbstractCanvas<?> aCanvas, final JsonTree aNode) {
+        final JsonTree navDate = aNode.get(JsonKeys.NAV_DATE);
+        final JsonTree navPlace = aNode.get(JsonKeys.NAV_PLACE);
 
         if (isPresent(navDate)) {
             aCanvas.setNavDate(new NavDate(ZonedDateTime.parse(navDate.asText())));
@@ -252,16 +251,16 @@ public final class CanvasAdapter<T extends AbstractCanvas<T>> implements JsonAda
      * @param aNode The canvas tree
      */
     @SuppressWarnings({ JDK.UNCHECKED })
-    private void applyPages(final AbstractCanvas<?> aCanvas, final JsonNode aNode) {
+    private void applyPages(final AbstractCanvas<?> aCanvas, final JsonTree aNode) {
         final List<AnnotationPage<PaintingAnnotation>> paintingPages = new ArrayList<>();
         final List<AnnotationPage<SupplementingAnnotation>> supplementingPages = new ArrayList<>();
         final List<AnnotationPage<WebAnnotation>> webPages = new ArrayList<>();
 
-        for (final JsonNode item : ContentResourceFactory.elements(aNode.get(JsonKeys.ITEMS))) {
+        for (final JsonTree item : ContentResourceFactory.elements(aNode.get(JsonKeys.ITEMS))) {
             paintingPages.add(myJsonb.type(AnnotationPage.class).fromJson(item.toString()));
         }
 
-        for (final JsonNode item : ContentResourceFactory.elements(aNode.get(JsonKeys.ANNOTATIONS))) {
+        for (final JsonTree item : ContentResourceFactory.elements(aNode.get(JsonKeys.ANNOTATIONS))) {
             final AnnotationPage<?> page = myJsonb.type(AnnotationPage.class).fromJson(item.toString());
 
             if (isSupplementing(page)) {
@@ -292,7 +291,7 @@ public final class CanvasAdapter<T extends AbstractCanvas<T>> implements JsonAda
      * @param aNode The node, which may be {@code null}
      * @return {@code true} if the node holds a value
      */
-    private static boolean isPresent(final JsonNode aNode) {
+    private static boolean isPresent(final JsonTree aNode) {
         return aNode != null && !aNode.isNull();
     }
 

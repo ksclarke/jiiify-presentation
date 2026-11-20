@@ -5,7 +5,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import io.avaje.json.JsonAdapter;
 import io.avaje.json.JsonReader;
@@ -49,7 +48,7 @@ public class AnnotationAdapter implements JsonAdapter<Annotation<?>> {
      */
     @Override
     public Annotation<?> fromJson(final JsonReader aReader) {
-        final Map<String, JsonNode> nodes = new HashMap<>();
+        final Map<String, JsonTree> nodes = new HashMap<>();
         final List<Target> targets = new ArrayList<>();
 
         aReader.beginObject();
@@ -60,7 +59,7 @@ public class AnnotationAdapter implements JsonAdapter<Annotation<?>> {
             if (JsonKeys.TARGET.equals(name)) {
                 readTargets(aReader, targets);
             } else {
-                final JsonNode node = JacksonBridgeAdapter.readTree(aReader);
+                final JsonTree node = JsonTrees.read(aReader);
 
                 if (!node.isNull()) {
                     nodes.put(name, node);
@@ -70,7 +69,7 @@ public class AnnotationAdapter implements JsonAdapter<Annotation<?>> {
 
         aReader.endObject();
 
-        final JsonNode id = nodes.get(JsonKeys.ID);
+        final JsonTree id = nodes.get(JsonKeys.ID);
 
         if (id == null) {
             throw new IllegalArgumentException("An annotation requires an ID");

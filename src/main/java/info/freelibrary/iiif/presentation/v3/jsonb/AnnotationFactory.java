@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import io.avaje.jsonb.Jsonb;
 
@@ -41,8 +40,8 @@ final class AnnotationFactory {
      * @return The annotation's purpose
      * @throws IllegalArgumentException If no known motivation is present
      */
-    static Purpose purposeOf(final JsonNode aMotivation) {
-        final List<JsonNode> labels = new ArrayList<>();
+    static Purpose purposeOf(final JsonTree aMotivation) {
+        final List<JsonTree> labels = new ArrayList<>();
 
         if (aMotivation != null) {
             if (aMotivation.isArray()) {
@@ -52,7 +51,7 @@ final class AnnotationFactory {
             }
         }
 
-        for (final JsonNode label : labels) {
+        for (final JsonTree label : labels) {
             final Optional<Purpose> purpose = Purpose.fromLabel(label.asText());
 
             if (purpose.isPresent()) {
@@ -71,10 +70,10 @@ final class AnnotationFactory {
      * @param aNodes The annotation's property nodes, keyed by JSON field name
      * @param aJsonb The Jsonb instance that supplies the see also adapter
      */
-    static void populate(final Annotation<?> aAnnotation, final Map<String, JsonNode> aNodes, final Jsonb aJsonb) {
-        final JsonNode body = aNodes.get(JsonKeys.BODY);
-        final JsonNode label = aNodes.get(JsonKeys.LABEL);
-        final JsonNode timeMode = aNodes.get(JsonKeys.TIMEMODE);
+    static void populate(final Annotation<?> aAnnotation, final Map<String, JsonTree> aNodes, final Jsonb aJsonb) {
+        final JsonTree body = aNodes.get(JsonKeys.BODY);
+        final JsonTree label = aNodes.get(JsonKeys.LABEL);
+        final JsonTree timeMode = aNodes.get(JsonKeys.TIMEMODE);
 
         aAnnotation.setBody(AnnotationBodies.read(body));
         aAnnotation.setChoice(AnnotationBodies.isChoice(body));
@@ -97,12 +96,12 @@ final class AnnotationFactory {
      * @param aNodes The annotation's property nodes, keyed by JSON field name
      * @param aJsonb The Jsonb instance that supplies the see also adapter
      */
-    private static void populateExtras(final Annotation<?> aAnnotation, final Map<String, JsonNode> aNodes,
+    private static void populateExtras(final Annotation<?> aAnnotation, final Map<String, JsonTree> aNodes,
             final Jsonb aJsonb) {
-        final JsonNode seeAlso = aNodes.get(JsonKeys.SEE_ALSO);
-        final JsonNode stylesheet = aNodes.get(JsonKeys.STYLESHEET);
-        final JsonNode contexts = aNodes.get(JsonKeys.CONTEXT);
-        final JsonNode textGranularity = aNodes.get(JsonKeys.TEXT_GRANULARITY);
+        final JsonTree seeAlso = aNodes.get(JsonKeys.SEE_ALSO);
+        final JsonTree stylesheet = aNodes.get(JsonKeys.STYLESHEET);
+        final JsonTree contexts = aNodes.get(JsonKeys.CONTEXT);
+        final JsonTree textGranularity = aNodes.get(JsonKeys.TEXT_GRANULARITY);
 
         if (seeAlso != null && seeAlso.isArray() && aAnnotation instanceof PaintingAnnotation painting) {
             final List<SeeAlso> seeAlsoRefs = new ArrayList<>();
@@ -130,7 +129,7 @@ final class AnnotationFactory {
      * @param aAnnotation The annotation
      * @param aStylesheet The stylesheet node
      */
-    private static void applyStylesheet(final Annotation<?> aAnnotation, final JsonNode aStylesheet) {
+    private static void applyStylesheet(final Annotation<?> aAnnotation, final JsonTree aStylesheet) {
         if (aAnnotation instanceof PaintingAnnotation painting) {
             painting.setStylesheet(StylesheetAdapter.fromTree(aStylesheet));
         } else if (aAnnotation instanceof WebAnnotation web) {
@@ -144,7 +143,7 @@ final class AnnotationFactory {
      * @param aAnnotation The annotation
      * @param aContexts The context node, either a string or an array of strings
      */
-    private static void applyContexts(final Annotation<?> aAnnotation, final JsonNode aContexts) {
+    private static void applyContexts(final Annotation<?> aAnnotation, final JsonTree aContexts) {
         if (aAnnotation instanceof ContentStateAnnotation contentState) {
             final List<URI> contexts = new ArrayList<>();
 

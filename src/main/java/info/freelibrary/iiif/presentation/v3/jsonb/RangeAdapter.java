@@ -4,7 +4,6 @@ import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import info.freelibrary.iiif.presentation.v3.AccompanyingCanvas;
 import info.freelibrary.iiif.presentation.v3.Canvas;
@@ -66,7 +65,7 @@ public final class RangeAdapter implements JsonAdapter<Range> {
      */
     @Override
     public Range fromJson(final JsonReader aReader) {
-        return fromTree(JacksonBridgeAdapter.readTree(aReader));
+        return fromTree(JsonTrees.read(aReader));
     }
 
     /**
@@ -100,7 +99,7 @@ public final class RangeAdapter implements JsonAdapter<Range> {
      * @return The range
      * @throws IllegalArgumentException If the range has no ID, or an item has an unknown type
      */
-    Range fromTree(final JsonNode aNode) {
+    Range fromTree(final JsonTree aNode) {
         if (!aNode.has(JsonKeys.ID)) {
             throw new IllegalArgumentException("A range requires an ID");
         }
@@ -128,7 +127,7 @@ public final class RangeAdapter implements JsonAdapter<Range> {
      * @param aRange The range
      * @param aNode The start node, which may be {@code null}
      */
-    private void applyStart(final Range aRange, final JsonNode aNode) {
+    private void applyStart(final Range aRange, final JsonTree aNode) {
         if (ContentResourceFactory.has(aNode)) {
             aRange.setStart(myJsonb.type(Start.class).fromJson(aNode.toString()));
         }
@@ -140,7 +139,7 @@ public final class RangeAdapter implements JsonAdapter<Range> {
      * @param aRange The range
      * @param aNode The viewing direction node, which may be {@code null}
      */
-    private static void applyDirection(final Range aRange, final JsonNode aNode) {
+    private static void applyDirection(final Range aRange, final JsonTree aNode) {
         if (ContentResourceFactory.has(aNode)) {
             ViewingDirection.fromLabel(aNode.asText()).ifPresent(aRange::setViewingDirection);
         }
@@ -153,10 +152,10 @@ public final class RangeAdapter implements JsonAdapter<Range> {
      * @param aNode The items node, which may be {@code null}
      * @throws IllegalArgumentException If an item has an unknown type
      */
-    private void applyItems(final Range aRange, final JsonNode aNode) {
+    private void applyItems(final Range aRange, final JsonTree aNode) {
         final List<Range.Item> items = new ArrayList<>();
 
-        for (final JsonNode item : ContentResourceFactory.elements(aNode)) {
+        for (final JsonTree item : ContentResourceFactory.elements(aNode)) {
             items.add(toItem(item));
         }
 
@@ -172,7 +171,7 @@ public final class RangeAdapter implements JsonAdapter<Range> {
      * @return The range item
      * @throws IllegalArgumentException If the item has an unknown type
      */
-    private Range.Item toItem(final JsonNode aNode) {
+    private Range.Item toItem(final JsonTree aNode) {
         final String type = aNode.path(JsonKeys.TYPE).asText();
 
         return switch (type) {
@@ -190,7 +189,7 @@ public final class RangeAdapter implements JsonAdapter<Range> {
      * @param aRange The range
      * @param aNode The supplementary node, which may be {@code null}
      */
-    private static void applySupplementary(final Range aRange, final JsonNode aNode) {
+    private static void applySupplementary(final Range aRange, final JsonTree aNode) {
         if (ContentResourceFactory.has(aNode)) {
             aRange.setSupplementaryAnnotations(new SupplementaryAnnotations(aNode.get(JsonKeys.ID).asText()));
         }
@@ -202,7 +201,7 @@ public final class RangeAdapter implements JsonAdapter<Range> {
      * @param aRange The range
      * @param aNode The range tree
      */
-    private void applyCanvases(final Range aRange, final JsonNode aNode) {
+    private void applyCanvases(final Range aRange, final JsonTree aNode) {
         if (ContentResourceFactory.has(aNode.get(JsonKeys.PLACEHOLDER_CANVAS))) {
             aRange.setPlaceholderCanvas(myJsonb.type(PlaceholderCanvas.class)
                     .fromJson(aNode.get(JsonKeys.PLACEHOLDER_CANVAS).toString()));
@@ -220,9 +219,9 @@ public final class RangeAdapter implements JsonAdapter<Range> {
      * @param aRange The range
      * @param aNode The range tree
      */
-    private static void applyNavigation(final Range aRange, final JsonNode aNode) {
-        final JsonNode navDate = aNode.get(JsonKeys.NAV_DATE);
-        final JsonNode navPlace = aNode.get(NAV_PLACE);
+    private static void applyNavigation(final Range aRange, final JsonTree aNode) {
+        final JsonTree navDate = aNode.get(JsonKeys.NAV_DATE);
+        final JsonTree navPlace = aNode.get(NAV_PLACE);
 
         if (ContentResourceFactory.has(navDate)) {
             aRange.setNavDate(new NavDate(ZonedDateTime.parse(navDate.asText())));

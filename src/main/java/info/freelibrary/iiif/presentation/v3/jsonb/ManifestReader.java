@@ -7,7 +7,6 @@ import java.util.List;
 
 import io.avaje.jsonb.Jsonb;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import info.freelibrary.iiif.presentation.v3.AccompanyingCanvas;
 import info.freelibrary.iiif.presentation.v3.AnnotationPage;
@@ -58,7 +57,7 @@ final class ManifestReader {
      * @return The manifest
      * @throws IllegalArgumentException If the manifest has no ID or no label
      */
-    Manifest read(final JsonNode aNode) {
+    Manifest read(final JsonTree aNode) {
         final Manifest manifest = new Manifest(checkedID(aNode), label(aNode));
 
         applyContexts(manifest, aNode.get(JsonKeys.CONTEXT));
@@ -82,7 +81,7 @@ final class ManifestReader {
      * @return The manifest ID
      * @throws IllegalArgumentException If the manifest has no ID
      */
-    private static String checkedID(final JsonNode aNode) {
+    private static String checkedID(final JsonTree aNode) {
         if (!ContentResourceFactory.has(aNode.get(JsonKeys.ID))) {
             throw new IllegalArgumentException("A manifest requires an ID");
         }
@@ -97,7 +96,7 @@ final class ManifestReader {
      * @return The manifest label
      * @throws IllegalArgumentException If the manifest has no label
      */
-    private Label label(final JsonNode aNode) {
+    private Label label(final JsonTree aNode) {
         if (!ContentResourceFactory.has(aNode.get(JsonKeys.LABEL))) {
             throw new IllegalArgumentException("A manifest requires a label");
         }
@@ -111,10 +110,10 @@ final class ManifestReader {
      * @param aManifest The manifest
      * @param aNode The context node, which may be a single URI or an array of URIs
      */
-    private static void applyContexts(final Manifest aManifest, final JsonNode aNode) {
+    private static void applyContexts(final Manifest aManifest, final JsonTree aNode) {
         final List<URI> contexts = new ArrayList<>();
 
-        for (final JsonNode item : ContentResourceFactory.elements(aNode)) {
+        for (final JsonTree item : ContentResourceFactory.elements(aNode)) {
             contexts.add(URI.create(item.asText()));
         }
 
@@ -129,7 +128,7 @@ final class ManifestReader {
      * @param aManifest The manifest
      * @param aNode The manifest tree
      */
-    private static void applyDirection(final Manifest aManifest, final JsonNode aNode) {
+    private static void applyDirection(final Manifest aManifest, final JsonTree aNode) {
         if (ContentResourceFactory.has(aNode.get(JsonKeys.VIEWING_DIRECTION))) {
             ViewingDirection.fromLabel(aNode.get(JsonKeys.VIEWING_DIRECTION).asText())
                     .ifPresent(aManifest::setViewingDirection);
@@ -142,7 +141,7 @@ final class ManifestReader {
      * @param aManifest The manifest
      * @param aNode The start node, which may be {@code null}
      */
-    private void applyStart(final Manifest aManifest, final JsonNode aNode) {
+    private void applyStart(final Manifest aManifest, final JsonTree aNode) {
         if (ContentResourceFactory.has(aNode)) {
             aManifest.setStart(myJsonb.type(Start.class).fromJson(aNode.toString()));
         }
@@ -154,9 +153,9 @@ final class ManifestReader {
      * @param aManifest The manifest
      * @param aNode The manifest tree
      */
-    private static void applyNavigation(final Manifest aManifest, final JsonNode aNode) {
-        final JsonNode navDate = aNode.get(JsonKeys.NAV_DATE);
-        final JsonNode navPlace = aNode.get(NAV_PLACE);
+    private static void applyNavigation(final Manifest aManifest, final JsonTree aNode) {
+        final JsonTree navDate = aNode.get(JsonKeys.NAV_DATE);
+        final JsonTree navPlace = aNode.get(NAV_PLACE);
 
         if (ContentResourceFactory.has(navDate)) {
             aManifest.setNavDate(new NavDate(ZonedDateTime.parse(navDate.asText())));
@@ -173,10 +172,10 @@ final class ManifestReader {
      * @param aManifest The manifest
      * @param aNode The manifest tree
      */
-    private void applyCanvases(final Manifest aManifest, final JsonNode aNode) {
+    private void applyCanvases(final Manifest aManifest, final JsonTree aNode) {
         final List<Canvas> canvases = new ArrayList<>();
 
-        for (final JsonNode item : ContentResourceFactory.elements(aNode.get(JsonKeys.ITEMS))) {
+        for (final JsonTree item : ContentResourceFactory.elements(aNode.get(JsonKeys.ITEMS))) {
             canvases.add(myJsonb.type(Canvas.class).fromJson(item.toString()));
         }
 
@@ -199,10 +198,10 @@ final class ManifestReader {
      * @param aManifest The manifest
      * @param aNode The structures node, which may be {@code null}
      */
-    private void applyStructures(final Manifest aManifest, final JsonNode aNode) {
+    private void applyStructures(final Manifest aManifest, final JsonTree aNode) {
         final List<Range> ranges = new ArrayList<>();
 
-        for (final JsonNode item : ContentResourceFactory.elements(aNode)) {
+        for (final JsonTree item : ContentResourceFactory.elements(aNode)) {
             ranges.add(myJsonb.type(Range.class).fromJson(item.toString()));
         }
 
@@ -217,10 +216,10 @@ final class ManifestReader {
      * @param aManifest The manifest
      * @param aNode The services node, which may be {@code null}
      */
-    private static void applyServices(final Manifest aManifest, final JsonNode aNode) {
+    private static void applyServices(final Manifest aManifest, final JsonTree aNode) {
         final List<Service> services = new ArrayList<>();
 
-        for (final JsonNode item : ContentResourceFactory.elements(aNode)) {
+        for (final JsonTree item : ContentResourceFactory.elements(aNode)) {
             services.add(ServiceAdapter.fromTree(item));
         }
 
@@ -235,10 +234,10 @@ final class ManifestReader {
      * @param aManifest The manifest
      * @param aNode The annotations node, which may be {@code null}
      */
-    private void applyAnnotations(final Manifest aManifest, final JsonNode aNode) {
+    private void applyAnnotations(final Manifest aManifest, final JsonTree aNode) {
         final List<AnnotationPage<WebAnnotation>> pages = new ArrayList<>();
 
-        for (final JsonNode item : ContentResourceFactory.elements(aNode)) {
+        for (final JsonTree item : ContentResourceFactory.elements(aNode)) {
             pages.add(myJsonb.type(AnnotationPage.class).fromJson(item.toString()));
         }
 

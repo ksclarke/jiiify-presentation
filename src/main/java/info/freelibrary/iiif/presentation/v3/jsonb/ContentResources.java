@@ -1,9 +1,9 @@
 package info.freelibrary.iiif.presentation.v3.jsonb;
 
-import com.fasterxml.jackson.databind.JsonNode;
-
 import info.freelibrary.iiif.presentation.v3.ResourceTypes;
 import info.freelibrary.iiif.presentation.v3.annotation.Purpose;
+import info.freelibrary.iiif.presentation.v3.annotation.SpecificResource;
+import info.freelibrary.iiif.presentation.v3.annotation.Target;
 import info.freelibrary.iiif.presentation.v3.content.AbstractContentResource;
 import info.freelibrary.iiif.presentation.v3.content.ContentResource;
 import info.freelibrary.iiif.presentation.v3.content.OtherContent;
@@ -14,9 +14,13 @@ import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import io.avaje.json.JsonWriter;
 
 /**
- * Reads and writes content resources. Textual bodies are handled natively; other resources still go through Jackson.
+ * Reads and writes content resources. Textual bodies and other content are handled natively, and the content types
+ * with an adapter are dispatched to it.
  */
 final class ContentResources {
+
+    /** The message for a content resource class that isn't supported. */
+    private static final String UNSUPPORTED = "Unsupported content resource: ";
 
     /**
      * Prevents instantiation of this helper.
@@ -31,18 +35,26 @@ final class ContentResources {
      * @param aNode The resource tree
      * @param aType The content class
      * @return The content resource
-     * @throws IllegalArgumentException If the tree cannot be bound
+     * @throws IllegalArgumentException If the class isn't a supported content resource
      */
-    static ContentResource<?> fromTree(final JsonNode aNode, final Class<?> aType) {
+    static ContentResource<?> fromTree(final JsonTree aNode, final Class<?> aType) {
         if (aType == TextualBody.class) {
             return textualBodyFromTree(aNode);
+        }
+
+        if (aType == OtherContent.class) {
+            return new OtherContent(aNode.toString());
+        }
+
+        if (aType == SpecificResource.class) {
+            return specificResourceFromTree(aNode);
         }
 
         if (ContentResourceFactory.supports(aType)) {
             return ContentResourceFactory.create(aNode, aType);
         }
 
-        return (ContentResource<?>) JacksonBridgeAdapter.treeToValue(aNode, aType);
+        throw new IllegalArgumentException(UNSUPPORTED + aType.getSimpleName());
     }
 
     /**
@@ -50,31 +62,55 @@ final class ContentResources {
      *
      * @param aNode The resource tree
      * @return The content resource
+     * @throws IllegalArgumentException If the type isn't a supported content resource type
      */
-    static ContentResource<?> fromTypedTree(final JsonNode aNode) {
+    static ContentResource<?> fromTypedTree(final JsonTree aNode) {
         final Class<?> type = ContentResourceFactory.classOf(aNode.path(JsonKeys.TYPE).asText());
 
-        return type == null ? (ContentResource<?>) JacksonBridgeAdapter.treeToValue(aNode, ContentResource.class)
-                : fromTree(aNode, type);
+        if (type == null) {
+            return new OtherContent(aNode.toString());
+        }
+
+        return fromTree(aNode, type);
     }
 
     /**
-     * Writes a content resource, with a textual body or other content written natively.
+     * Writes a content resource, with textual bodies, other content and supported content classes written natively.
      *
      * @param aWriter The JSON writer
      * @param aResource The resource, which must not be {@code null}
+     * @throws IllegalArgumentException If the resource isn't a supported content class
      */
     static void write(final JsonWriter aWriter, final ContentResource<?> aResource) {
         if (aResource instanceof TextualBody textualBody) {
             writeTextualBody(aWriter, textualBody);
         } else if (aResource instanceof OtherContent otherContent) {
-            JacksonBridgeAdapter.writeTree(aWriter, otherContent.getJSON());
+            JsonTrees.write(aWriter, JsonTrees.parse(otherContent.toJSON()));
+        } else if (aResource instanceof SpecificResource specificResource) {
+            ContentResourceFactory.JSONB.adapter(Target.class).toJson(aWriter, specificResource);
         } else if (aResource instanceof AbstractContentResource<?> content
                 && ContentResourceFactory.supports(content.getClass())) {
             ContentResourceWriter.write(aWriter, content);
         } else {
-            JacksonBridgeAdapter.writeRaw(aWriter, aResource, false, false);
+            throw new IllegalArgumentException(UNSUPPORTED + aResource.getClass().getSimpleName());
         }
+    }
+
+    /**
+     * Builds a specific resource with the registered target adapter.
+     *
+     * @param aNode The specific resource tree
+     * @return The specific resource
+     * @throws IllegalArgumentException If the tree isn't a specific resource
+     */
+    private static SpecificResource specificResourceFromTree(final JsonTree aNode) {
+        final Target target = ContentResourceFactory.JSONB.type(Target.class).fromJson(aNode.toString());
+
+        if (target instanceof final SpecificResource specificResource) {
+            return specificResource;
+        }
+
+        throw new IllegalArgumentException("Not a specific resource: " + aNode);
     }
 
     /**
@@ -84,7 +120,7 @@ final class ContentResources {
      * @return The textual body
      * @throws IllegalArgumentException If the purpose is unknown
      */
-    private static TextualBody textualBodyFromTree(final JsonNode aNode) {
+    private static TextualBody textualBodyFromTree(final JsonTree aNode) {
         final TextualBody body = new TextualBody();
         final String id = textOf(aNode.get(JsonKeys.ID));
         final String language = textOf(aNode.get(JsonKeys.LANGUAGE));
@@ -166,7 +202,7 @@ final class ContentResources {
      * @param aNode A node, which may be {@code null}
      * @return The text, or {@code null} if the node is missing or null
      */
-    private static String textOf(final JsonNode aNode) {
+    private static String textOf(final JsonTree aNode) {
         return aNode == null || aNode.isNull() ? null : aNode.asText();
     }
 }

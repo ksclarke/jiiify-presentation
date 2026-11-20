@@ -1,6 +1,8 @@
 
 package info.freelibrary.iiif.presentation.v3.content;
 
+import java.io.IOException;
+
 import com.fasterxml.jackson.annotation.JsonGetter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -55,6 +57,20 @@ public class OtherContent implements ContentResource<OtherContent> {
         myJsonNode = initializeObject(aJsonNode);
     }
 
+    /**
+     * Creates a generic content resource from JSON text.
+     *
+     * @param aJson Unspecified JSON text
+     * @throws IllegalArgumentException If the text isn't valid JSON
+     */
+    public OtherContent(final String aJson) {
+        try {
+            myJsonNode = initializeObject(JSON.readTree(aJson));
+        } catch (final IOException details) {
+            throw new IllegalArgumentException(details);
+        }
+    }
+
     @Override
     public OtherContent copy() {
         return new OtherContent(myJsonNode);
@@ -71,6 +87,15 @@ public class OtherContent implements ContentResource<OtherContent> {
     @JsonGetter(JsonKeys.ID)
     public String getID() {
         return myID;
+    }
+
+    /**
+     * Gets a compact JSON text representation of this resource.
+     *
+     * @return The JSON text of this content resource
+     */
+    public String toJSON() {
+        return myJsonNode.toString();
     }
 
     /**

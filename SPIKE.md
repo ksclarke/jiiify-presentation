@@ -6,7 +6,7 @@ This spike evaluates whether avaje-jsonb can replace Jackson for IIIF JSON bindi
 
 - Keep Jackson as the production/default JSON implementation during the spike.
 - Keep avaje-jsonb runtime optional and isolated in `info.freelibrary.iiif.presentation.v3.jsonb`.
-- Use Jackson only as a temporary bridge for types not yet ported; bridge-based results are for correctness, not performance measurements.
+- The avaje code (`jsonb` package) doesn't use Jackson at all; `JacksonFreeTest` enforces this. Jackson remains only as the default implementation and as the parity baseline in the tests. (The temporary Jackson bridge used in earlier stages has been removed; mentions of it in the Done sections below are historical.)
 - Compare JSON as trees so formatting and object-property order do not affect results.
 - Keep changes on `jackson-rewrite`; do not change `develop`.
 
@@ -29,7 +29,7 @@ This spike evaluates whether avaje-jsonb can replace Jackson for IIIF JSON bindi
 - Parameters use an `a` prefix (`aReader`, `aValue`), instance fields a `my` prefix (`myUseURIs`), constants `UPPER_SNAKE_CASE`, exceptions in catch blocks are named `details`.
 - Every class, method, constructor and field (including private ones and tests) has Javadoc; document thrown runtime exceptions with `@throws`.
 - Checkstyle rejects repeated string literals, also in tests: pull them into `private static final` constants.
-- PMD enforces complexity limits and the "God Class" rule. That's why `TargetAdapter` delegates reading to its inner `TargetFields` class and source-type selection to `TargetSources`, and why `PartOfAdapter` has separate `readReference`/`readEmbedded` methods. Split new adapters the same way rather than adding `@SuppressWarnings`. The spike adds no PMD suppressions, and the model classes match `develop`.
+- PMD enforces complexity limits and the "God Class" rule. That's why `TargetAdapter` delegates reading to its inner `TargetFields` class and source-type selection to `TargetSources`, and why `PartOfAdapter` has separate `readReference`/`readEmbedded` methods. Split new adapters the same way rather than adding `@SuppressWarnings`. The only PMD suppressions in the spike are `TOO_MANY_METHODS` and `CYCLOMATIC_COMPLEXITY` on `JsonTree`. The only model changes from `develop` are `AbstractCanvas` becoming public and the additive `OtherContent(String)`/`toJSON()` methods.
 - PMD also flags a field and a method with the same name (hence `STANDARD_JSONB`/`URI_LINKS_JSONB` in `IIIFJsonb`).
 
 ### File map
@@ -37,7 +37,8 @@ This spike evaluates whether avaje-jsonb can replace Jackson for IIIF JSON bindi
 Main code, `src/main/java/info/freelibrary/iiif/presentation/v3/jsonb/`:
 
 - `IIIFJsonb` — builds and holds the two `Jsonb` instances (`standard()`, `uriLinks()`) and registers the spike adapters; the entry point for spike code and tests.
-- `JacksonBridgeAdapter` — temporary bridge for types not yet ported. Reads by streaming avaje tokens into a Jackson tree (`readTree(JsonReader)`) and binding it (`treeToValue`); writes through cached Jackson `ObjectWriter`s via `writeRaw(...)`, optionally without `@context` (`ContextFilterProvider`) and with `JSON.URI_LINKS`. Avoids `JSON.copy()`.
+- `JsonTree` — the Jackson-free JSON tree that the tree-first readers use in place of Jackson's `JsonNode`. It has the subset of `JsonNode` behaviour the adapters need (`get`, `path`, `has`, `fields`, `asText`, `asInt`, `asDouble` and so on, with Jackson's semantics). Integral numbers are kept exact, other numbers are stored as doubles, and `toString()` gives compact JSON.
+- `JsonTrees` — streams avaje tokens into a `JsonTree` (`read`), parses text (`parse`), and writes a tree with the typed avaje writer methods (`write`). Null values are always written, so unknown content keeps its nulls, as Jackson's `OtherContent` output does.
 - `PartOfAdapter` — `partOf` as URI string, `{id, type}` reference, or embedded resource. Embedded resources are read by IIIF type through a type-to-class map (no `Class.forName`) and written without `@context` by `ManifestWriter.writeEmbedded`/`CollectionWriter.writeEmbedded`; the other embeddable types use their own adapters. Mirrors `utils/json/PartOfSerializer` and `PartOfDeserializer`.
 - `AnnotationCollectionAdapter` — annotation collections (`first`/`last` pages as a URI string under URI links, otherwise nested pages; `total` written only when greater than one). Registered with the collections.
 - `TargetAdapter` (with inner `TargetFields`) — annotation `target` as URI string or object (`SpecificResource` with `source`/`selector`/`styleClass`, `Canvas` with `partOf` as one object or an array). Mirrors `utils/json/AnnotationTargetSerializer` and `AnnotationTargetDeserializer`.
@@ -45,20 +46,20 @@ Main code, `src/main/java/info/freelibrary/iiif/presentation/v3/jsonb/`:
 - `SelectorAdapter` — dispatches selectors by `type` and writes them in Jackson's field order. `SelectorReader` holds the per-type readers (`FragmentSelector` conformance check, `ImageApiSelector`, `PointSelector`, `SvgSelector`) split out to keep the adapter under PMD's God Class limit.
 - `StylesheetAdapter` — painting stylesheet as a URI string or `{type: CssStylesheet, value}`.
 - `TextGranularityAdapter` — text granularity as its label string.
-- `ContentResources` — reads and writes content resources. `TextualBody` is handled natively (`id`, `type`, `value`, `language`, `format`, `purpose`, with empty `id` and `value` omitted); `OtherContent` is written from its stored JSON; the six content classes go to `ContentResourceFactory`/`ContentResourceWriter`; `Canvas` still goes through the bridge.
+- `ContentResources` — reads and writes content resources. `TextualBody` is handled natively (`id`, `type`, `value`, `language`, `format`, `purpose`, with empty `id` and `value` omitted); `OtherContent` is read and written through its JSON text (`new OtherContent(String)`, `toJSON()`); `SpecificResource` bodies go through the registered `Target` adapter; the six content classes and `CanvasContent` go to `ContentResourceFactory`/`ContentResourceWriter`. Any other class is rejected with `IllegalArgumentException`.
 - `ContentResourceAdapter<T>` — avaje adapter registered for each of `ImageContent`, `VideoContent`, `SoundContent`, `TextContent`, `DatasetContent` and `ModelContent`; delegates to `ContentResources`.
 - `ContentResourceFactory` — builds the six content classes through their public constructors and setters, dispatched by class and `type` (`classOf`). Unknown behaviours are rejected.
 - `ContentResourceWriter` — writes the six content classes in Jackson's field order, with `TextContent` written as a bare string when it has only an ID (as `TextContentSerializer` does).
 - `CanvasAdapter<T>` — `Canvas`, `PlaceholderCanvas` and `AccompanyingCanvas` through their public constructors and setters. Reads and writes the annotation pages through `AnnotationPageAdapter`; the placeholder and accompanying canvases are handled only for `Canvas`.
 - `ContentLinks` — reads homepage, seeAlso, rendering, partOf, metadata and thumbnail values for content resources.
-- `ContentBridged` — reads services and annotation pages through Jackson, the remaining bridged content fields. Providers go through `ProviderAdapter`.
+- `ContentBridged` — reads providers, services and annotation pages for content resources through their adapters. The name is historical: none of these go through Jackson any more.
 - `ProviderAdapter` — provider (`id`, `type` must be `Agent`, `label`, `homepage`, `logo`, `seeAlso`) through the public `Provider` constructor and setters. Homepage, logo and seeAlso accept a single object or an array. Writes in Jackson's order and omits empty lists.
 - `ServiceAdapter` — services. Image services (`ImageService2`/`ImageService3`, by profile) are built natively from a tree through the public model API, with nested services built the same way. Every other service goes through `OtherServiceReader`. Exposes a static `fromTree` used by `ContentBridged`.
 - `OtherServiceReader` — non-image services (auth cookie login, clickthrough, external and kiosk; auth token; physical dimensions; GeoJSON; `OtherService2`/`OtherService3`; bare string). Dispatches on profile and `@context` as `ServiceDeserializer` does, using the public constructors and setters. Nested `service` arrays are read recursively.
 - `OtherServiceWriter` — writes non-image services in Jackson's field order, dispatching on the public concrete classes. Cookie services always write their nested `service` array, as Jackson does.
 - `ServiceWriter` — writes services in Jackson's order: image services natively (tiles, sizes, formats, qualities, protocol, nested services), other services through `OtherServiceWriter`.
 - `AnnotationPageAdapter` — annotation pages (`id`, `type`, `@context`, shared fields, `items`, `next`, `prev`). Reads the page as a tree, builds each item through the registered `Annotation` adapter, and writes `next`/`prev` as nested pages or as ID strings with URI links. Used by `ContentBridged` and `ContentResourceWriter`.
-- `CollectionAdapter` — thin entry point for root collections. `CollectionReader` builds a collection from its tree through the public `Collection` constructor and setters; `CollectionWriter` writes it in Jackson's order. Items are built from a stand-in manifest or collection (see the collection section). Navigation place is bridged.
+- `CollectionAdapter` — thin entry point for root collections. `CollectionReader` builds a collection from its tree through the public `Collection` constructor and setters; `CollectionWriter` writes it in Jackson's order. Items are built from a stand-in manifest or collection (see the collection section).
 
 Tests, `src/test/java/info/freelibrary/iiif/presentation/v3/jsonb/`:
 
@@ -66,6 +67,8 @@ Tests, `src/test/java/info/freelibrary/iiif/presentation/v3/jsonb/`:
 - `CookbookFragmentTest` — walks every `src/test/resources/cookbook/**.json`, extracts every `target` and `partOf` value, round-trips it through avaje, asserts parity with Jackson's round trip, and reports fidelity differences against the original (by file and JSON path).
 - `CookbookCollectionTest` — every root `Collection` in the cookbook (exactly 5, asserted), parity with Jackson. `CollectionAdapterTest` covers a minimal collection, a single string context, mixed manifest and sub-collection items with a thumbnail and navigation date, and the missing-label and unknown-item rejections.
 - `PartOfAdapterTest`, `TargetAdapterTest` — focused edge cases (reference/URI-link/embedded/missing-type `partOf`; string, `SpecificResource` and `Canvas`-with-`partOf` targets).
+- `JsonTreeTest` — `JsonTree`/`JsonTrees` text and writer round trips (non-ASCII text, escapes, large integers, nulls), number normalisation, and the missing/null accessor semantics.
+- `JacksonFreeTest` — fails if any source file in the `jsonb` package imports `com.fasterxml`, `utils.JSON` or `utils.json`.
 
 Link-property code: `HomepageAdapter`, `SeeAlsoAdapter`, `RenderingAdapter` (public model API only), `LinkFieldsCodec` (reads/writes the six shared fields), `LinkFields` (record carrying them), `MediaTypeAdapter`, `LenientStringListAdapter`. Tests: `LinkPropertyAdapterTest`, `CookbookLinkPropertyTest`.
 
@@ -244,6 +247,78 @@ Other touched files: `pom.xml` (optional `io.avaje:avaje-jsonb` dependency with 
   - An `Optional<X>` getter over an `X` field does not compile in generated code, and this model has many such getters (`getFormat()`, `getProfile()`, `SeeAlso.getLabel()`).
   - The generator needs package-private accessors named after the JSON properties (`id()`, `profile()`, `language()`), which would add serialization-only methods to the model.
 
+### Done: Jackson removed from the avaje code
+
+- `JacksonBridgeAdapter` is deleted. No class in the `jsonb` package imports Jackson or the Jackson-based `JSON` utility, and `JacksonFreeTest` guards that.
+- Tree-first readers (annotations, pages, canvases, manifests, ranges, collections, annotation collections, services, navigation places, content resources) use the new `JsonTree` instead of Jackson's `JsonNode`. The change was mechanical: the call sites keep the same method names, and `JsonTree` follows Jackson's semantics for them.
+- The fallbacks are gone:
+  - `ContentResources` rejects an unsupported content class with `IllegalArgumentException` instead of binding it through Jackson. `SpecificResource` bodies, which used to take that path (`0045-css`, `0299-region`, `0022`, `0040`, `0258`), now go through the registered `Target` adapter.
+  - `PartOfAdapter` writes embedded placeholder and accompanying canvases through their adapters and rejects any other unsupported embedded resource, instead of writing it through Jackson.
+- Model change, additive only: `OtherContent` gained a public `OtherContent(String)` constructor (invalid JSON gives `IllegalArgumentException`) and a public `toJSON()`, so the avaje code can carry unknown content without Jackson types. The `JsonNode` constructor and getters are unchanged.
+- Finding: under `serializeNulls(false)` the avaje writer drops a field whose value is `null`, together with its name. `JsonTrees.write` turns null output on just for that value, so unknown content keeps its nulls.
+- Finding: a string annotation body must be wrapped as a JSON string (`toString()`), not passed as raw text, or `new OtherContent(String)` would try to parse the URL as JSON. `TextualBodyAdapterTest.testStringBodyIsKept` covers this.
+- Tests: `JsonTreeTest`, `JacksonFreeTest`, `OtherContentTest` (text round trip with non-ASCII, invalid JSON rejected), `TextualBodyAdapterTest` (string body). Full `mvnd -B verify -Dgpg.skip` passes: 1,523 tests, 0 Checkstyle violations, PMD clean. `JsonTree` carries class-level `TOO_MANY_METHODS` and `CYCLOMATIC_COMPLEXITY` suppressions, as a node type needs many small accessors.
+
+### Done: JVM and native-image benchmarks
+
+Setup (opt-in `benchmark` Maven profile; sources in `src/jmh/java`, not compiled or checked by the normal build):
+
+- `BenchmarkCorpus` (run once on the JVM) writes `target/jmh/cookbook-manifests.txt` (the 77 cookbook manifests both libraries read; `0229` is skipped for its trailing-space ID) and `target/jmh/large-manifest.json` (1.6 MB, 1,000 canvases repeated from the cookbook with unique IDs, no `structures`/`start`).
+- `BenchmarkOps` holds the timed operations; `SerializationBenchmark` is the JMH class (average time, 1 fork, 3×2 s warm-up, 5×2 s measurement, `-prof gc` for allocation).
+- `AvajeNativeBenchmark` / `JacksonNativeBenchmark` (with `NativeTimer`) are plain `main` programs that read the large manifest 20 times untimed, then N times timed. The profile builds each into its own native image with the project's `native-maven-plugin` (metadata repository on, `-O3`). The plugin keeps only classpath entries that exist as files, so the profile copies the runtime jars to `target/benchmark-lib` without versions and lists each one; update that list if a runtime dependency is added.
+- The avaje image leaves out the library's shipped `reachability-metadata.json` (`--exclude-config`) and uses its own trace; the Jackson image uses the library's metadata plus its own trace. Both traces must exist before the native build.
+
+Commands:
+
+```
+mvnd -B -q -Pbenchmark test-compile -Dgpg.skip
+mvnd -B -q -Pbenchmark dependency:build-classpath -Dmdep.includeScope=test -Dmdep.outputFile=target/jmh-classpath.txt
+CP="target/test-classes:target/classes:$(cat target/jmh-classpath.txt)"
+java -cp "$CP" info.freelibrary.iiif.presentation.v3.jsonb.BenchmarkCorpus
+java -cp "$CP" org.openjdk.jmh.Main SerializationBenchmark -prof gc
+# native: trace each benchmark, then build both images and run them
+for lib in Avaje Jackson; do java -agentlib:native-image-agent=config-output-dir=target/jmh/$(echo $lib | tr A-Z a-z)-agent \
+    -cp "$CP" info.freelibrary.iiif.presentation.v3.jsonb.${lib}NativeBenchmark 1; done
+mvnd -B -Pbenchmark package -DskipTests -Dgpg.skip -Dcheckstyle.skip -Dpmd.skip -Dmaven.javadoc.skip=true
+target/avaje-benchmark 100; target/jackson-benchmark 100
+```
+
+JVM results (JDK 25.0.2, 16 cores; µs per operation over the whole dataset, allocation per operation):
+
+| Operation | Cookbook (77 docs) | Large manifest |
+|---|---|---|
+| Jackson read | 2,501 µs, 5.8 MB | 10,766 µs, 23.5 MB |
+| avaje read | 5,934 µs, 13.6 MB (2.4× slower) | 30,583 µs, 69.8 MB (2.8× slower) |
+| Jackson write (compact / indented) | 1,285 / 1,346 µs, 1.7 MB | 8,014 / 7,927 µs, 17.4 MB |
+| avaje write | 442 µs, 0.7 MB (2.9× faster) | 2,934 µs, 5.9 MB (2.7× faster) |
+| Jackson tree only | 427 µs | 2,304 µs |
+| avaje `JsonTree` only | 530 µs | 3,224 µs |
+| avaje tokenize only (floor) | 151 µs | 1,238 µs |
+
+Native-image results (GraalVM CE 25.0.2, large manifest, 100 timed reads, three runs):
+
+| | avaje | Jackson |
+|---|---|---|
+| Time per read | 82–87 ms | 23–25 ms |
+| Binary size | 22.1 MB | 39.5 MB |
+| Peak memory (21 reads) | 131 MB | 167 MB |
+| Reflection entries in the trace | 9, none for project classes | 81, 65 for project classes |
+| Resource entries in the trace | 15 (library message bundles) | 15 |
+
+Findings:
+
+- Writing is already about 3× faster with avaje and allocates about a third as much. Reading is 2.4–2.8× slower on the JVM and about 3.5× slower in a native image.
+- The native-image goal is met: avaje needs no reflection entries for any model class. Its 9 entries are JDK locale data plus 3 Jackson internals that the model still reaches (for example through `OtherContent` and the `JSON` class); they would go with the rest of Jackson. The avaje image is 44% smaller.
+- The library's shipped `reachability-metadata.json` covers 60 project types, but reading the large manifest needs 65. The Jackson image built with only the shipped metadata fails on `SoundContent` ("no delegate- or property-based Creator"). This is the agent-coverage risk of reflection-based binding, shown on a real manifest.
+- The slow avaje read is not the tree itself: building one `JsonTree` for the whole document is about 10% of the read time. A JFR profile of the JVM read (1,443 samples) shows `JsonTree.toString` on 24% of samples and `JsonTrees.read` on 23%. The adapters hand nested values to each other as text (`fromJson(node.toString())`, 23 call sites), so each nesting level (manifest, canvas, page, annotation, body) writes its subtree back to text and parses it again. `MediaType.fromExt`/`fromString` (the format guess in the content constructors) is another 9%.
+- Native images pay more for allocation (Serial GC, no JIT escape analysis), which is why avaje's read gap widens from 2.8× to 3.5× there.
+
+Recommendation on streaming:
+
+1. First remove the text round trips: give each tree-first adapter a package-private `fromTree(JsonTree)` and pass trees between adapters instead of text. This is mechanical, keeps all the current dispatch logic, and targets roughly the 47% of read samples spent writing and re-reading subtrees. Re-run the benchmarks after it.
+2. Then, only if reads still trail Jackson by a margin that matters, stream the large containers (`items` of manifests, canvases and pages, and canvas `annotations`) straight from the reader, so trees are only built for small leaf objects. Keep trees where the type must be known before binding (annotations by `motivation`, services by `profile`, `partOf` by shape); JSON key order isn't guaranteed, so those need lookahead anyway. The whole-document tree is only about 10% of the read, so full streaming everywhere would cost a lot of code for little more gain.
+3. Separately, the format guess in the public content constructors costs about 9% of the read and also causes the `format` deviation; it is a model-API decision.
+
 ## Scope and status
 
 - [x] Add avaje-jsonb 3.16 as an optional dependency.
@@ -266,10 +341,11 @@ Other touched files: `pom.xml` (optional `io.avaje:avaje-jsonb` dependency with 
 - [x] Replace the `PartOf` embedded-resource bridge with native dispatch by IIIF type, writing embedded manifests and collections without `@context`, and add `AnnotationCollectionAdapter` (`PartOfAdapterTest`, `CookbookFragmentTest`, `CookbookCollectionTest`).
 - [x] Port `NavPlace` (GeoJSON feature collections, geometries, properties and bounding boxes) to hand-written adapters using only the public model API (`NavPlaceAdapter`, `GeoJsonCodec`; `NavPlaceAdapterTest`, `CookbookNavPlaceTest`). Bounding boxes are a deliberate deviation, since Jackson cannot read them.
 - [x] Port the non-image services (auth cookie, auth token, physical dimensions, GeoJSON, other services and bare strings) to the public model API (`OtherServiceReader`, `OtherServiceWriter`; `OtherServiceAdapterTest`, `CookbookServiceTest`). No service type uses the Jackson bridge now.
-- [ ] Stream the remaining tree-first readers (pages, canvases, manifests, ranges, collections) directly from the parser, if benchmarks show it's worth it. The generator is not used; see the link-property decision.
+- [ ] Remove the text round trips between tree-first adapters (pass `JsonTree`, not `toString()`), re-benchmark, then decide whether to stream the large `items` containers; see the benchmark recommendation. The generator is not used; see the link-property decision.
 - [x] Port root collections to a hand-written adapter using only the public model API (`CollectionAdapter`, `CollectionReader`, `CollectionWriter`; `CollectionAdapterTest`, `CookbookCollectionTest`). Collection items are built through a stand-in resource, a model-API friction point recorded in the Done section.
 - [x] Run whole-cookbook round trips for the remaining root types (`CookbookRoundTripTest`: 78 manifests, 5 collections, 8 annotation pages and 2 annotations, with parity against Jackson).
-- [ ] Benchmark on the JVM and native-image builds; compare native reflection metadata and binary size.
+- [x] Remove Jackson from the avaje code: `JsonTree`/`JsonTrees` replace Jackson's tree, `JacksonBridgeAdapter` is deleted, the content and `partOf` fallbacks are gone, and `JacksonFreeTest` guards the package (`JsonTreeTest`). Full `mvnd -B verify -Dgpg.skip` passes: 1,523 tests, 0 Checkstyle violations, PMD clean.
+- [x] Benchmark on the JVM (JMH) and native-image builds; compare native reflection metadata and binary size (`benchmark` profile, `src/jmh/java`; results in the benchmark Done section).
 
 ## Known compatibility questions
 
@@ -282,7 +358,7 @@ Other touched files: `pom.xml` (optional `io.avaje:avaje-jsonb` dependency with 
 ## Findings and gaps
 
 - Bare URI-form `partOf` values do not carry the resource type required by the existing model; the adapter preserves them as strings, but object-form serialization cannot be lossless without a model/API change.
-- avaje `JsonReader.readRaw()` fails (`StringIndexOutOfBoundsException`/`JsonEofException`) when the value is the whole input, e.g. a top-level fragment. The bridge now streams avaje tokens into a Jackson tree (`JacksonBridgeAdapter.readTree(JsonReader)`) instead of using `readRaw()`.
+- avaje `JsonReader.readRaw()` fails (`StringIndexOutOfBoundsException`/`JsonEofException`) when the value is the whole input, e.g. a top-level fragment. The adapters stream avaje tokens into a tree (`JsonTrees.read(JsonReader)`, originally `JacksonBridgeAdapter.readTree`) instead of using `readRaw()`.
 - Adapters must call `currentToken()` before inspecting a top-level value; it advances the reader to the first token.
 - Content resource parity: `CookbookContentTest` allows one deviation (a guessed `format` on four thumbnails and logos) and fails on anything else. The public constructor guesses media types from the ID, and it has no way to clear that guess, so this needs a model API decision; avaje matches Jackson's other output.
 - Cookbook fragment parity with Jackson holds for every `target` and `partOf` fragment. Four fragments differ from the original cookbook JSON, the same way Jackson's round trip does:

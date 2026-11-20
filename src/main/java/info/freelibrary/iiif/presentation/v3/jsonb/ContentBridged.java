@@ -3,7 +3,6 @@ package info.freelibrary.iiif.presentation.v3.jsonb;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import info.freelibrary.iiif.presentation.v3.AbstractResource;
 import info.freelibrary.iiif.presentation.v3.AnnotationPage;
@@ -31,7 +30,7 @@ final class ContentBridged {
      * @param aResource The resource
      * @param aNode The resource tree
      */
-    static void apply(final AbstractResource<?> aResource, final JsonNode aNode) {
+    static void apply(final AbstractResource<?> aResource, final JsonTree aNode) {
         final List<Service> services = new ArrayList<>();
         final List<AnnotationPage<WebAnnotation>> pages = new ArrayList<>();
 
@@ -56,7 +55,7 @@ final class ContentBridged {
      * @param aResource The resource
      * @param aNode The resource tree
      */
-    static void applyProviders(final AbstractResource<?> aResource, final JsonNode aNode) {
+    static void applyProviders(final AbstractResource<?> aResource, final JsonTree aNode) {
         final List<Provider> providers = new ArrayList<>();
 
         ContentResourceFactory.elements(aNode.get(JsonKeys.PROVIDER)).forEach(item -> providers.add(

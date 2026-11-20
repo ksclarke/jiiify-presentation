@@ -3,19 +3,20 @@ package info.freelibrary.iiif.presentation.v3.jsonb;
 import java.util.Map;
 import java.util.Optional;
 
-import com.fasterxml.jackson.databind.JsonNode;
-
 import io.avaje.json.JsonAdapter;
 import io.avaje.json.JsonReader;
 import io.avaje.json.JsonReader.Token;
 import io.avaje.json.JsonWriter;
 import io.avaje.jsonb.Jsonb;
 
+import info.freelibrary.iiif.presentation.v3.AccompanyingCanvas;
 import info.freelibrary.iiif.presentation.v3.AnnotationCollection;
 import info.freelibrary.iiif.presentation.v3.AnnotationPage;
 import info.freelibrary.iiif.presentation.v3.Canvas;
+import info.freelibrary.iiif.presentation.v3.CanvasResource;
 import info.freelibrary.iiif.presentation.v3.Collection;
 import info.freelibrary.iiif.presentation.v3.Manifest;
+import info.freelibrary.iiif.presentation.v3.PlaceholderCanvas;
 import info.freelibrary.iiif.presentation.v3.Range;
 import info.freelibrary.iiif.presentation.v3.Resource;
 import info.freelibrary.iiif.presentation.v3.ResourceTypes;
@@ -76,7 +77,7 @@ public final class PartOfAdapter implements JsonAdapter<PartOf> {
             throw new IllegalArgumentException("Expected a partOf object or URI string");
         }
 
-        final JsonNode node = JacksonBridgeAdapter.readTree(aReader);
+        final JsonTree node = JsonTrees.read(aReader);
 
         return isReference(node) ? readReference(node) : readEmbedded(node);
     }
@@ -112,7 +113,7 @@ public final class PartOfAdapter implements JsonAdapter<PartOf> {
      * @param aNode A {@code partOf} object
      * @return True if the object is a reference
      */
-    private static boolean isReference(final JsonNode aNode) {
+    private static boolean isReference(final JsonTree aNode) {
         return aNode.size() == REFERENCE_SIZE && aNode.has(JsonKeys.ID) && aNode.has(JsonKeys.TYPE);
     }
 
@@ -123,9 +124,9 @@ public final class PartOfAdapter implements JsonAdapter<PartOf> {
      * @return A reference {@code partOf}
      * @throws IllegalArgumentException If the ID or type is missing
      */
-    private static PartOf readReference(final JsonNode aNode) {
-        final JsonNode id = aNode.get(JsonKeys.ID);
-        final JsonNode type = aNode.get(JsonKeys.TYPE);
+    private static PartOf readReference(final JsonTree aNode) {
+        final JsonTree id = aNode.get(JsonKeys.ID);
+        final JsonTree type = aNode.get(JsonKeys.TYPE);
 
         if (id == null || type == null) {
             throw new IllegalArgumentException("A referenced partOf requires id and type");
@@ -141,8 +142,8 @@ public final class PartOfAdapter implements JsonAdapter<PartOf> {
      * @return An embedded {@code partOf}
      * @throws IllegalArgumentException If the type is missing or isn't a supported IIIF resource
      */
-    private PartOf readEmbedded(final JsonNode aNode) {
-        final JsonNode type = aNode.get(JsonKeys.TYPE);
+    private PartOf readEmbedded(final JsonTree aNode) {
+        final JsonTree type = aNode.get(JsonKeys.TYPE);
 
         if (type == null || type.asText().isEmpty()) {
             throw new IllegalArgumentException("An embedded partOf requires a type");
@@ -166,24 +167,25 @@ public final class PartOfAdapter implements JsonAdapter<PartOf> {
      * @return The resource
      */
     @SuppressWarnings({ JDK.UNCHECKED, JDK.RAW_TYPES })
-    private PartOf embed(final JsonNode aNode, final Class<? extends Resource> aType) {
+    private PartOf embed(final JsonTree aNode, final Class<? extends Resource> aType) {
         return new PartOf(myJsonb.type(aType).fromJson(aNode.toString()));
     }
 
     /**
      * Writes an embedded resource without its {@code @context}. Manifests, collections and the other resources with a
-     * native adapter use it; anything else falls back to the Jackson bridge.
+     * native adapter use it.
      *
      * @param aWriter The JSON writer
      * @param aResource The embedded resource
+     * @throws IllegalArgumentException If the resource type has no native adapter
      */
     private void writeEmbedded(final JsonWriter aWriter, final Resource<?> aResource) {
         if (aResource instanceof final Manifest manifest) {
             myManifestWriter.writeEmbedded(aWriter, manifest);
         } else if (aResource instanceof final Collection collection) {
             myCollectionWriter.writeEmbedded(aWriter, collection);
-        } else if (aResource instanceof final Canvas canvas) {
-            myJsonb.adapter(Canvas.class).toJson(aWriter, canvas);
+        } else if (aResource instanceof final CanvasResource<?> canvas) {
+            writeCanvas(aWriter, canvas);
         } else if (aResource instanceof final Range range) {
             myJsonb.adapter(Range.class).toJson(aWriter, range);
         } else if (aResource instanceof final AnnotationPage<?> page) {
@@ -191,7 +193,36 @@ public final class PartOfAdapter implements JsonAdapter<PartOf> {
         } else if (aResource instanceof final AnnotationCollection annotations) {
             myJsonb.adapter(AnnotationCollection.class).toJson(aWriter, annotations);
         } else {
-            JacksonBridgeAdapter.writeRaw(aWriter, aResource, true, myUseURIs);
+            throw unsupported(aResource);
         }
+    }
+
+    /**
+     * Writes an embedded canvas, placeholder canvas or accompanying canvas with its registered adapter.
+     *
+     * @param aWriter The JSON writer
+     * @param aCanvas The embedded canvas
+     * @throws IllegalArgumentException If the canvas type has no native adapter
+     */
+    private void writeCanvas(final JsonWriter aWriter, final CanvasResource<?> aCanvas) {
+        if (aCanvas instanceof final Canvas canvas) {
+            myJsonb.adapter(Canvas.class).toJson(aWriter, canvas);
+        } else if (aCanvas instanceof final PlaceholderCanvas canvas) {
+            myJsonb.adapter(PlaceholderCanvas.class).toJson(aWriter, canvas);
+        } else if (aCanvas instanceof final AccompanyingCanvas canvas) {
+            myJsonb.adapter(AccompanyingCanvas.class).toJson(aWriter, canvas);
+        } else {
+            throw unsupported(aCanvas);
+        }
+    }
+
+    /**
+     * Creates the exception for an embedded resource that has no native adapter.
+     *
+     * @param aResource The embedded resource
+     * @return The exception to throw
+     */
+    private static IllegalArgumentException unsupported(final Resource<?> aResource) {
+        return new IllegalArgumentException("Unsupported embedded partOf resource: " + aResource.getClass());
     }
 }

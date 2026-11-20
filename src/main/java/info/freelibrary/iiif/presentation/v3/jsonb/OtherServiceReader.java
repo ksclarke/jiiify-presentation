@@ -3,7 +3,6 @@ package info.freelibrary.iiif.presentation.v3.jsonb;
 import java.util.Optional;
 import java.util.function.Consumer;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import info.freelibrary.iiif.presentation.v3.Service;
 import info.freelibrary.iiif.presentation.v3.services.AuthCookieService;
@@ -45,7 +44,7 @@ final class OtherServiceReader {
      * @return The service
      * @throws IllegalArgumentException If a required field is missing
      */
-    static Service read(final JsonNode aNode) {
+    static Service read(final JsonTree aNode) {
         if (aNode.isTextual()) {
             return new OtherService3(aNode.asText());
         }
@@ -87,7 +86,7 @@ final class OtherServiceReader {
      * @param aService The service
      * @return The same service, with its nested services
      */
-    private static Service withServices(final JsonNode aNode, final Service aService) {
+    private static Service withServices(final JsonTree aNode, final Service aService) {
         ServiceAdapter.applyServices(aNode, aService);
 
         return aService;
@@ -102,7 +101,7 @@ final class OtherServiceReader {
      * @return The cookie service
      * @throws IllegalArgumentException If a required field is missing
      */
-    private static Service readCookieService(final JsonNode aNode, final AuthCookieService.Profile aProfile,
+    private static Service readCookieService(final JsonTree aNode, final AuthCookieService.Profile aProfile,
             final Optional<String> aID) {
         switch (aProfile) {
             case LOGIN:
@@ -145,7 +144,7 @@ final class OtherServiceReader {
      * @param aHeader The header setter
      * @param aDescription The description setter
      */
-    private static void applyUserMediated(final JsonNode aNode, final Consumer<String> aConfirmLabel,
+    private static void applyUserMediated(final JsonTree aNode, final Consumer<String> aConfirmLabel,
             final Consumer<String> aHeader, final Consumer<String> aDescription) {
         setIfPresent(aNode, JsonKeys.CONFIRM_LABEL, aConfirmLabel);
         setIfPresent(aNode, JsonKeys.HEADER, aHeader);
@@ -159,7 +158,7 @@ final class OtherServiceReader {
      * @param aFailureHeader The failure header setter
      * @param aFailureDescription The failure description setter
      */
-    private static void applyFailure(final JsonNode aNode, final Consumer<String> aFailureHeader,
+    private static void applyFailure(final JsonTree aNode, final Consumer<String> aFailureHeader,
             final Consumer<String> aFailureDescription) {
         setIfPresent(aNode, JsonKeys.FAILURE_HEADER, aFailureHeader);
         setIfPresent(aNode, JsonKeys.FAILURE_DESCRIPTION, aFailureDescription);
@@ -173,8 +172,8 @@ final class OtherServiceReader {
      * @return The physical dimensions service
      * @throws IllegalArgumentException If the scale or units are missing
      */
-    private static Service readPhysicalDims(final JsonNode aNode, final Optional<String> aID) {
-        final JsonNode scale = aNode.get(JsonKeys.PHYSICAL_SCALE);
+    private static Service readPhysicalDims(final JsonTree aNode, final Optional<String> aID) {
+        final JsonTree scale = aNode.get(JsonKeys.PHYSICAL_SCALE);
         final String units = text(aNode, JsonKeys.PHYSICAL_UNITS);
 
         if (scale == null || units == null) {
@@ -194,7 +193,7 @@ final class OtherServiceReader {
      * @param aProfile The profile label, if any
      * @return The other service
      */
-    private static Service readOtherService(final JsonNode aNode, final String aID, final Optional<String> aProfile) {
+    private static Service readOtherService(final JsonTree aNode, final String aID, final Optional<String> aProfile) {
         final String v3Type = text(aNode, JsonKeys.TYPE);
         final String v2Type = text(aNode, JsonKeys.V2_TYPE);
         final OtherService service;
@@ -226,14 +225,14 @@ final class OtherServiceReader {
      * @param aNode A service tree
      * @return The profile label, if there is one
      */
-    private static Optional<String> profileLabel(final JsonNode aNode) {
-        final JsonNode profile = aNode.get(JsonKeys.PROFILE);
+    private static Optional<String> profileLabel(final JsonTree aNode) {
+        final JsonTree profile = aNode.get(JsonKeys.PROFILE);
 
         if (profile == null) {
             return Optional.empty();
         }
 
-        final JsonNode first = profile.isArray() ? profile.get(0) : profile;
+        final JsonTree first = profile.isArray() ? profile.get(0) : profile;
 
         return first == null ? Optional.empty() : Optional.ofNullable(first.asText(null));
     }
@@ -244,7 +243,7 @@ final class OtherServiceReader {
      * @param aNode A service tree
      * @return The ID, if there is one
      */
-    private static Optional<String> idOf(final JsonNode aNode) {
+    private static Optional<String> idOf(final JsonTree aNode) {
         final String id = text(aNode, JsonKeys.ID);
 
         return Optional.ofNullable(id != null ? id : text(aNode, JsonKeys.V2_ID));
@@ -269,7 +268,7 @@ final class OtherServiceReader {
      * @return The trimmed text of the field
      * @throws IllegalArgumentException If the field is missing or blank
      */
-    private static String requireText(final JsonNode aNode, final String aKey) {
+    private static String requireText(final JsonTree aNode, final String aKey) {
         final String value = text(aNode, aKey);
 
         if (value == null) {
@@ -286,7 +285,7 @@ final class OtherServiceReader {
      * @param aKey The field name
      * @param aSetter The setter to pass the text to
      */
-    private static void setIfPresent(final JsonNode aNode, final String aKey, final Consumer<String> aSetter) {
+    private static void setIfPresent(final JsonTree aNode, final String aKey, final Consumer<String> aSetter) {
         final String value = text(aNode, aKey);
 
         if (value != null) {
@@ -301,8 +300,8 @@ final class OtherServiceReader {
      * @param aKey The field name
      * @return The trimmed text, or {@code null}
      */
-    private static String text(final JsonNode aNode, final String aKey) {
-        final JsonNode value = aNode.get(aKey);
+    private static String text(final JsonTree aNode, final String aKey) {
+        final JsonTree value = aNode.get(aKey);
 
         return value == null ? null : StringUtils.trimToNull(value.asText(null));
     }

@@ -5,7 +5,6 @@ import io.avaje.json.JsonReader;
 import io.avaje.json.JsonWriter;
 import io.avaje.jsonb.Jsonb;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import info.freelibrary.iiif.presentation.v3.AnnotationCollection;
 import info.freelibrary.iiif.presentation.v3.Collection;
@@ -46,7 +45,7 @@ public final class CollectionAdapter implements JsonAdapter<Collection> {
 
     @Override
     public Collection fromJson(final JsonReader aReader) {
-        final JsonNode node = JacksonBridgeAdapter.readTree(aReader);
+        final JsonTree node = JsonTrees.read(aReader);
 
         return myReader.read(node);
     }

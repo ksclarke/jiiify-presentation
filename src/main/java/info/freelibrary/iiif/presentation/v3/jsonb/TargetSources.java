@@ -2,7 +2,6 @@ package info.freelibrary.iiif.presentation.v3.jsonb;
 
 import java.util.Map;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import info.freelibrary.iiif.presentation.v3.ResourceTypes;
 import info.freelibrary.iiif.presentation.v3.content.CanvasContent;
@@ -42,15 +41,15 @@ final class TargetSources {
      * @return A content resource
      * @throws IllegalArgumentException If the source has an unsupported type or no type and ID
      */
-    static ContentResource<?> read(final JsonNode aSource) {
+    static ContentResource<?> read(final JsonTree aSource) {
         if (aSource.isTextual()) {
             return new TextContent(aSource.asText());
         }
 
-        final JsonNode typeNode = aSource.get(JsonKeys.TYPE);
+        final JsonTree typeNode = aSource.get(JsonKeys.TYPE);
 
         if (typeNode == null || typeNode.asText().isEmpty()) {
-            final JsonNode idNode = aSource.get(JsonKeys.ID);
+            final JsonTree idNode = aSource.get(JsonKeys.ID);
 
             if (idNode == null) {
                 throw new IllegalArgumentException("A target source requires a type or id");

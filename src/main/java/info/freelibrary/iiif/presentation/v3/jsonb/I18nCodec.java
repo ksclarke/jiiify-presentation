@@ -5,7 +5,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import io.avaje.json.JsonReader;
 import io.avaje.json.JsonWriter;
@@ -57,12 +56,12 @@ final class I18nCodec {
      * @param aNode A JSON object that maps language tags to arrays of strings
      * @return The internationalizations in the order they appear
      */
-    static List<I18n> fromTree(final JsonNode aNode) {
+    static List<I18n> fromTree(final JsonTree aNode) {
         final List<I18n> i18ns = new ArrayList<>();
-        final Iterator<Map.Entry<String, JsonNode>> fields = aNode.fields();
+        final Iterator<Map.Entry<String, JsonTree>> fields = aNode.fields();
 
         while (fields.hasNext()) {
-            final Map.Entry<String, JsonNode> field = fields.next();
+            final Map.Entry<String, JsonTree> field = fields.next();
 
             if (field.getValue().isArray()) {
                 final List<String> values = new ArrayList<>();
@@ -126,7 +125,7 @@ final class I18nCodec {
         aReader.beginArray();
 
         while (aReader.hasNextElement()) {
-            values.add(JacksonBridgeAdapter.readTree(aReader).asText());
+            values.add(JsonTrees.read(aReader).asText());
         }
 
         aReader.endArray();

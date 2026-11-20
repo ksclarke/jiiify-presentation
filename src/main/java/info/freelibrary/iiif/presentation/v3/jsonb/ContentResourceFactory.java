@@ -8,7 +8,6 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import io.avaje.jsonb.Jsonb;
 
@@ -82,7 +81,7 @@ final class ContentResourceFactory {
      * @param aType The content class, which must be supported by this factory
      * @return The content resource
      */
-    static AbstractContentResource<?> create(final JsonNode aNode, final Class<?> aType) {
+    static AbstractContentResource<?> create(final JsonTree aNode, final Class<?> aType) {
         final String id = aNode.path(JsonKeys.ID).asText();
         final AbstractContentResource<?> resource;
 
@@ -114,8 +113,8 @@ final class ContentResourceFactory {
      * @param aNode The node, which may be {@code null}
      * @return The items, which is empty if the node is {@code null} or null
      */
-    static List<JsonNode> elements(final JsonNode aNode) {
-        final List<JsonNode> items = new ArrayList<>();
+    static List<JsonTree> elements(final JsonTree aNode) {
+        final List<JsonTree> items = new ArrayList<>();
 
         if (aNode != null && !aNode.isNull()) {
             if (aNode.isArray()) {
@@ -134,7 +133,7 @@ final class ContentResourceFactory {
      * @param aNode The node, which may be {@code null}
      * @return {@code true} if the node holds a value
      */
-    static boolean has(final JsonNode aNode) {
+    static boolean has(final JsonTree aNode) {
         return aNode != null && !aNode.isNull();
     }
 
@@ -144,7 +143,7 @@ final class ContentResourceFactory {
      * @param aResource The content resource
      * @param aNode The resource tree
      */
-    private static void applyContent(final AbstractContentResource<?> aResource, final JsonNode aNode) {
+    private static void applyContent(final AbstractContentResource<?> aResource, final JsonTree aNode) {
         if (has(aNode.get(JsonKeys.FORMAT))) {
             final MediaType mediaType = MediaTypeAdapter.parse(aNode.get(JsonKeys.FORMAT).asText());
 
@@ -153,7 +152,7 @@ final class ContentResourceFactory {
             }
         }
 
-        for (final JsonNode item : elements(aNode.get(JsonKeys.LANGUAGE))) {
+        for (final JsonTree item : elements(aNode.get(JsonKeys.LANGUAGE))) {
             aResource.getLanguages().add(item.asText());
         }
 
@@ -173,9 +172,9 @@ final class ContentResourceFactory {
      * @param aNode The resource tree
      * @param aSetter The width and height setter
      */
-    private static void applyWidthHeight(final JsonNode aNode, final BiConsumer<Integer, Integer> aSetter) {
-        final JsonNode width = aNode.get(JsonKeys.WIDTH);
-        final JsonNode height = aNode.get(JsonKeys.HEIGHT);
+    private static void applyWidthHeight(final JsonTree aNode, final BiConsumer<Integer, Integer> aSetter) {
+        final JsonTree width = aNode.get(JsonKeys.WIDTH);
+        final JsonTree height = aNode.get(JsonKeys.HEIGHT);
 
         if (has(width) && has(height) && width.asInt() > 0 && height.asInt() > 0) {
             aSetter.accept(width.asInt(), height.asInt());
@@ -188,8 +187,8 @@ final class ContentResourceFactory {
      * @param aNode The resource tree
      * @param aSetter The duration setter
      */
-    private static void applyDuration(final JsonNode aNode, final Consumer<Number> aSetter) {
-        final JsonNode duration = aNode.get(JsonKeys.DURATION);
+    private static void applyDuration(final JsonTree aNode, final Consumer<Number> aSetter) {
+        final JsonTree duration = aNode.get(JsonKeys.DURATION);
 
         if (has(duration) && duration.asDouble() > 0) {
             aSetter.accept(duration.asDouble());
@@ -202,7 +201,7 @@ final class ContentResourceFactory {
      * @param aResource The resource
      * @param aNode The resource tree
      */
-    static void applyShared(final AbstractResource<?> aResource, final JsonNode aNode) {
+    static void applyShared(final AbstractResource<?> aResource, final JsonTree aNode) {
         applyShared(aResource, aNode, ResourceBehavior::fromLabel);
     }
 
@@ -213,7 +212,7 @@ final class ContentResourceFactory {
      * @param aNode The resource tree
      * @param aBehaviors The parser that maps a behavior label to a behavior
      */
-    static void applyShared(final AbstractResource<?> aResource, final JsonNode aNode,
+    static void applyShared(final AbstractResource<?> aResource, final JsonTree aNode,
             final Function<String, Optional<? extends Behavior>> aBehaviors) {
         ContentLinks.applyLabelAndLinks(aResource, aNode, aBehaviors);
         ContentBridged.apply(aResource, aNode);

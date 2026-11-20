@@ -5,7 +5,6 @@ import java.net.URISyntaxException;
 import java.util.Map;
 import java.util.Optional;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import info.freelibrary.iiif.presentation.v3.properties.selectors.ImageApiSelector;
 import info.freelibrary.iiif.presentation.v3.properties.selectors.MediaFragmentSelector;
@@ -41,8 +40,8 @@ final class SelectorReader {
      * @return A media fragment selector
      * @throws IllegalArgumentException If conformsTo isn't the media fragment specification
      */
-    static MediaFragmentSelector readFragment(final Map<String, JsonNode> aNodes) {
-        final JsonNode conformsTo = aNodes.get(JsonKeys.CONFORMS_TO);
+    static MediaFragmentSelector readFragment(final Map<String, JsonTree> aNodes) {
+        final JsonTree conformsTo = aNodes.get(JsonKeys.CONFORMS_TO);
         final String value = aNodes.get(JsonKeys.VALUE).asText();
 
         if (conformsTo == null) {
@@ -68,7 +67,7 @@ final class SelectorReader {
      * @param aNodes The selector's property nodes, keyed by JSON field name
      * @return An image API selector
      */
-    static ImageApiSelector readImageApi(final Map<String, JsonNode> aNodes) {
+    static ImageApiSelector readImageApi(final Map<String, JsonTree> aNodes) {
         final ImageApiSelector selector = new ImageApiSelector();
 
         text(aNodes, ImageApiSelector.SIZE).ifPresent(selector::setSize);
@@ -87,7 +86,7 @@ final class SelectorReader {
      * @return A point selector
      * @throws IllegalArgumentException If the point has neither a time nor both coordinates
      */
-    static PointSelector readPoint(final Map<String, JsonNode> aNodes) {
+    static PointSelector readPoint(final Map<String, JsonTree> aNodes) {
         final int pointX = integer(aNodes, PointSelector.X_COORDINATE);
         final int pointY = integer(aNodes, PointSelector.Y_COORDINATE);
         final float pointT = time(aNodes, PointSelector.T_COORDINATE);
@@ -110,7 +109,7 @@ final class SelectorReader {
      * @param aNodes The selector's property nodes, keyed by JSON field name
      * @return An SVG selector, or {@code null} if there's no value
      */
-    static SvgSelector readSvg(final Map<String, JsonNode> aNodes) {
+    static SvgSelector readSvg(final Map<String, JsonTree> aNodes) {
         final Optional<String> value = text(aNodes, JsonKeys.VALUE);
 
         return value.map(svg -> new SvgSelector(Jsoup.parse(svg, "", Parser.xmlParser()))).orElse(null);
@@ -123,8 +122,8 @@ final class SelectorReader {
      * @param aName The field name
      * @return The text, if the field is present
      */
-    private static Optional<String> text(final Map<String, JsonNode> aNodes, final String aName) {
-        final JsonNode node = aNodes.get(aName);
+    private static Optional<String> text(final Map<String, JsonTree> aNodes, final String aName) {
+        final JsonTree node = aNodes.get(aName);
 
         return node == null ? Optional.empty() : Optional.ofNullable(node.asText());
     }
@@ -136,8 +135,8 @@ final class SelectorReader {
      * @param aName The field name
      * @return The coordinate, or {@link #MISSING}
      */
-    private static int integer(final Map<String, JsonNode> aNodes, final String aName) {
-        final JsonNode node = aNodes.get(aName);
+    private static int integer(final Map<String, JsonTree> aNodes, final String aName) {
+        final JsonTree node = aNodes.get(aName);
 
         return node == null ? MISSING : node.asInt(MISSING);
     }
@@ -149,8 +148,8 @@ final class SelectorReader {
      * @param aName The field name
      * @return The time, or {@link #MISSING_TIME}
      */
-    private static float time(final Map<String, JsonNode> aNodes, final String aName) {
-        final JsonNode node = aNodes.get(aName);
+    private static float time(final Map<String, JsonTree> aNodes, final String aName) {
+        final JsonTree node = aNodes.get(aName);
 
         return node == null ? MISSING_TIME : node.floatValue();
     }
