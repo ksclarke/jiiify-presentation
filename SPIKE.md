@@ -62,6 +62,7 @@ Main code, `src/main/java/info/freelibrary/iiif/presentation/v3/jsonb/`:
 
 Tests, `src/test/java/info/freelibrary/iiif/presentation/v3/jsonb/`:
 
+- `CookbookRoundTripTest` — every cookbook root document (Manifest, Collection, AnnotationPage, Annotation) round-tripped by its type, with exact per-type counts and parity against Jackson. Known deviations (guessed formats, UTC `navDate`) are normalised; the trailing-space fixture is reported only.
 - `CookbookFragmentTest` — walks every `src/test/resources/cookbook/**.json`, extracts every `target` and `partOf` value, round-trips it through avaje, asserts parity with Jackson's round trip, and reports fidelity differences against the original (by file and JSON path).
 - `CookbookCollectionTest` — every root `Collection` in the cookbook (exactly 5, asserted), parity with Jackson. `CollectionAdapterTest` covers a minimal collection, a single string context, mixed manifest and sub-collection items with a thumbnail and navigation date, and the missing-label and unknown-item rejections.
 - `PartOfAdapterTest`, `TargetAdapterTest` — focused edge cases (reference/URI-link/embedded/missing-type `partOf`; string, `SpecificResource` and `Canvas`-with-`partOf` targets).
@@ -167,7 +168,7 @@ Other touched files: `pom.xml` (optional `io.avaje:avaje-jsonb` dependency with 
 - Fix: `IIIFJsonb` builds both configurations with `BufferRecycleStrategy.LOCK_FREE`, which gives each parse its own parser and keeps recycling. Regression test: `NestedParseTest`.
 - `CanvasContent` (annotation bodies, target sources) is now bound natively by `ContentResourceFactory`, with `ContentResourceWriter` writing it, and is read by `ContentResources.fromTree` through the registered content adapter. Canvas-body parity with Jackson is covered by `ContentResourceAdapterTest.testCanvasBodyWithLabelRoundTrip`.
 - The content adapter registrations moved into `ContentResourceAdapter.register`, so `IIIFJsonb` stays under PMD's `ExcessiveImports` limit (30).
-- Still bridged: the non-image services, the `PartOf` embedded resource, and the `ContentBridged` service and annotation fields.
+- Still bridged at that point: the non-image services, the `PartOf` embedded resource, and the `ContentBridged` service and annotation fields. All of these are now native; see the later Done sections.
 - Optional follow-up, not started: pages and canvases still read as trees. Streaming them directly is possible now that nested parses are safe, and should be measured in the benchmarks before changing.
 
 ### Done: start and manifest adapters (public API only)
@@ -219,6 +220,13 @@ Other touched files: `pom.xml` (optional `io.avaje:avaje-jsonb` dependency with 
 - Tests: `NavPlaceAdapterTest` (multi-geometry parity, single feature parity, feature without an ID, bounding box round trip, six-number bounding box, wrong type, polygon and missing ID rejected) and `CookbookNavPlaceTest` (every `navPlace` in the cookbook, parity with Jackson, with a minimum count so an empty sweep cannot pass).
 - Still bridged: non-image services only.
 
+### Done: whole-cookbook round trips (all root types)
+
+- `CookbookRoundTripTest` sweeps every cookbook root document by its `type` (Manifest, Collection, AnnotationPage and Annotation) and checks tree parity with Jackson's round trip. It asserts exact counts per type (78, 5, 8 and 2), so an empty or partial sweep cannot pass, and it fails on any unexpected root type.
+- Known deviations are normalised, not asserted: the guessed thumbnail and logo `format`, and the UTC form of `navDate`. The normalisation is applied recursively and only to values that parse as dates.
+- Known deviation reported, not asserted: `0229-behavior-ranges` has a trailing space in its root ID, which the public ID check rejects while Jackson accepts it.
+- Tests: `CookbookRoundTripTest`.
+
 ### Next step (historical notes, now done)
 
 - Goal: an avaje adapter for annotations that picks the class from `motivation` (painting, supplementing, other `WebAnnotation`s) and reads straight from the stream, without the tree-then-`convertValue` round trip the Jackson code uses.
@@ -257,9 +265,10 @@ Other touched files: `pom.xml` (optional `io.avaje:avaje-jsonb` dependency with 
 - [x] Port `Range` (manifest `structures`) to a hand-written adapter using only the public model API (`RangeAdapter`; `RangeAdapterTest`, `CookbookRangeTest`). Range canvases are written without empty items, as Jackson does.
 - [x] Replace the `PartOf` embedded-resource bridge with native dispatch by IIIF type, writing embedded manifests and collections without `@context`, and add `AnnotationCollectionAdapter` (`PartOfAdapterTest`, `CookbookFragmentTest`, `CookbookCollectionTest`).
 - [x] Port `NavPlace` (GeoJSON feature collections, geometries, properties and bounding boxes) to hand-written adapters using only the public model API (`NavPlaceAdapter`, `GeoJsonCodec`; `NavPlaceAdapterTest`, `CookbookNavPlaceTest`). Bounding boxes are a deliberate deviation, since Jackson cannot read them.
-- [ ] Port the remaining bridged parts: the non-image services and the remaining model beans (the generator is not used; see the link-property decision).
+- [x] Port the non-image services (auth cookie, auth token, physical dimensions, GeoJSON, other services and bare strings) to the public model API (`OtherServiceReader`, `OtherServiceWriter`; `OtherServiceAdapterTest`, `CookbookServiceTest`). No service type uses the Jackson bridge now.
+- [ ] Stream the remaining tree-first readers (pages, canvases, manifests, ranges, collections) directly from the parser, if benchmarks show it's worth it. The generator is not used; see the link-property decision.
 - [x] Port root collections to a hand-written adapter using only the public model API (`CollectionAdapter`, `CollectionReader`, `CollectionWriter`; `CollectionAdapterTest`, `CookbookCollectionTest`). Collection items are built through a stand-in resource, a model-API friction point recorded in the Done section.
-- [ ] Run whole-cookbook round trips for the remaining root types.
+- [x] Run whole-cookbook round trips for the remaining root types (`CookbookRoundTripTest`: 78 manifests, 5 collections, 8 annotation pages and 2 annotations, with parity against Jackson).
 - [ ] Benchmark on the JVM and native-image builds; compare native reflection metadata and binary size.
 
 ## Known compatibility questions
