@@ -72,9 +72,31 @@ final class ContentResourceWriter {
      * @param aResource The resource
      */
     static void writeShared(final JsonWriter aWriter, final AbstractResource<?> aResource) {
+        writeLabelAndLinks(aWriter, aResource);
+        writeBridged(aWriter, aResource);
+    }
+
+    /**
+     * Writes the label, summary, behavior, links and thumbnails, but not the providers and services, which manifests
+     * write under different keys.
+     *
+     * @param aWriter The JSON writer
+     * @param aResource The resource
+     */
+    static void writeLabelAndLinks(final JsonWriter aWriter, final AbstractResource<?> aResource) {
         writeLabelAndText(aWriter, aResource);
         writeLinks(aWriter, aResource);
-        writeBridged(aWriter, aResource);
+    }
+
+    /**
+     * Writes the providers of a resource, if there are any.
+     *
+     * @param aWriter The JSON writer
+     * @param aResource The resource
+     */
+    static void writeProviders(final JsonWriter aWriter, final AbstractResource<?> aResource) {
+        writeList(aWriter, JsonKeys.PROVIDER, aResource.getProviders(),
+                ContentResourceFactory.JSONB.adapter(Provider.class));
     }
 
     /**

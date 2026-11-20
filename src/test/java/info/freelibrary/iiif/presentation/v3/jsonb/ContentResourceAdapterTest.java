@@ -120,6 +120,22 @@ public class ContentResourceAdapterTest {
     }
 
     /**
+     * Checks that a canvas used as an annotation body, with a label, round trips with Jackson parity.
+     *
+     * @throws Exception If the test JSON cannot be read
+     */
+    @Test
+    public void testCanvasBodyWithLabelRoundTrip() throws Exception {
+        final String json = ANNOTATION_HEAD + "7\"," + ANNOTATION_TAIL
+                + "\"body\":{\"id\":\"https://example.org/canvas/2\",\"type\":\"Canvas\","
+                + "\"label\":{\"en\":[\"Second canvas\"]}},"
+                + TARGET_TAIL;
+
+        assertEquals(jacksonRoundTrip(json), readBack(json));
+        assertTrue(readBack(json).get(BODY).has("label"));
+    }
+
+    /**
      * Reads an annotation with Jackson and writes it back, so the avaje output can be compared with Jackson's.
      *
      * @param aJson The annotation JSON

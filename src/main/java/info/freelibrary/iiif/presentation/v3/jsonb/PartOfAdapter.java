@@ -1,5 +1,6 @@
 package info.freelibrary.iiif.presentation.v3.jsonb;
 
+import java.util.Map;
 import java.util.Optional;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -8,32 +9,58 @@ import io.avaje.json.JsonAdapter;
 import io.avaje.json.JsonReader;
 import io.avaje.json.JsonReader.Token;
 import io.avaje.json.JsonWriter;
+import io.avaje.jsonb.Jsonb;
 
+import info.freelibrary.iiif.presentation.v3.AnnotationCollection;
+import info.freelibrary.iiif.presentation.v3.AnnotationPage;
+import info.freelibrary.iiif.presentation.v3.Canvas;
+import info.freelibrary.iiif.presentation.v3.Collection;
+import info.freelibrary.iiif.presentation.v3.Manifest;
+import info.freelibrary.iiif.presentation.v3.Range;
 import info.freelibrary.iiif.presentation.v3.Resource;
+import info.freelibrary.iiif.presentation.v3.ResourceTypes;
 import info.freelibrary.iiif.presentation.v3.properties.PartOf;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
+import info.freelibrary.util.warnings.JDK;
 
 /**
- * A JSONB adapter for reference and embedded {@code partOf} values.
+ * A JSONB adapter for reference and embedded {@code partOf} values. Embedded resources are written without their
+ * {@code @context}, as the Jackson context filter does, and read by their IIIF type.
  */
 public final class PartOfAdapter implements JsonAdapter<PartOf> {
-
-    /** The package where IIIF resources are located. */
-    private static final String RESOURCE_PACKAGE = "info.freelibrary.iiif.presentation.v3.";
 
     /** The number of properties in a reference-form {@code partOf}: {@code id} and {@code type}. */
     private static final int REFERENCE_SIZE = 2;
 
+    /** The resource classes that can be embedded in a {@code partOf}, keyed by their IIIF type. */
+    private static final Map<String, Class<? extends Resource>> EMBEDDABLE = Map.of(ResourceTypes.MANIFEST,
+            Manifest.class, ResourceTypes.COLLECTION, Collection.class, ResourceTypes.CANVAS, Canvas.class,
+            ResourceTypes.RANGE, Range.class, ResourceTypes.ANNOTATION_PAGE, AnnotationPage.class,
+            ResourceTypes.ANNOTATION_COLLECTION, AnnotationCollection.class);
+
+    /** The JSON builder, used to find the adapters for the embedded resources. */
+    private final Jsonb myJsonb;
+
     /** Whether eligible references should be written as URI strings. */
     private final boolean myUseURIs;
+
+    /** Writes embedded manifests without their contexts. */
+    private final ManifestWriter myManifestWriter;
+
+    /** Writes embedded collections without their contexts. */
+    private final CollectionWriter myCollectionWriter;
 
     /**
      * Creates a partOf adapter.
      *
+     * @param aJsonb The JSON builder that holds the adapters for the embedded resources
      * @param aUseURIs Whether eligible references should be written as URI strings
      */
-    public PartOfAdapter(final boolean aUseURIs) {
+    public PartOfAdapter(final Jsonb aJsonb, final boolean aUseURIs) {
+        myJsonb = aJsonb;
         myUseURIs = aUseURIs;
+        myManifestWriter = new ManifestWriter(aJsonb);
+        myCollectionWriter = new CollectionWriter(aJsonb);
     }
 
     @Override
@@ -51,16 +78,16 @@ public final class PartOfAdapter implements JsonAdapter<PartOf> {
 
         final JsonNode node = JacksonBridgeAdapter.readTree(aReader);
 
-        return node.size() == REFERENCE_SIZE ? readReference(node) : readEmbedded(node);
+        return isReference(node) ? readReference(node) : readEmbedded(node);
     }
 
     @Override
     public void toJson(final JsonWriter aWriter, final PartOf aPartOf) {
-        final Optional<Object> embeddedResource = aPartOf.getEmbeddedResource().map(Object.class::cast);
+        final Optional<Resource<?>> embeddedResource = aPartOf.getEmbeddedResource().map(Resource.class::cast);
         final Optional<String> type = aPartOf.getType();
 
         if (embeddedResource.isPresent()) {
-            JacksonBridgeAdapter.writeRaw(aWriter, embeddedResource.get(), true, myUseURIs);
+            writeEmbedded(aWriter, embeddedResource.get());
         } else if (type.isEmpty() || type.get().isEmpty()) {
             if (aPartOf.isObject()) {
                 throw new IllegalArgumentException("An object-form partOf requires a type");
@@ -80,13 +107,23 @@ public final class PartOfAdapter implements JsonAdapter<PartOf> {
     }
 
     /**
+     * Checks whether an object is a reference, which has exactly the {@code id} and {@code type} properties.
+     *
+     * @param aNode A {@code partOf} object
+     * @return True if the object is a reference
+     */
+    private static boolean isReference(final JsonNode aNode) {
+        return aNode.size() == REFERENCE_SIZE && aNode.has(JsonKeys.ID) && aNode.has(JsonKeys.TYPE);
+    }
+
+    /**
      * Reads a reference-form {@code partOf}.
      *
      * @param aNode A {@code partOf} object with two properties
      * @return A reference {@code partOf}
      * @throws IllegalArgumentException If the ID or type is missing
      */
-    private PartOf readReference(final JsonNode aNode) {
+    private static PartOf readReference(final JsonNode aNode) {
         final JsonNode id = aNode.get(JsonKeys.ID);
         final JsonNode type = aNode.get(JsonKeys.TYPE);
 
@@ -98,11 +135,11 @@ public final class PartOfAdapter implements JsonAdapter<PartOf> {
     }
 
     /**
-     * Reads an embedded {@code partOf} resource using its IIIF type.
+     * Reads an embedded {@code partOf} resource, choosing the adapter from its IIIF type.
      *
      * @param aNode An embedded resource
      * @return An embedded {@code partOf}
-     * @throws IllegalArgumentException If the type is missing or isn't a known IIIF resource
+     * @throws IllegalArgumentException If the type is missing or isn't a supported IIIF resource
      */
     private PartOf readEmbedded(final JsonNode aNode) {
         final JsonNode type = aNode.get(JsonKeys.TYPE);
@@ -111,28 +148,50 @@ public final class PartOfAdapter implements JsonAdapter<PartOf> {
             throw new IllegalArgumentException("An embedded partOf requires a type");
         }
 
-        try {
-            final Class<?> resourceType = Class.forName(RESOURCE_PACKAGE + type.asText());
+        final String name = type.asText();
+        final Class<? extends Resource> resourceType = EMBEDDABLE.get(name);
 
-            if (!Resource.class.isAssignableFrom(resourceType)) {
-                throw new IllegalArgumentException("Not an IIIF resource type: " + type.asText());
-            }
-
-            return new PartOf(readResource(aNode, resourceType));
-        } catch (final ClassNotFoundException details) {
-            throw new IllegalArgumentException("Unable to read embedded partOf type " + type.asText(), details);
+        if (resourceType == null) {
+            throw new IllegalArgumentException("Unsupported embedded partOf type: " + name);
         }
+
+        return embed(aNode, resourceType);
     }
 
     /**
-     * Reads an embedded resource using its runtime type.
+     * Reads an embedded resource with the adapter registered for its class.
      *
      * @param aNode A resource tree
-     * @param aType The resource type
-     * @return A IIIF resource
+     * @param aType The resource class
+     * @return The resource
      */
-    @SuppressWarnings("unchecked")
-    private Resource<?> readResource(final JsonNode aNode, final Class<?> aType) {
-        return JacksonBridgeAdapter.treeToValue(aNode, (Class<Resource<?>>) aType);
+    @SuppressWarnings({ JDK.UNCHECKED, JDK.RAW_TYPES })
+    private PartOf embed(final JsonNode aNode, final Class<? extends Resource> aType) {
+        return new PartOf(myJsonb.type(aType).fromJson(aNode.toString()));
+    }
+
+    /**
+     * Writes an embedded resource without its {@code @context}. Manifests, collections and the other resources with a
+     * native adapter use it; anything else falls back to the Jackson bridge.
+     *
+     * @param aWriter The JSON writer
+     * @param aResource The embedded resource
+     */
+    private void writeEmbedded(final JsonWriter aWriter, final Resource<?> aResource) {
+        if (aResource instanceof final Manifest manifest) {
+            myManifestWriter.writeEmbedded(aWriter, manifest);
+        } else if (aResource instanceof final Collection collection) {
+            myCollectionWriter.writeEmbedded(aWriter, collection);
+        } else if (aResource instanceof final Canvas canvas) {
+            myJsonb.adapter(Canvas.class).toJson(aWriter, canvas);
+        } else if (aResource instanceof final Range range) {
+            myJsonb.adapter(Range.class).toJson(aWriter, range);
+        } else if (aResource instanceof final AnnotationPage<?> page) {
+            myJsonb.adapter(AnnotationPage.class).toJson(aWriter, page);
+        } else if (aResource instanceof final AnnotationCollection annotations) {
+            myJsonb.adapter(AnnotationCollection.class).toJson(aWriter, annotations);
+        } else {
+            JacksonBridgeAdapter.writeRaw(aWriter, aResource, true, myUseURIs);
+        }
     }
 }

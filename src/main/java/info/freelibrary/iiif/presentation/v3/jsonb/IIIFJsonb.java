@@ -1,5 +1,6 @@
 package info.freelibrary.iiif.presentation.v3.jsonb;
 
+import io.avaje.json.stream.BufferRecycleStrategy;
 import io.avaje.jsonb.Jsonb;
 import io.avaje.jsonb.Types;
 
@@ -11,12 +12,6 @@ import info.freelibrary.iiif.presentation.v3.PlaceholderCanvas;
 import info.freelibrary.iiif.presentation.v3.Service;
 import info.freelibrary.iiif.presentation.v3.annotation.PaintingAnnotation.Stylesheet;
 import info.freelibrary.iiif.presentation.v3.annotation.Target;
-import info.freelibrary.iiif.presentation.v3.content.DatasetContent;
-import info.freelibrary.iiif.presentation.v3.content.ImageContent;
-import info.freelibrary.iiif.presentation.v3.content.ModelContent;
-import info.freelibrary.iiif.presentation.v3.content.SoundContent;
-import info.freelibrary.iiif.presentation.v3.content.TextContent;
-import info.freelibrary.iiif.presentation.v3.content.VideoContent;
 import info.freelibrary.iiif.presentation.v3.properties.Homepage;
 import info.freelibrary.iiif.presentation.v3.properties.Label;
 import info.freelibrary.iiif.presentation.v3.properties.MediaType;
@@ -68,14 +63,16 @@ public final class IIIFJsonb {
     }
 
     /**
-     * Builds a configuration with the requested reference-link behavior.
+     * Builds a configuration with the requested reference-link behavior. The lock-free buffer strategy gives each
+     * parse its own parser, so an adapter can start a nested parse while an outer reader is still open.
      *
      * @param aUseURIs Whether eligible references should be written as URI strings
      * @return A configured JSONB instance
      */
     private static Jsonb create(final boolean aUseURIs) {
-        return Jsonb.builder().serializeEmpty(false)
-                .add(PartOf.class, new PartOfAdapter(aUseURIs))
+        final Jsonb.Builder builder = Jsonb.builder().serializeEmpty(false)
+                .bufferRecycling(BufferRecycleStrategy.LOCK_FREE)
+                .add(PartOf.class, jsonb -> new PartOfAdapter(jsonb, aUseURIs))
                 .add(Target.class, jsonb -> new TargetAdapter(jsonb))
                 .add(Annotation.class, jsonb -> new AnnotationAdapter(jsonb))
                 .add(AnnotationPage.class, jsonb -> new AnnotationPageAdapter(jsonb, aUseURIs))
@@ -96,13 +93,9 @@ public final class IIIFJsonb {
                 .add(Selector.class, jsonb -> new SelectorAdapter())
                 .add(Stylesheet.class, jsonb -> new StylesheetAdapter())
                 .add(TextGranularity.class, jsonb -> new TextGranularityAdapter())
-                .add(Rendering.class, jsonb -> new RenderingAdapter(jsonb))
-                .add(ImageContent.class, jsonb -> new ContentResourceAdapter<>(ImageContent.class))
-                .add(VideoContent.class, jsonb -> new ContentResourceAdapter<>(VideoContent.class))
-                .add(SoundContent.class, jsonb -> new ContentResourceAdapter<>(SoundContent.class))
-                .add(TextContent.class, jsonb -> new ContentResourceAdapter<>(TextContent.class))
-                .add(DatasetContent.class, jsonb -> new ContentResourceAdapter<>(DatasetContent.class))
-                .add(ModelContent.class, jsonb -> new ContentResourceAdapter<>(ModelContent.class))
+                .add(Rendering.class, jsonb -> new RenderingAdapter(jsonb));
+
+        return CollectionAdapter.register(ManifestAdapter.register(ContentResourceAdapter.register(builder)), aUseURIs)
                 .build();
     }
 }

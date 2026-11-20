@@ -36,7 +36,7 @@ final class ServiceWriter {
         if (aService instanceof ImageService) {
             writeImageService(aWriter, (ImageService) aService);
         } else {
-            JacksonBridgeAdapter.writeRaw(aWriter, aService, false, false);
+            OtherServiceWriter.write(aWriter, aService);
         }
     }
 
@@ -86,7 +86,7 @@ final class ServiceWriter {
      * @param aWriter The JSON writer
      * @param aServices The nested services
      */
-    private static void writeServices(final JsonWriter aWriter, final List<Service> aServices) {
+    static void writeServices(final JsonWriter aWriter, final List<Service> aServices) {
         if (!aServices.isEmpty()) {
             aWriter.name(JsonKeys.SERVICE);
             aWriter.beginArray();

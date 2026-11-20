@@ -85,9 +85,19 @@ final class I18nCodec {
     static void write(final JsonWriter aWriter, final List<I18n> aI18ns) {
         if (aI18ns.isEmpty()) {
             aWriter.nullValue();
-            return;
+        } else {
+            writeObject(aWriter, aI18ns);
         }
+    }
 
+    /**
+     * Writes internationalizations as an object that maps each language tag to its values, including when the list is
+     * empty.
+     *
+     * @param aWriter The JSON writer
+     * @param aI18ns The internationalizations
+     */
+    static void writeObject(final JsonWriter aWriter, final List<I18n> aI18ns) {
         aWriter.beginObject();
 
         for (final I18n i18n : aI18ns) {

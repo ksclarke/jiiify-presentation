@@ -32,20 +32,14 @@ final class ContentBridged {
      * @param aNode The resource tree
      */
     static void apply(final AbstractResource<?> aResource, final JsonNode aNode) {
-        final List<Provider> providers = new ArrayList<>();
         final List<Service> services = new ArrayList<>();
         final List<AnnotationPage<WebAnnotation>> pages = new ArrayList<>();
 
-        ContentResourceFactory.elements(aNode.get(JsonKeys.PROVIDER)).forEach(item -> providers.add(
-                ContentResourceFactory.JSONB.type(Provider.class).fromJson(item.toString())));
+        applyProviders(aResource, aNode);
         ContentResourceFactory.elements(aNode.get(JsonKeys.SERVICE)).forEach(item -> services.add(
                 ServiceAdapter.fromTree(item)));
         ContentResourceFactory.elements(aNode.get(JsonKeys.ANNOTATIONS)).forEach(item -> pages.add(
                 ContentResourceFactory.JSONB.type(AnnotationPage.class).fromJson(item.toString())));
-
-        if (!providers.isEmpty()) {
-            aResource.setProviders(providers);
-        }
 
         if (!services.isEmpty()) {
             aResource.setServices(services);
@@ -53,6 +47,23 @@ final class ContentBridged {
 
         if (!pages.isEmpty() && aResource instanceof AbstractContentResource<?> content) {
             content.setAnnotations(pages);
+        }
+    }
+
+    /**
+     * Sets the providers of a resource, if the input has any.
+     *
+     * @param aResource The resource
+     * @param aNode The resource tree
+     */
+    static void applyProviders(final AbstractResource<?> aResource, final JsonNode aNode) {
+        final List<Provider> providers = new ArrayList<>();
+
+        ContentResourceFactory.elements(aNode.get(JsonKeys.PROVIDER)).forEach(item -> providers.add(
+                ContentResourceFactory.JSONB.type(Provider.class).fromJson(item.toString())));
+
+        if (!providers.isEmpty()) {
+            aResource.setProviders(providers);
         }
     }
 }

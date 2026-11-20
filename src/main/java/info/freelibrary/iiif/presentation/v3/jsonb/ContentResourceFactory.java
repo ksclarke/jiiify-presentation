@@ -15,6 +15,7 @@ import io.avaje.jsonb.Jsonb;
 import info.freelibrary.iiif.presentation.v3.AbstractResource;
 import info.freelibrary.iiif.presentation.v3.ResourceTypes;
 import info.freelibrary.iiif.presentation.v3.content.AbstractContentResource;
+import info.freelibrary.iiif.presentation.v3.content.CanvasContent;
 import info.freelibrary.iiif.presentation.v3.content.DatasetContent;
 import info.freelibrary.iiif.presentation.v3.content.ImageContent;
 import info.freelibrary.iiif.presentation.v3.content.ModelContent;
@@ -22,10 +23,7 @@ import info.freelibrary.iiif.presentation.v3.content.SoundContent;
 import info.freelibrary.iiif.presentation.v3.content.TextContent;
 import info.freelibrary.iiif.presentation.v3.content.VideoContent;
 import info.freelibrary.iiif.presentation.v3.properties.Behavior;
-import info.freelibrary.iiif.presentation.v3.properties.Label;
 import info.freelibrary.iiif.presentation.v3.properties.MediaType;
-import info.freelibrary.iiif.presentation.v3.properties.RequiredStatement;
-import info.freelibrary.iiif.presentation.v3.properties.Summary;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.ResourceBehavior;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 
@@ -39,7 +37,7 @@ final class ContentResourceFactory {
 
     /** The content classes this factory binds natively. */
     private static final Set<Class<?>> SUPPORTED = Set.of(ImageContent.class, VideoContent.class, SoundContent.class,
-            TextContent.class, DatasetContent.class, ModelContent.class);
+            TextContent.class, DatasetContent.class, ModelContent.class, CanvasContent.class);
 
     /**
      * Prevents instantiation of this helper.
@@ -72,6 +70,7 @@ final class ContentResourceFactory {
             case ResourceTypes.TEXT -> TextContent.class;
             case ResourceTypes.DATASET -> DatasetContent.class;
             case ResourceTypes.MODEL -> ModelContent.class;
+            case ResourceTypes.CANVAS -> CanvasContent.class;
             default -> null;
         };
     }
@@ -97,6 +96,8 @@ final class ContentResourceFactory {
             resource = new TextContent(id);
         } else if (aType == DatasetContent.class) {
             resource = new DatasetContent(id);
+        } else if (aType == CanvasContent.class) {
+            resource = new CanvasContent(id);
         } else {
             resource = new ModelContent(id);
         }
@@ -133,7 +134,7 @@ final class ContentResourceFactory {
      * @param aNode The node, which may be {@code null}
      * @return {@code true} if the node holds a value
      */
-    private static boolean has(final JsonNode aNode) {
+    static boolean has(final JsonNode aNode) {
         return aNode != null && !aNode.isNull();
     }
 
@@ -214,47 +215,8 @@ final class ContentResourceFactory {
      */
     static void applyShared(final AbstractResource<?> aResource, final JsonNode aNode,
             final Function<String, Optional<? extends Behavior>> aBehaviors) {
-        if (has(aNode.get(JsonKeys.LABEL))) {
-            aResource.setLabel(JSONB.type(Label.class).fromJson(aNode.get(JsonKeys.LABEL).toString()));
-        }
-
-        if (has(aNode.get(JsonKeys.SUMMARY))) {
-            aResource.setSummary(JSONB.type(Summary.class).fromJson(aNode.get(JsonKeys.SUMMARY).toString()));
-        }
-
-        if (has(aNode.get(JsonKeys.RIGHTS))) {
-            aResource.setRights(aNode.get(JsonKeys.RIGHTS).asText());
-        }
-
-        if (has(aNode.get(JsonKeys.REQUIRED_STATEMENT))) {
-            aResource.setRequiredStatement(JSONB.type(RequiredStatement.class)
-                    .fromJson(aNode.get(JsonKeys.REQUIRED_STATEMENT).toString()));
-        }
-
-        applyBehaviors(aResource, aNode.get(JsonKeys.BEHAVIOR), aBehaviors);
-        ContentLinks.apply(aResource, aNode);
+        ContentLinks.applyLabelAndLinks(aResource, aNode, aBehaviors);
         ContentBridged.apply(aResource, aNode);
-    }
-
-    /**
-     * Sets the behaviors of a resource.
-     *
-     * @param aResource The resource
-     * @param aNode The behavior node, which may be {@code null}
-     * @param aBehaviors The parser that maps a behavior label to a behavior
-     */
-    private static void applyBehaviors(final AbstractResource<?> aResource, final JsonNode aNode,
-            final Function<String, Optional<? extends Behavior>> aBehaviors) {
-        final List<Behavior> behaviors = new ArrayList<>();
-
-        for (final JsonNode item : elements(aNode)) {
-            behaviors.add(aBehaviors.apply(item.asText()).orElseThrow(
-                    () -> new IllegalArgumentException("Unknown behavior: " + item.asText())));
-        }
-
-        if (!behaviors.isEmpty()) {
-            aResource.setBehaviors(behaviors);
-        }
     }
 
 }

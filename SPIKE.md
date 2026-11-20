@@ -38,7 +38,8 @@ Main code, `src/main/java/info/freelibrary/iiif/presentation/v3/jsonb/`:
 
 - `IIIFJsonb` — builds and holds the two `Jsonb` instances (`standard()`, `uriLinks()`) and registers the spike adapters; the entry point for spike code and tests.
 - `JacksonBridgeAdapter` — temporary bridge for types not yet ported. Reads by streaming avaje tokens into a Jackson tree (`readTree(JsonReader)`) and binding it (`treeToValue`); writes through cached Jackson `ObjectWriter`s via `writeRaw(...)`, optionally without `@context` (`ContextFilterProvider`) and with `JSON.URI_LINKS`. Avoids `JSON.copy()`.
-- `PartOfAdapter` — `partOf` as URI string, `{id, type}` reference, or embedded resource (bridged by `type`, written without `@context`). Mirrors `utils/json/PartOfSerializer` and `PartOfDeserializer`.
+- `PartOfAdapter` — `partOf` as URI string, `{id, type}` reference, or embedded resource. Embedded resources are read by IIIF type through a type-to-class map (no `Class.forName`) and written without `@context` by `ManifestWriter.writeEmbedded`/`CollectionWriter.writeEmbedded`; the other embeddable types use their own adapters. Mirrors `utils/json/PartOfSerializer` and `PartOfDeserializer`.
+- `AnnotationCollectionAdapter` — annotation collections (`first`/`last` pages as a URI string under URI links, otherwise nested pages; `total` written only when greater than one). Registered with the collections.
 - `TargetAdapter` (with inner `TargetFields`) — annotation `target` as URI string or object (`SpecificResource` with `source`/`selector`/`styleClass`, `Canvas` with `partOf` as one object or an array). Mirrors `utils/json/AnnotationTargetSerializer` and `AnnotationTargetDeserializer`.
 - `TargetSources` — picks the content class for a `SpecificResource` `source` by its `type`.
 - `SelectorAdapter` — dispatches selectors by `type` and writes them in Jackson's field order. `SelectorReader` holds the per-type readers (`FragmentSelector` conformance check, `ImageApiSelector`, `PointSelector`, `SvgSelector`) split out to keep the adapter under PMD's God Class limit.
@@ -52,13 +53,17 @@ Main code, `src/main/java/info/freelibrary/iiif/presentation/v3/jsonb/`:
 - `ContentLinks` — reads homepage, seeAlso, rendering, partOf, metadata and thumbnail values for content resources.
 - `ContentBridged` — reads services and annotation pages through Jackson, the remaining bridged content fields. Providers go through `ProviderAdapter`.
 - `ProviderAdapter` — provider (`id`, `type` must be `Agent`, `label`, `homepage`, `logo`, `seeAlso`) through the public `Provider` constructor and setters. Homepage, logo and seeAlso accept a single object or an array. Writes in Jackson's order and omits empty lists.
-- `ServiceAdapter` — services. Image services (`ImageService2`/`ImageService3`, by profile) are built natively from a tree through the public model API, with nested services built the same way. Other services go through the Jackson bridge. Exposes a static `fromTree` used by `ContentBridged`.
-- `ServiceWriter` — writes services in Jackson's order: image services natively (tiles, sizes, formats, qualities, protocol, nested services), other services through the bridge.
+- `ServiceAdapter` — services. Image services (`ImageService2`/`ImageService3`, by profile) are built natively from a tree through the public model API, with nested services built the same way. Every other service goes through `OtherServiceReader`. Exposes a static `fromTree` used by `ContentBridged`.
+- `OtherServiceReader` — non-image services (auth cookie login, clickthrough, external and kiosk; auth token; physical dimensions; GeoJSON; `OtherService2`/`OtherService3`; bare string). Dispatches on profile and `@context` as `ServiceDeserializer` does, using the public constructors and setters. Nested `service` arrays are read recursively.
+- `OtherServiceWriter` — writes non-image services in Jackson's field order, dispatching on the public concrete classes. Cookie services always write their nested `service` array, as Jackson does.
+- `ServiceWriter` — writes services in Jackson's order: image services natively (tiles, sizes, formats, qualities, protocol, nested services), other services through `OtherServiceWriter`.
 - `AnnotationPageAdapter` — annotation pages (`id`, `type`, `@context`, shared fields, `items`, `next`, `prev`). Reads the page as a tree, builds each item through the registered `Annotation` adapter, and writes `next`/`prev` as nested pages or as ID strings with URI links. Used by `ContentBridged` and `ContentResourceWriter`.
+- `CollectionAdapter` — thin entry point for root collections. `CollectionReader` builds a collection from its tree through the public `Collection` constructor and setters; `CollectionWriter` writes it in Jackson's order. Items are built from a stand-in manifest or collection (see the collection section). Navigation place is bridged.
 
 Tests, `src/test/java/info/freelibrary/iiif/presentation/v3/jsonb/`:
 
 - `CookbookFragmentTest` — walks every `src/test/resources/cookbook/**.json`, extracts every `target` and `partOf` value, round-trips it through avaje, asserts parity with Jackson's round trip, and reports fidelity differences against the original (by file and JSON path).
+- `CookbookCollectionTest` — every root `Collection` in the cookbook (exactly 5, asserted), parity with Jackson. `CollectionAdapterTest` covers a minimal collection, a single string context, mixed manifest and sub-collection items with a thumbnail and navigation date, and the missing-label and unknown-item rejections.
 - `PartOfAdapterTest`, `TargetAdapterTest` — focused edge cases (reference/URI-link/embedded/missing-type `partOf`; string, `SpecificResource` and `Canvas`-with-`partOf` targets).
 
 Link-property code: `HomepageAdapter`, `SeeAlsoAdapter`, `RenderingAdapter` (public model API only), `LinkFieldsCodec` (reads/writes the six shared fields), `LinkFields` (record carrying them), `MediaTypeAdapter`, `LenientStringListAdapter`. Tests: `LinkPropertyAdapterTest`, `CookbookLinkPropertyTest`.
@@ -121,11 +126,19 @@ Other touched files: `pom.xml` (optional `io.avaje:avaje-jsonb` dependency with 
 - Finding: a logo whose identifier ends in `.png` gains a guessed `format` (`image/png`), the same constructor behaviour as content logos. `CookbookProviderTest` allows only that field and fails on anything else. `0234-provider` is the one cookbook fixture that shows it.
 - Tests: `ProviderAdapterTest` (full provider round trip, single logo object, empty lists omitted, wrong type rejected, missing label rejected) and `CookbookProviderTest` (every `provider` in the cookbook, parity with Jackson, one allowed deviation).
 
+### Done: non-image service adapter (public API only)
+
+- `OtherServiceReader` and `OtherServiceWriter` replace the Jackson bridge for every service that isn't an image service. The model is unchanged: the writer reads each concrete public class (login, clickthrough, external and kiosk cookie services, token, physical dimensions, GeoJSON, `OtherService2`/`OtherService3`) through its own public getters, because the package-private base classes can't be named from `jsonb`.
+- Cookie services, physical dimensions and GeoJSON services also read and write their nested `service` arrays. Login and clickthrough require a label (`IllegalArgumentException` otherwise), and physical dimensions require a scale and units.
+- The writer's `write` method is split into `writeCookie` and small per-type helpers to keep PMD's complexity rule satisfied.
+- Tests: `OtherServiceAdapterTest` (login with a nested token service, clickthrough, external, kiosk, token, physical dimensions, GeoJSON, `OtherService2` with format, `OtherService3`, and a rejected login without a label). Every case is checked for tree parity with Jackson.
+- Still bridged: no service types. A `format` on an other service is read with the lenient `MediaTypeAdapter.parse`; Jackson's `MediaType.fromString(...).get()` would fail on an unknown type. This deviation is not yet covered by a test, so treat it as unverified.
+
 ### Done: image service adapter (public API only)
 
 - `ServiceAdapter` reads a service as a tree, then builds an `ImageService3` or `ImageService2` from its first profile, with the public constructors and setters. `ServiceWriter` writes it in Jackson's order: id (or `@id` for version 2), type, profile, extra formats and qualities, protocol, tiles, height, width, sizes, then nested services. Unknown formats and qualities are skipped, as Jackson does. Zero dimensions are omitted.
 - Nested services are built from their trees through `ServiceAdapter.fromTree`, not through a nested avaje reader. The first version nested avaje parses inside `ProviderAdapter` and failed the provider round trip; reading services from trees removed that.
-- Other services (auth, login, and so on) still go through the Jackson bridge in both directions.
+- Other services (auth, login, and so on) are handled by `OtherServiceReader` and `OtherServiceWriter` (see the next section).
 - `ContentBridged` reads services through `fromTree`, and `ContentResourceWriter` writes them through the registered adapter.
 - Tests: `ServiceAdapterTest` (level 0 and level 1 round trips, version 2 keys, nested service kept, missing ID rejected, profile read) and `CookbookServiceTest` (every `service` in the cookbook, parity with Jackson).
 
@@ -145,9 +158,66 @@ Other touched files: `pom.xml` (optional `io.avaje:avaje-jsonb` dependency with 
 - Writes in Jackson's order (id, type, height, width, duration, the shared fields, navigation, placeholder and accompanying canvases, `items`, `annotations`). `items` is always written, even when empty, as Jackson does. The navigation place goes through the Jackson bridge, because `NavPlace` is not ported.
 - Model change: `AbstractCanvas` is now `public` (it was package-private), so the adapter can reach it. This is a visibility-only change to the model.
 - Decision: canvases never write `@context`. Jackson writes none for a canvas round trip, so the adapter matches that. Canvases are not `AbstractContentResource`s, so they stay out of `ContentResourceFactory`.
-- Decision: `CanvasContent` stays on the bridge. Making it native exposed the nested-parse failure again (see the finding below), so it was reverted for this stage.
-- Finding: a canvas nested inside a native content source failed when its shared fields were read while the outer reader was active. The source path keeps the bridge until the nested-parse issue is resolved.
+- Superseded by the next section: `CanvasContent` is now native, and the nested-parse failure that blocked it is fixed.
 - Tests: `CanvasAdapterTest` (full canvas parity with painting, supplementing and commenting pages; page split; placeholder and navigation date; wrong behaviour and missing ID rejected; no `@context`) and `CookbookCanvasTest` (every `type: Canvas` in the cookbook, parity with Jackson, with the thumbnail format deviation allowed). Full `mvnd -B verify -Dgpg.skip` passes: 1,468 tests, 0 Checkstyle violations, BUILD SUCCESS.
+
+### Done: nested parses and canvas content
+
+- Root cause of the nested-parse failure: avaje's default `HYBRID_POOL` buffer recycling gives each thread one shared `JsonParser`. A nested `fromJson(String)` inside a streaming adapter therefore reset the outer reader, which surfaced as an end-of-input error. The failure was not in the adapters' logic.
+- Fix: `IIIFJsonb` builds both configurations with `BufferRecycleStrategy.LOCK_FREE`, which gives each parse its own parser and keeps recycling. Regression test: `NestedParseTest`.
+- `CanvasContent` (annotation bodies, target sources) is now bound natively by `ContentResourceFactory`, with `ContentResourceWriter` writing it, and is read by `ContentResources.fromTree` through the registered content adapter. Canvas-body parity with Jackson is covered by `ContentResourceAdapterTest.testCanvasBodyWithLabelRoundTrip`.
+- The content adapter registrations moved into `ContentResourceAdapter.register`, so `IIIFJsonb` stays under PMD's `ExcessiveImports` limit (30).
+- Still bridged: the non-image services, the `PartOf` embedded resource, and the `ContentBridged` service and annotation fields.
+- Optional follow-up, not started: pages and canvases still read as trees. Streaming them directly is possible now that nested parses are safe, and should be measured in the benchmarks before changing.
+
+### Done: start and manifest adapters (public API only)
+
+- `StartAdapter` streams `id`, `type`, `source` and `selector` (through the registered selector adapter) and builds the start with the public constructors. A start with no ID is rejected.
+- `ManifestAdapter` reads a manifest as a tree, as `CanvasAdapter` does. It builds the manifest with its public constructor, then sets contexts (a single string or an array), viewing direction, start, navigation date and place, canvases, placeholder and accompanying canvases, the shared label and links, providers, ranges, manifest-level services and annotation pages. Writes in Jackson's order, with `items` always written.
+- A manifest with no ID or no label is rejected with `IllegalArgumentException`, because the public constructor requires a label. Jackson accepts a missing label through its private constructor.
+- Still bridged: navigation place, because `NavPlace` is not ported. Ranges go through `RangeAdapter`.
+- Shared fields: `ContentResourceFactory.applyLabelAndLinks` and `ContentResourceWriter.writeLabelAndLinks` cover the label, summary, rights, behaviour and links without reading the `service` and `annotations` keys that `applyShared` reads for content resources. `ContentBridged.applyProviders` and `ContentResourceWriter.writeProviders` handle providers.
+- Known deviation: the cookbook fixture `0229-behavior-ranges` has a trailing space in its root `id`. The public constructor's ID check rejects it, while Jackson accepts it. `CookbookManifestTest` reports this one fixture and fails on any other rejection.
+- Known deviation: the guessed logo and thumbnail `format` (`0234-provider`, and the canvas thumbnails) is allowed in the sweep, the same as the content and provider stages.
+- Tests: `ManifestAdapterTest` (minimal manifest parity, single context kept as a string, canvas start and direction, specific resource start, ranges through the bridge, missing label rejected, wrong behaviour rejected) and `CookbookManifestTest` (every root `Manifest` in the cookbook, parity with Jackson).
+
+### Done: range adapter (public API only)
+
+- `RangeAdapter` reads a range as a tree, as `ManifestAdapter` does. Items dispatch on `type`: a nested `Range` recurses, a `Canvas` goes through the canvas adapter, and a `SpecificResource` goes through the target adapter. Any other type is rejected.
+- Writes in Jackson's order: id, type, the shared label and links, providers, start, viewing direction, items, supplementary annotations, placeholder and accompanying canvases, navigation date and place.
+- Range canvases are written with `CanvasAdapter.writeEmbedded`, which omits `items` when a canvas has no painting pages, as Jackson does for embedded canvases.
+- `ManifestReader` and `ManifestWriter` now use `RangeAdapter` (registered in `ManifestAdapter.register`) in place of the Jackson bridge for `structures`.
+- Still bridged: navigation place (`NavPlace`).
+- Tests: `RangeAdapterTest` (nested ranges, specific resource items, direction and behaviour, range without a label, missing ID, unknown item type, unknown behaviour) and `CookbookRangeTest` (every `structures` entry in the cookbook, parity with Jackson, requiring at least 8 ranges so an empty sweep cannot pass).
+
+### Done: collection adapter (public API only)
+
+- `CollectionAdapter` reads a collection as a tree, as `ManifestAdapter` does, and builds it through the public `Collection(id, label)` constructor. It sets contexts (a single string or an array), viewing direction, navigation date, placeholder and accompanying canvases, the shared label and links, providers, manifest-level services and annotation pages. Writes in Jackson's order, with `items` written only when there are any.
+- Collection items have no public constructor that takes an ID and a type. `CollectionReader` builds each item from a stand-in manifest or collection, sets the item's real type, clears the stand-in label, and then sets the item's own label, navigation date, navigation place and thumbnails. This is a model-API friction point, not a behaviour problem; a public `Item(id, type)` constructor would remove the stand-in.
+- Items accept only `Manifest` and `Collection` types. Any other item type is rejected.
+- Still bridged: navigation place (`NavPlace`), which is read and written through the Jackson bridge, as in the other stages.
+- Known deviations, allowed by `CookbookCollectionTest` and not asserted: a guessed `format` on thumbnails and logos (the public constructor guesses it from the ID), and the `NavDate` normalisation. `NavDate` writes every date in UTC, so `+00:00` becomes `Z`. The model keeps this behaviour; the sweep compares instants, not spellings.
+- Tests: `CollectionAdapterTest` (minimal and mixed collections against Jackson, single context kept as a string, missing label rejected, unknown item type rejected) and `CookbookCollectionTest` (every root `Collection` in the cookbook, asserted count of 5, parity with Jackson).
+
+### Done: partOf embedded resources and annotation collections (public API only)
+
+- `PartOfAdapter` reads an embedded `partOf` by its IIIF type through a static type-to-class map, replacing the `Class.forName` lookup. An unsupported type is rejected. Embedded manifests and collections are written without `@context` through `ManifestWriter.writeEmbedded` and `CollectionWriter.writeEmbedded`. Canvases, ranges, annotation pages and annotation collections use their own adapters. Any other resource falls back to the Jackson bridge.
+- A reference is an object with exactly `id` and `type`. Any other object is an embedded resource, so an embedded resource with a `type` is never mistaken for a reference.
+- `AnnotationCollectionAdapter` reads and writes annotation collections as trees, like the other resource adapters. `first` and `last` are written as a URI string under URI links and as nested pages otherwise. `total` is written only when greater than one, as `GreaterThanOneSerializer` does. It is registered with the collections.
+- `ManifestWriter` now omits an empty `items` array, matching Jackson's NON_EMPTY inclusion. Previously it always wrote `items`.
+- Deviation: an embedded `AnnotationCollection` can't be round-tripped against Jackson in a test, because Jackson's `PartOf` deserializer can't bind a top-level annotation-collection object. The test checks the output shape directly instead.
+- Tests: `PartOfAdapterTest` gained embedded manifest (no `@context`, Jackson parity), embedded annotation collection (shape plus URI-link `first`), and unsupported embedded type rejected. The existing embedded-collection test now gives its collection a label, because the public constructor requires one.
+- Still bridged: `NavPlace`, and non-image services. The `PartOf` embedded bridge is only a fallback for other resource types.
+
+### Done: navigation place adapter (public API only)
+
+- `NavPlaceAdapter` reads and writes a navigation place (a GeoJSON `FeatureCollection`) as a tree, and `GeoJsonCodec` handles the geometries (point, multi point, line string, multi line string), the feature properties and the bounding boxes. Polygons and other geometry types are rejected, as the model does not support them.
+- Canvases, manifests, ranges and collections (including collection items) use `NavPlaceAdapter` in place of the Jackson bridge. `NavPlace` is registered in `ManifestAdapter.register`.
+- Features are always written in the order of the feature collection, and each feature omits its ID, geometry and bounding box when they are absent, as Jackson does.
+- Deviation: Jackson cannot read a bounding box at all (it would bind a bean), while the adapter reads and writes it as a GeoJSON array of four or six numbers. The tests therefore check boxes against the input rather than against Jackson.
+- Deviation: a navigation place with no ID is rejected, because the public constructor requires one. Jackson accepted a null ID.
+- Tests: `NavPlaceAdapterTest` (multi-geometry parity, single feature parity, feature without an ID, bounding box round trip, six-number bounding box, wrong type, polygon and missing ID rejected) and `CookbookNavPlaceTest` (every `navPlace` in the cookbook, parity with Jackson, with a minimum count so an empty sweep cannot pass).
+- Still bridged: non-image services only.
 
 ### Next step (historical notes, now done)
 
@@ -182,8 +252,14 @@ Other touched files: `pom.xml` (optional `io.avaje:avaje-jsonb` dependency with 
 - [x] Port image services (`ImageService2`/`ImageService3`, including tiles, sizes, formats, qualities and nested services) to a hand-written adapter using the public model API (`ServiceAdapter`, `ServiceWriter`; `ServiceAdapterTest`, `CookbookServiceTest`). Other service types still go through the Jackson bridge.
 - [x] Port annotation pages to a hand-written adapter using only the public model API (`AnnotationPageAdapter`), used by `ContentBridged` and `ContentResourceWriter` (`AnnotationPageAdapterTest`, `CookbookAnnotationPageTest`).
 - [x] Port `Canvas`, `PlaceholderCanvas` and `AccompanyingCanvas` to a hand-written adapter using only the public model API (`CanvasAdapter`; `CanvasAdapterTest`, `CookbookCanvasTest`). `AbstractCanvas` is now public, which is the only model change.
-- [ ] Port the remaining bridged parts: content sources and bodies for canvases (`CanvasContent`), the non-image services, the `PartOf` embedded resource bridge, and the remaining model beans (the generator is not used; see the link-property decision).
-- [ ] Run selected whole-cookbook round trips.
+- [x] Fix the nested-parse failure with lock-free buffer recycling (`NestedParseTest`) and bind `CanvasContent` natively for annotation bodies and target sources (`ContentResourceAdapterTest`).
+- [x] Port `Start` and `Manifest` to hand-written adapters using only the public model API (`StartAdapter`, `ManifestAdapter`; `ManifestAdapterTest`, `CookbookManifestTest`). Navigation place is still bridged.
+- [x] Port `Range` (manifest `structures`) to a hand-written adapter using only the public model API (`RangeAdapter`; `RangeAdapterTest`, `CookbookRangeTest`). Range canvases are written without empty items, as Jackson does.
+- [x] Replace the `PartOf` embedded-resource bridge with native dispatch by IIIF type, writing embedded manifests and collections without `@context`, and add `AnnotationCollectionAdapter` (`PartOfAdapterTest`, `CookbookFragmentTest`, `CookbookCollectionTest`).
+- [x] Port `NavPlace` (GeoJSON feature collections, geometries, properties and bounding boxes) to hand-written adapters using only the public model API (`NavPlaceAdapter`, `GeoJsonCodec`; `NavPlaceAdapterTest`, `CookbookNavPlaceTest`). Bounding boxes are a deliberate deviation, since Jackson cannot read them.
+- [ ] Port the remaining bridged parts: the non-image services and the remaining model beans (the generator is not used; see the link-property decision).
+- [x] Port root collections to a hand-written adapter using only the public model API (`CollectionAdapter`, `CollectionReader`, `CollectionWriter`; `CollectionAdapterTest`, `CookbookCollectionTest`). Collection items are built through a stand-in resource, a model-API friction point recorded in the Done section.
+- [ ] Run whole-cookbook round trips for the remaining root types.
 - [ ] Benchmark on the JVM and native-image builds; compare native reflection metadata and binary size.
 
 ## Known compatibility questions

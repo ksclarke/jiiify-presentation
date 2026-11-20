@@ -55,7 +55,7 @@ public final class ServiceAdapter implements JsonAdapter<Service> {
             return readImageService(aNode);
         }
 
-        return JacksonBridgeAdapter.treeToValue(aNode, Service.class);
+        return OtherServiceReader.read(aNode);
     }
 
     /**
@@ -186,7 +186,7 @@ public final class ServiceAdapter implements JsonAdapter<Service> {
      * @param aNode A service tree
      * @param aService The service to populate
      */
-    private static void applyServices(final JsonNode aNode, final Service aService) {
+    static void applyServices(final JsonNode aNode, final Service aService) {
         final JsonNode services = aNode.get(JsonKeys.SERVICE);
 
         if (services != null) {

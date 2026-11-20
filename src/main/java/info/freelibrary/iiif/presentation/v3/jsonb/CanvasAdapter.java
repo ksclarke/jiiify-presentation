@@ -20,7 +20,6 @@ import info.freelibrary.iiif.presentation.v3.PlaceholderCanvas;
 import info.freelibrary.iiif.presentation.v3.annotation.PaintingAnnotation;
 import info.freelibrary.iiif.presentation.v3.annotation.SupplementingAnnotation;
 import info.freelibrary.iiif.presentation.v3.annotation.WebAnnotation;
-import info.freelibrary.iiif.presentation.v3.exts.geo.NavPlace;
 import info.freelibrary.iiif.presentation.v3.properties.NavDate;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.CanvasBehavior;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
@@ -82,6 +81,30 @@ public final class CanvasAdapter<T extends AbstractCanvas<T>> implements JsonAda
      */
     @Override
     public void toJson(final JsonWriter aWriter, final T aCanvas) {
+        writeCanvas(aWriter, aCanvas, true);
+    }
+
+    /**
+     * Writes a canvas embedded in a range. Jackson omits empty items for these canvases, so the items are only written
+     * when there are painting pages.
+     *
+     * @param aWriter The JSON writer
+     * @param aCanvas The canvas
+     * @throws IllegalArgumentException If the canvas has no type
+     */
+    void writeEmbedded(final JsonWriter aWriter, final T aCanvas) {
+        writeCanvas(aWriter, aCanvas, !aCanvas.getPaintingPages().isEmpty());
+    }
+
+    /**
+     * Writes a canvas, with its items written when requested.
+     *
+     * @param aWriter The JSON writer
+     * @param aCanvas The canvas
+     * @param aWriteItems Whether the items are written, even when empty
+     * @throws IllegalArgumentException If the canvas has no type
+     */
+    private void writeCanvas(final JsonWriter aWriter, final T aCanvas, final boolean aWriteItems) {
         aWriter.beginObject();
         aWriter.name(JsonKeys.ID);
         aWriter.value(aCanvas.getID());
@@ -93,7 +116,11 @@ public final class CanvasAdapter<T extends AbstractCanvas<T>> implements JsonAda
         ContentResourceWriter.writeShared(aWriter, aCanvas);
         writeNavigation(aWriter, aCanvas);
         writeCanvasOnly(aWriter, aCanvas);
-        writeItems(aWriter, aCanvas);
+
+        if (aWriteItems) {
+            writeItems(aWriter, aCanvas);
+        }
+
         writeAnnotations(aWriter, aCanvas);
 
         aWriter.endObject();
@@ -213,7 +240,7 @@ public final class CanvasAdapter<T extends AbstractCanvas<T>> implements JsonAda
         }
 
         if (isPresent(navPlace)) {
-            aCanvas.setNavPlace(JacksonBridgeAdapter.treeToValue(navPlace, NavPlace.class));
+            aCanvas.setNavPlace(NavPlaceAdapter.fromTree(navPlace));
         }
     }
 
@@ -307,7 +334,7 @@ public final class CanvasAdapter<T extends AbstractCanvas<T>> implements JsonAda
 
         aCanvas.getNavPlace().ifPresent(navPlace -> {
             aWriter.name(JsonKeys.NAV_PLACE);
-            JacksonBridgeAdapter.writeRaw(aWriter, navPlace, false, false);
+            NavPlaceAdapter.write(aWriter, navPlace);
         });
     }
 
