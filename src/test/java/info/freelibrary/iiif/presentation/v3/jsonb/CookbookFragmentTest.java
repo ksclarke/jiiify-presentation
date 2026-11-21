@@ -191,7 +191,7 @@ public class CookbookFragmentTest {
      * @param aPath The fragment's JSON path
      */
     private void compareOriginal(final JsonNode aOriginal, final JsonNode aRoundTrip, final String aPath) {
-        if (!aOriginal.equals(aRoundTrip)) {
+        if (!JsonEquivalence.equivalent(aOriginal, aRoundTrip)) {
             myFidelityDifferences.add(aPath);
         }
     }

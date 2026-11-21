@@ -122,7 +122,7 @@ public class CookbookContentTest {
             return;
         }
 
-        if (!equivalent(aNode, avajeOutput)) {
+        if (!JsonEquivalence.equivalent(aNode, avajeOutput)) {
             myFidelityDifferences.add(aPath);
         }
 
@@ -147,59 +147,7 @@ public class CookbookContentTest {
      */
     private static <T> String roundTripAvaje(final String aJson, final Class<T> aType) {
         final io.avaje.jsonb.Jsonb jsonb = IIIFJsonb.standard();
-
         return jsonb.type(aType).toJson(jsonb.type(aType).fromJson(aJson));
     }
 
-    /**
-     * Checks whether two trees are equivalent, treating a single value and a one-element array holding it as the same.
-     *
-     * @param aExpected The original fragment
-     * @param aActual The round trip output
-     * @return {@code true} if the trees are equivalent
-     */
-    private static boolean equivalent(final JsonNode aExpected, final JsonNode aActual) {
-        if (aExpected.isArray() && aActual.isArray()) {
-            if (aExpected.size() != aActual.size()) {
-                return false;
-            }
-
-            for (int index = 0; index < aExpected.size(); index++) {
-                if (!equivalent(aExpected.get(index), aActual.get(index))) {
-                    return false;
-                }
-            }
-
-            return true;
-        }
-
-        if (aExpected.isArray() && aExpected.size() == 1) {
-            return equivalent(aExpected.get(0), aActual);
-        }
-
-        if (aActual.isArray() && aActual.size() == 1) {
-            return equivalent(aExpected, aActual.get(0));
-        }
-
-        if (aExpected.isObject() && aActual.isObject()) {
-            if (aExpected.size() != aActual.size()) {
-                return false;
-            }
-
-            final Iterator<Map.Entry<String, JsonNode>> fields = aExpected.fields();
-
-            while (fields.hasNext()) {
-                final Map.Entry<String, JsonNode> field = fields.next();
-                final JsonNode other = aActual.get(field.getKey());
-
-                if (other == null || !equivalent(field.getValue(), other)) {
-                    return false;
-                }
-            }
-
-            return true;
-        }
-
-        return aExpected.equals(aActual);
-    }
 }

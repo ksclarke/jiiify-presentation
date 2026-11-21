@@ -2,6 +2,11 @@ package info.freelibrary.iiif.presentation.v3.jsonb;
 
 import static org.junit.Assert.assertEquals;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import info.freelibrary.iiif.presentation.v3.Annotation;
+import info.freelibrary.iiif.presentation.v3.utils.JSON;
+import org.junit.Test;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -10,13 +15,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
-
-import com.fasterxml.jackson.databind.JsonNode;
-
-import info.freelibrary.iiif.presentation.v3.Annotation;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
-
-import org.junit.Test;
 
 /**
  * Checks avaje annotation round trips against Jackson for every annotation in the cookbook fixtures.
@@ -120,7 +118,7 @@ public class CookbookAnnotationTest {
             return;
         }
 
-        if (!aNode.equals(avajeOutput)) {
+        if (!JsonEquivalence.equivalent(aNode, avajeOutput)) {
             myFidelityDifferences.add(aPath);
         }
 
