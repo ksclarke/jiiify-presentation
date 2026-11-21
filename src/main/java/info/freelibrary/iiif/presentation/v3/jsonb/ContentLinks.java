@@ -46,11 +46,11 @@ final class ContentLinks {
         final Jsonb jsonb = ContentResourceFactory.JSONB;
 
         if (ContentResourceFactory.has(aNode.get(JsonKeys.LABEL))) {
-            aResource.setLabel(jsonb.type(Label.class).fromJson(aNode.get(JsonKeys.LABEL).toString()));
+            aResource.setLabel(JsonTrees.bind(jsonb, Label.class, aNode.get(JsonKeys.LABEL)));
         }
 
         if (ContentResourceFactory.has(aNode.get(JsonKeys.SUMMARY))) {
-            aResource.setSummary(jsonb.type(Summary.class).fromJson(aNode.get(JsonKeys.SUMMARY).toString()));
+            aResource.setSummary(JsonTrees.bind(jsonb, Summary.class, aNode.get(JsonKeys.SUMMARY)));
         }
 
         if (ContentResourceFactory.has(aNode.get(JsonKeys.RIGHTS))) {
@@ -58,8 +58,8 @@ final class ContentLinks {
         }
 
         if (ContentResourceFactory.has(aNode.get(JsonKeys.REQUIRED_STATEMENT))) {
-            aResource.setRequiredStatement(jsonb.type(RequiredStatement.class)
-                    .fromJson(aNode.get(JsonKeys.REQUIRED_STATEMENT).toString()));
+            aResource.setRequiredStatement(JsonTrees.bind(jsonb, RequiredStatement.class,
+                    aNode.get(JsonKeys.REQUIRED_STATEMENT)));
         }
 
         applyBehaviors(aResource, aNode.get(JsonKeys.BEHAVIOR), aBehaviors);
@@ -103,15 +103,15 @@ final class ContentLinks {
         final List<ContentResource<?>> thumbnails = new ArrayList<>();
 
         ContentResourceFactory.elements(aNode.get(JsonKeys.HOMEPAGE)).forEach(item -> homepages.add(
-                jsonb.type(Homepage.class).fromJson(item.toString())));
+                JsonTrees.bind(jsonb, Homepage.class, item)));
         ContentResourceFactory.elements(aNode.get(JsonKeys.SEE_ALSO)).forEach(item -> seeAlsos.add(
-                jsonb.type(SeeAlso.class).fromJson(item.toString())));
+                JsonTrees.bind(jsonb, SeeAlso.class, item)));
         ContentResourceFactory.elements(aNode.get(JsonKeys.RENDERING)).forEach(item -> renderings.add(
-                jsonb.type(Rendering.class).fromJson(item.toString())));
+                JsonTrees.bind(jsonb, Rendering.class, item)));
         ContentResourceFactory.elements(aNode.get(JsonKeys.PART_OF)).forEach(item -> partOfs.add(
-                jsonb.type(PartOf.class).fromJson(item.toString())));
+                JsonTrees.bind(jsonb, PartOf.class, item)));
         ContentResourceFactory.elements(aNode.get(JsonKeys.METADATA)).forEach(item -> metadata.add(
-                jsonb.type(Metadata.class).fromJson(item.toString())));
+                JsonTrees.bind(jsonb, Metadata.class, item)));
         ContentResourceFactory.elements(aNode.get(JsonKeys.THUMBNAIL)).forEach(item -> thumbnails.add(
                 ContentResources.fromTypedTree(item)));
 

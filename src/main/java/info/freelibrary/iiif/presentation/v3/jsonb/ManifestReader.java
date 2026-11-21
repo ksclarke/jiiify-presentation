@@ -101,7 +101,7 @@ final class ManifestReader {
             throw new IllegalArgumentException("A manifest requires a label");
         }
 
-        return myJsonb.type(Label.class).fromJson(aNode.get(JsonKeys.LABEL).toString());
+        return JsonTrees.bind(myJsonb, Label.class, aNode.get(JsonKeys.LABEL));
     }
 
     /**
@@ -143,7 +143,7 @@ final class ManifestReader {
      */
     private void applyStart(final Manifest aManifest, final JsonTree aNode) {
         if (ContentResourceFactory.has(aNode)) {
-            aManifest.setStart(myJsonb.type(Start.class).fromJson(aNode.toString()));
+            aManifest.setStart(JsonTrees.bind(myJsonb, Start.class, aNode));
         }
     }
 
@@ -176,19 +176,19 @@ final class ManifestReader {
         final List<Canvas> canvases = new ArrayList<>();
 
         for (final JsonTree item : ContentResourceFactory.elements(aNode.get(JsonKeys.ITEMS))) {
-            canvases.add(myJsonb.type(Canvas.class).fromJson(item.toString()));
+            canvases.add(JsonTrees.bind(myJsonb, Canvas.class, item));
         }
 
         aManifest.setCanvases(canvases);
 
         if (ContentResourceFactory.has(aNode.get(JsonKeys.PLACEHOLDER_CANVAS))) {
-            aManifest.setPlaceholderCanvas(myJsonb.type(PlaceholderCanvas.class)
-                    .fromJson(aNode.get(JsonKeys.PLACEHOLDER_CANVAS).toString()));
+            aManifest.setPlaceholderCanvas(JsonTrees.bind(myJsonb, PlaceholderCanvas.class,
+                    aNode.get(JsonKeys.PLACEHOLDER_CANVAS)));
         }
 
         if (ContentResourceFactory.has(aNode.get(JsonKeys.ACCOMPANYING_CANVAS))) {
-            aManifest.setAccompanyingCanvas(myJsonb.type(AccompanyingCanvas.class)
-                    .fromJson(aNode.get(JsonKeys.ACCOMPANYING_CANVAS).toString()));
+            aManifest.setAccompanyingCanvas(JsonTrees.bind(myJsonb, AccompanyingCanvas.class,
+                    aNode.get(JsonKeys.ACCOMPANYING_CANVAS)));
         }
     }
 
@@ -202,7 +202,7 @@ final class ManifestReader {
         final List<Range> ranges = new ArrayList<>();
 
         for (final JsonTree item : ContentResourceFactory.elements(aNode)) {
-            ranges.add(myJsonb.type(Range.class).fromJson(item.toString()));
+            ranges.add(JsonTrees.bind(myJsonb, Range.class, item));
         }
 
         if (!ranges.isEmpty()) {
@@ -238,7 +238,7 @@ final class ManifestReader {
         final List<AnnotationPage<WebAnnotation>> pages = new ArrayList<>();
 
         for (final JsonTree item : ContentResourceFactory.elements(aNode)) {
-            pages.add(myJsonb.type(AnnotationPage.class).fromJson(item.toString()));
+            pages.add(JsonTrees.bind(myJsonb, AnnotationPage.class, item));
         }
 
         if (!pages.isEmpty()) {

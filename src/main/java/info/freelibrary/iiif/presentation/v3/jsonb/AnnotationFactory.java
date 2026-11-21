@@ -106,7 +106,7 @@ final class AnnotationFactory {
         if (seeAlso != null && seeAlso.isArray() && aAnnotation instanceof PaintingAnnotation painting) {
             final List<SeeAlso> seeAlsoRefs = new ArrayList<>();
 
-            seeAlso.forEach(item -> seeAlsoRefs.add(aJsonb.type(SeeAlso.class).fromJson(item.toString())));
+            seeAlso.forEach(item -> seeAlsoRefs.add(JsonTrees.bind(aJsonb, SeeAlso.class, item)));
             painting.setSeeAlsoRefs(seeAlsoRefs);
         }
 

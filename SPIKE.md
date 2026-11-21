@@ -38,7 +38,8 @@ Main code, `src/main/java/info/freelibrary/iiif/presentation/v3/jsonb/`:
 
 - `IIIFJsonb` — builds and holds the two `Jsonb` instances (`standard()`, `uriLinks()`) and registers the spike adapters; the entry point for spike code and tests.
 - `JsonTree` — the Jackson-free JSON tree that the tree-first readers use in place of Jackson's `JsonNode`. It has the subset of `JsonNode` behaviour the adapters need (`get`, `path`, `has`, `fields`, `asText`, `asInt`, `asDouble` and so on, with Jackson's semantics). Integral numbers are kept exact, other numbers are stored as doubles, and `toString()` gives compact JSON.
-- `JsonTrees` — streams avaje tokens into a `JsonTree` (`read`), parses text (`parse`), and writes a tree with the typed avaje writer methods (`write`). Null values are always written, so unknown content keeps its nulls, as Jackson's `OtherContent` output does.
+- `JsonTrees` — streams avaje tokens into a `JsonTree` (`read`), parses text (`parse`), and writes a tree with the typed avaje writer methods (`write`). Null values are always written, so unknown content keeps its nulls, as Jackson's `OtherContent` output does. `bind(jsonb, class, tree)` hands an already-built subtree to a registered adapter through a `TreeReader`; `read` returns a `TreeReader`'s current subtree as it is, so a tree-first adapter called that way never copies or re-parses it.
+- `TreeReader` / `TreeCursor` — an avaje `JsonReader` over a `JsonTree` (the cursor holds the position: current value plus a stack of open objects and arrays). Streaming adapters (annotations, targets, link properties, I18n) read from it exactly as from text; a null check consumes the null, and a value of the wrong kind is a `JsonDataException`, as with avaje's own reader.
 - `PartOfAdapter` — `partOf` as URI string, `{id, type}` reference, or embedded resource. Embedded resources are read by IIIF type through a type-to-class map (no `Class.forName`) and written without `@context` by `ManifestWriter.writeEmbedded`/`CollectionWriter.writeEmbedded`; the other embeddable types use their own adapters. Mirrors `utils/json/PartOfSerializer` and `PartOfDeserializer`.
 - `AnnotationCollectionAdapter` — annotation collections (`first`/`last` pages as a URI string under URI links, otherwise nested pages; `total` written only when greater than one). Registered with the collections.
 - `TargetAdapter` (with inner `TargetFields`) — annotation `target` as URI string or object (`SpecificResource` with `source`/`selector`/`styleClass`, `Canvas` with `partOf` as one object or an array). Mirrors `utils/json/AnnotationTargetSerializer` and `AnnotationTargetDeserializer`.
@@ -69,6 +70,7 @@ Tests, `src/test/java/info/freelibrary/iiif/presentation/v3/jsonb/`:
 - `PartOfAdapterTest`, `TargetAdapterTest` — focused edge cases (reference/URI-link/embedded/missing-type `partOf`; string, `SpecificResource` and `Canvas`-with-`partOf` targets).
 - `JsonTreeTest` — `JsonTree`/`JsonTrees` text and writer round trips (non-ASCII text, escapes, large integers, nulls), number normalisation, and the missing/null accessor semantics.
 - `JacksonFreeTest` — fails if any source file in the `jsonb` package imports `com.fasterxml`, `utils.JSON` or `utils.json`.
+- `TreeReaderTest` — a tree walk gives the same tokens and values as avaje's text reader, `JsonTrees.read` returns the same subtree without copying, null checks consume nulls, a wrong kind is rejected, and binding an annotation from a tree matches binding it from text.
 
 Link-property code: `HomepageAdapter`, `SeeAlsoAdapter`, `RenderingAdapter` (public model API only), `LinkFieldsCodec` (reads/writes the six shared fields), `LinkFields` (record carrying them), `MediaTypeAdapter`, `LenientStringListAdapter`. Tests: `LinkPropertyAdapterTest`, `CookbookLinkPropertyTest`.
 
@@ -319,6 +321,30 @@ Recommendation on streaming:
 2. Then, only if reads still trail Jackson by a margin that matters, stream the large containers (`items` of manifests, canvases and pages, and canvas `annotations`) straight from the reader, so trees are only built for small leaf objects. Keep trees where the type must be known before binding (annotations by `motivation`, services by `profile`, `partOf` by shape); JSON key order isn't guaranteed, so those need lookahead anyway. The whole-document tree is only about 10% of the read, so full streaming everywhere would cost a lot of code for little more gain.
 3. Separately, the format guess in the public content constructors costs about 9% of the read and also causes the `format` deviation; it is a model-API decision.
 
+### Done: trees passed between adapters (no text round trips)
+
+- Every `fromJson(node.toString())` call in the `jsonb` package is replaced by `JsonTrees.bind(jsonb, class, node)` (annotation pages, canvases, manifests, ranges, collections, annotation collections, `partOf`, content links, providers, targets, `seeAlso`). The registered adapters are unchanged: tree-first ones take the subtree directly, streaming ones read it through `TreeReader`. Only `new OtherContent(tree.toString())` still writes text, because that public constructor takes a string.
+- All cookbook parity sweeps, `CookbookRoundTripTest` and `NestedParseTest` pass unchanged. Full `mvnd -B verify -Dgpg.skip`: 1,528 tests, 0 Checkstyle violations, PMD clean. `TreeReader` has a class-level `TOO_MANY_METHODS` suppression (the methods are those of the `JsonReader` interface); the cursor is split out to satisfy the God Class rule.
+
+Re-measured (same machine, commands and settings as above):
+
+| Operation | Before | After | Jackson |
+|---|---|---|---|
+| JVM read, cookbook (77 docs) | 5,934 µs, 13.6 MB | 3,471 µs, 8.8 MB | 2,345 µs, 5.8 MB |
+| JVM read, large manifest | 30,583 µs, 69.8 MB | 16,659 µs, 39.6 MB | 10,330 µs, 23.5 MB |
+| JVM write, large manifest | 2,934 µs | 2,816 µs | 7,539 µs (compact) |
+| Native read, large manifest | 82–87 ms | 38.8–39.8 ms | 21.0–21.4 ms |
+| Native binary size | 22.1 MB | 22.1 MB | 39.5 MB |
+| Native reflection entries for project classes | 0 | 0 | 65 |
+
+Findings:
+
+- Reading is now 1.5× (cookbook) to 1.6× (large) slower than Jackson on the JVM, down from 2.4–2.8×, and 1.85× slower in a native image, down from 3.5×. Allocation fell by 40%. Writing stays about 2.7× faster than Jackson.
+- A new JFR profile of the avaje read (1,214 samples) has `JsonTree.toString` on 2 samples (was 24%). Building the tree (`JsonTrees.read`) is 14%, so streaming the large containers could save at most about that.
+- Most of the remaining gap is in the public model constructors and setters, which the adapters must call because the model has no serialization-only entry points: `ContentResourceFactory.create` is 26% of samples, of which the `MediaType` guess from the ID (`fromExt`/`fromString`) is 14% and `UriUtils.checkID` (URI parsing in `AbstractResource`) 14%; HTML stripping of labels with Jsoup (`I18nUtils.stripHTML`) is 12%. Jackson pays the same Jsoup cost but not the media-type guess, and it skips ID validation because it uses the private constructors.
+
+Recommendation: don't stream the large `items` containers yet. The tree is at most about 14% of the read, and streaming would mean rewriting the manifest, canvas, page and range readers with their lookahead rules. The larger and cheaper win is in the model: a way to build content resources without guessing the format (which also removes the `format` deviation), and cheaper ID checks. Those are model-API decisions for the user. Re-measure after them; stream only if reads still trail Jackson by a margin that matters.
+
 ## Scope and status
 
 - [x] Add avaje-jsonb 3.16 as an optional dependency.
@@ -341,7 +367,8 @@ Recommendation on streaming:
 - [x] Replace the `PartOf` embedded-resource bridge with native dispatch by IIIF type, writing embedded manifests and collections without `@context`, and add `AnnotationCollectionAdapter` (`PartOfAdapterTest`, `CookbookFragmentTest`, `CookbookCollectionTest`).
 - [x] Port `NavPlace` (GeoJSON feature collections, geometries, properties and bounding boxes) to hand-written adapters using only the public model API (`NavPlaceAdapter`, `GeoJsonCodec`; `NavPlaceAdapterTest`, `CookbookNavPlaceTest`). Bounding boxes are a deliberate deviation, since Jackson cannot read them.
 - [x] Port the non-image services (auth cookie, auth token, physical dimensions, GeoJSON, other services and bare strings) to the public model API (`OtherServiceReader`, `OtherServiceWriter`; `OtherServiceAdapterTest`, `CookbookServiceTest`). No service type uses the Jackson bridge now.
-- [ ] Remove the text round trips between tree-first adapters (pass `JsonTree`, not `toString()`), re-benchmark, then decide whether to stream the large `items` containers; see the benchmark recommendation. The generator is not used; see the link-property decision.
+- [x] Remove the text round trips between tree-first adapters (`TreeReader`, `JsonTrees.bind`; `TreeReaderTest`) and re-benchmark: JVM read 1.5–1.6× Jackson (was 2.4–2.8×), native 1.85× (was 3.5×).
+- [ ] Decide on the model-API costs that now dominate reading (format guess and ID checks in the public constructors) before deciding whether to stream the large `items` containers; see the trees-passed Done section. The generator is not used; see the link-property decision.
 - [x] Port root collections to a hand-written adapter using only the public model API (`CollectionAdapter`, `CollectionReader`, `CollectionWriter`; `CollectionAdapterTest`, `CookbookCollectionTest`). Collection items are built through a stand-in resource, a model-API friction point recorded in the Done section.
 - [x] Run whole-cookbook round trips for the remaining root types (`CookbookRoundTripTest`: 78 manifests, 5 collections, 8 annotation pages and 2 annotations, with parity against Jackson).
 - [x] Remove Jackson from the avaje code: `JsonTree`/`JsonTrees` replace Jackson's tree, `JacksonBridgeAdapter` is deleted, the content and `partOf` fallbacks are gone, and `JacksonFreeTest` guards the package (`JsonTreeTest`). Full `mvnd -B verify -Dgpg.skip` passes: 1,523 tests, 0 Checkstyle violations, PMD clean.

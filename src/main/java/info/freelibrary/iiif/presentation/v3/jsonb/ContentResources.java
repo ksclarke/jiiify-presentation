@@ -104,7 +104,7 @@ final class ContentResources {
      * @throws IllegalArgumentException If the tree isn't a specific resource
      */
     private static SpecificResource specificResourceFromTree(final JsonTree aNode) {
-        final Target target = ContentResourceFactory.JSONB.type(Target.class).fromJson(aNode.toString());
+        final Target target = JsonTrees.bind(ContentResourceFactory.JSONB, Target.class, aNode);
 
         if (target instanceof final SpecificResource specificResource) {
             return specificResource;

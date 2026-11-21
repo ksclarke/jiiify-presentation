@@ -168,7 +168,7 @@ public final class PartOfAdapter implements JsonAdapter<PartOf> {
      */
     @SuppressWarnings({ JDK.UNCHECKED, JDK.RAW_TYPES })
     private PartOf embed(final JsonTree aNode, final Class<? extends Resource> aType) {
-        return new PartOf(myJsonb.type(aType).fromJson(aNode.toString()));
+        return new PartOf(JsonTrees.bind(myJsonb, aType, aNode));
     }
 
     /**

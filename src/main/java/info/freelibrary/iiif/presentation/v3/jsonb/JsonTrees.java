@@ -33,12 +33,32 @@ final class JsonTrees {
     }
 
     /**
-     * Streams the reader's current value into a tree.
+     * Binds a tree that has already been built with a registered adapter, without writing it out as text first.
+     *
+     * @param <T> The type to bind to
+     * @param aJsonb The avaje configuration whose adapter is used
+     * @param aClass The class to bind to
+     * @param aNode A tree
+     * @return The bound value
+     */
+    static <T> T bind(final Jsonb aJsonb, final Class<T> aClass, final JsonTree aNode) {
+        try (TreeReader reader = new TreeReader(aNode)) {
+            return aJsonb.adapter(aClass).fromJson(reader);
+        }
+    }
+
+    /**
+     * Streams the reader's current value into a tree. When the reader already walks a tree, its current subtree is
+     * returned as it is.
      *
      * @param aReader An avaje JSON reader
      * @return The tree for the current value
      */
     static JsonTree read(final JsonReader aReader) {
+        if (aReader instanceof final TreeReader treeReader) {
+            return treeReader.takeTree();
+        }
+
         final Token token = aReader.currentToken();
 
         return switch (token) {

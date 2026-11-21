@@ -99,7 +99,7 @@ final class CollectionReader {
             throw new IllegalArgumentException("A collection requires a label");
         }
 
-        return myJsonb.type(Label.class).fromJson(aNode.get(JsonKeys.LABEL).toString());
+        return JsonTrees.bind(myJsonb, Label.class, aNode.get(JsonKeys.LABEL));
     }
 
     /**
@@ -160,13 +160,13 @@ final class CollectionReader {
      */
     private void applyCanvases(final Collection aCollection, final JsonTree aNode) {
         if (ContentResourceFactory.has(aNode.get(JsonKeys.PLACEHOLDER_CANVAS))) {
-            aCollection.setPlaceholderCanvas(myJsonb.type(PlaceholderCanvas.class)
-                    .fromJson(aNode.get(JsonKeys.PLACEHOLDER_CANVAS).toString()));
+            aCollection.setPlaceholderCanvas(JsonTrees.bind(myJsonb, PlaceholderCanvas.class,
+                    aNode.get(JsonKeys.PLACEHOLDER_CANVAS)));
         }
 
         if (ContentResourceFactory.has(aNode.get(JsonKeys.ACCOMPANYING_CANVAS))) {
-            aCollection.setAccompanyingCanvas(myJsonb.type(AccompanyingCanvas.class)
-                    .fromJson(aNode.get(JsonKeys.ACCOMPANYING_CANVAS).toString()));
+            aCollection.setAccompanyingCanvas(JsonTrees.bind(myJsonb, AccompanyingCanvas.class,
+                    aNode.get(JsonKeys.ACCOMPANYING_CANVAS)));
         }
     }
 
@@ -212,7 +212,7 @@ final class CollectionReader {
         item.clearLabel();
 
         if (ContentResourceFactory.has(aNode.get(JsonKeys.LABEL))) {
-            item.setLabel(myJsonb.type(Label.class).fromJson(aNode.get(JsonKeys.LABEL).toString()));
+            item.setLabel(JsonTrees.bind(myJsonb, Label.class, aNode.get(JsonKeys.LABEL)));
         }
 
         final JsonTree navDate = aNode.get(JsonKeys.NAV_DATE);
@@ -266,7 +266,7 @@ final class CollectionReader {
         final List<AnnotationPage<WebAnnotation>> pages = new ArrayList<>();
 
         for (final JsonTree item : ContentResourceFactory.elements(aNode)) {
-            pages.add(myJsonb.type(AnnotationPage.class).fromJson(item.toString()));
+            pages.add(JsonTrees.bind(myJsonb, AnnotationPage.class, item));
         }
 
         if (!pages.isEmpty()) {

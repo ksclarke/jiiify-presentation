@@ -38,7 +38,7 @@ final class ContentBridged {
         ContentResourceFactory.elements(aNode.get(JsonKeys.SERVICE)).forEach(item -> services.add(
                 ServiceAdapter.fromTree(item)));
         ContentResourceFactory.elements(aNode.get(JsonKeys.ANNOTATIONS)).forEach(item -> pages.add(
-                ContentResourceFactory.JSONB.type(AnnotationPage.class).fromJson(item.toString())));
+                JsonTrees.bind(ContentResourceFactory.JSONB, AnnotationPage.class, item)));
 
         if (!services.isEmpty()) {
             aResource.setServices(services);
@@ -59,7 +59,7 @@ final class ContentBridged {
         final List<Provider> providers = new ArrayList<>();
 
         ContentResourceFactory.elements(aNode.get(JsonKeys.PROVIDER)).forEach(item -> providers.add(
-                ContentResourceFactory.JSONB.type(Provider.class).fromJson(item.toString())));
+                JsonTrees.bind(ContentResourceFactory.JSONB, Provider.class, item)));
 
         if (!providers.isEmpty()) {
             aResource.setProviders(providers);

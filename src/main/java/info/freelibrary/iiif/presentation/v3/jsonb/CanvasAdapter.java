@@ -172,13 +172,13 @@ public final class CanvasAdapter<T extends AbstractCanvas<T>> implements JsonAda
         }
 
         if (isPresent(aNode.get(JsonKeys.PLACEHOLDER_CANVAS))) {
-            canvas.setPlaceholderCanvas(myJsonb.type(PlaceholderCanvas.class)
-                    .fromJson(aNode.get(JsonKeys.PLACEHOLDER_CANVAS).toString()));
+            canvas.setPlaceholderCanvas(JsonTrees.bind(myJsonb, PlaceholderCanvas.class,
+                    aNode.get(JsonKeys.PLACEHOLDER_CANVAS)));
         }
 
         if (isPresent(aNode.get(JsonKeys.ACCOMPANYING_CANVAS))) {
-            canvas.setAccompanyingCanvas(myJsonb.type(AccompanyingCanvas.class)
-                    .fromJson(aNode.get(JsonKeys.ACCOMPANYING_CANVAS).toString()));
+            canvas.setAccompanyingCanvas(JsonTrees.bind(myJsonb, AccompanyingCanvas.class,
+                    aNode.get(JsonKeys.ACCOMPANYING_CANVAS)));
         }
     }
 
@@ -257,11 +257,11 @@ public final class CanvasAdapter<T extends AbstractCanvas<T>> implements JsonAda
         final List<AnnotationPage<WebAnnotation>> webPages = new ArrayList<>();
 
         for (final JsonTree item : ContentResourceFactory.elements(aNode.get(JsonKeys.ITEMS))) {
-            paintingPages.add(myJsonb.type(AnnotationPage.class).fromJson(item.toString()));
+            paintingPages.add(JsonTrees.bind(myJsonb, AnnotationPage.class, item));
         }
 
         for (final JsonTree item : ContentResourceFactory.elements(aNode.get(JsonKeys.ANNOTATIONS))) {
-            final AnnotationPage<?> page = myJsonb.type(AnnotationPage.class).fromJson(item.toString());
+            final AnnotationPage<?> page = JsonTrees.bind(myJsonb, AnnotationPage.class, item);
 
             if (isSupplementing(page)) {
                 supplementingPages.add((AnnotationPage<SupplementingAnnotation>) page);

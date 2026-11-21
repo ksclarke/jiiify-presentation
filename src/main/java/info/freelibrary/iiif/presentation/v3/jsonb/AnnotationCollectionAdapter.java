@@ -140,7 +140,7 @@ public final class AnnotationCollectionAdapter implements JsonAdapter<Annotation
             throw new IllegalArgumentException("An annotation collection requires a label");
         }
 
-        return myJsonb.type(Label.class).fromJson(aNode.get(JsonKeys.LABEL).toString());
+        return JsonTrees.bind(myJsonb, Label.class, aNode.get(JsonKeys.LABEL));
     }
 
     /**
@@ -154,7 +154,7 @@ public final class AnnotationCollectionAdapter implements JsonAdapter<Annotation
         final AnnotationPage<?> page;
 
         if (aNode.isObject()) {
-            page = myJsonb.type(AnnotationPage.class).fromJson(aNode.toString());
+            page = JsonTrees.bind(myJsonb, AnnotationPage.class, aNode);
         } else {
             page = new AnnotationPage(aNode.asText());
         }

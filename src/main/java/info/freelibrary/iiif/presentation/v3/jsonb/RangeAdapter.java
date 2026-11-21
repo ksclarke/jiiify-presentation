@@ -106,7 +106,7 @@ public final class RangeAdapter implements JsonAdapter<Range> {
 
         final String id = aNode.get(JsonKeys.ID).asText();
         final Range range = ContentResourceFactory.has(aNode.get(JsonKeys.LABEL))
-                ? new Range(id, myJsonb.type(Label.class).fromJson(aNode.get(JsonKeys.LABEL).toString()))
+                ? new Range(id, JsonTrees.bind(myJsonb, Label.class, aNode.get(JsonKeys.LABEL)))
                 : new Range(id);
 
         ContentLinks.applyLabelAndLinks(range, aNode, RangeBehavior::fromLabel);
@@ -129,7 +129,7 @@ public final class RangeAdapter implements JsonAdapter<Range> {
      */
     private void applyStart(final Range aRange, final JsonTree aNode) {
         if (ContentResourceFactory.has(aNode)) {
-            aRange.setStart(myJsonb.type(Start.class).fromJson(aNode.toString()));
+            aRange.setStart(JsonTrees.bind(myJsonb, Start.class, aNode));
         }
     }
 
@@ -176,9 +176,9 @@ public final class RangeAdapter implements JsonAdapter<Range> {
 
         return switch (type) {
             case ResourceTypes.RANGE -> new Range.Item(fromTree(aNode));
-            case ResourceTypes.CANVAS -> new Range.Item(myJsonb.type(Canvas.class).fromJson(aNode.toString()), true);
-            case ResourceTypes.SPECIFIC_RESOURCE -> new Range.Item((SpecificResource) myJsonb.type(Target.class)
-                    .fromJson(aNode.toString()));
+            case ResourceTypes.CANVAS -> new Range.Item(JsonTrees.bind(myJsonb, Canvas.class, aNode), true);
+            case ResourceTypes.SPECIFIC_RESOURCE ->
+                new Range.Item((SpecificResource) JsonTrees.bind(myJsonb, Target.class, aNode));
             default -> throw new IllegalArgumentException("Unknown range item type: " + type);
         };
     }
@@ -203,13 +203,13 @@ public final class RangeAdapter implements JsonAdapter<Range> {
      */
     private void applyCanvases(final Range aRange, final JsonTree aNode) {
         if (ContentResourceFactory.has(aNode.get(JsonKeys.PLACEHOLDER_CANVAS))) {
-            aRange.setPlaceholderCanvas(myJsonb.type(PlaceholderCanvas.class)
-                    .fromJson(aNode.get(JsonKeys.PLACEHOLDER_CANVAS).toString()));
+            aRange.setPlaceholderCanvas(JsonTrees.bind(myJsonb, PlaceholderCanvas.class,
+                    aNode.get(JsonKeys.PLACEHOLDER_CANVAS)));
         }
 
         if (ContentResourceFactory.has(aNode.get(JsonKeys.ACCOMPANYING_CANVAS))) {
-            aRange.setAccompanyingCanvas(myJsonb.type(AccompanyingCanvas.class)
-                    .fromJson(aNode.get(JsonKeys.ACCOMPANYING_CANVAS).toString()));
+            aRange.setAccompanyingCanvas(JsonTrees.bind(myJsonb, AccompanyingCanvas.class,
+                    aNode.get(JsonKeys.ACCOMPANYING_CANVAS)));
         }
     }
 

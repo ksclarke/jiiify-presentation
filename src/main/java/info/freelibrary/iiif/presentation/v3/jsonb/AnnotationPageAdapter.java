@@ -57,7 +57,7 @@ public final class AnnotationPageAdapter implements JsonAdapter<AnnotationPage<?
         AnnotationPage<?> previous = null;
 
         for (final JsonTree element : ContentResourceFactory.elements(node.get(JsonKeys.ITEMS))) {
-            items.add(ContentResourceFactory.JSONB.type(Annotation.class).fromJson(element.toString()));
+            items.add(JsonTrees.bind(ContentResourceFactory.JSONB, Annotation.class, element));
         }
 
         if (node.has(JsonKeys.NEXT)) {
@@ -205,7 +205,7 @@ public final class AnnotationPageAdapter implements JsonAdapter<AnnotationPage<?
         final AnnotationPage<?> page;
 
         if (aNode.isObject()) {
-            page = ContentResourceFactory.JSONB.type(AnnotationPage.class).fromJson(aNode.toString());
+            page = JsonTrees.bind(ContentResourceFactory.JSONB, AnnotationPage.class, aNode);
         } else if (aNode.isNull()) {
             page = null;
         } else {
