@@ -263,6 +263,8 @@ Other touched files: `pom.xml` (optional `io.avaje:avaje-jsonb` dependency with 
 
 ### Done: JVM and native-image benchmarks
 
+A step-by-step guide to running the benchmarks and reading their results is in `docs/content/en/docs/benchmarks/_index.md` (the "Micro Benchmarks" page of the docs site).
+
 Setup (opt-in `benchmark` Maven profile; sources in `src/jmh/java`, not compiled or checked by the normal build):
 
 - `BenchmarkCorpus` (run once on the JVM) writes `target/jmh/cookbook-manifests.txt` (the 77 cookbook manifests both libraries read; `0229` is skipped for its trailing-space ID) and `target/jmh/large-manifest.json` (1.6 MB, 1,000 canvases repeated from the cookbook with unique IDs, no `structures`/`start`).
