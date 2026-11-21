@@ -17,13 +17,13 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import info.freelibrary.iiif.presentation.v3.Collection;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
+import info.freelibrary.iiif.presentation.v3.jsonb.TestJson;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 
 import io.avaje.jsonb.Jsonb;
 
 /**
- * Checks avaje collection round trips against Jackson for every root collection in the cookbook fixtures.
+ * Checks avaje collection round trips for every root collection in the cookbook fixtures.
  */
 public class CookbookCollectionTest {
 
@@ -45,11 +45,8 @@ public class CookbookCollectionTest {
      */
     private static final int COLLECTION_COUNT = 5;
 
-    /** Parity failures between the avaje and Jackson output. */
-    private final List<String> myParityFailures = new ArrayList<>();
-
-    /** Collections that Jackson cannot bind, retained as diagnostic output. */
-    private final List<String> myJacksonGaps = new ArrayList<>();
+    /** Failures in the avaje output. */
+    private final List<String> myFailures = new ArrayList<>();
 
     /**
      * Checks every root collection in the cookbook fixtures.
@@ -62,7 +59,7 @@ public class CookbookCollectionTest {
 
         try (Stream<Path> paths = Files.walk(COOKBOOK_PATH)) {
             for (final Path path : paths.filter(file -> file.toString().endsWith(".json")).toList()) {
-                final JsonNode root = JSON.readTree(Files.readString(path));
+                final JsonNode root = TestJson.readTree(Files.readString(path));
 
                 if (COLLECTION.equals(root.path(TYPE).asText())) {
                     compareCollection(root, path.toString());
@@ -72,15 +69,11 @@ public class CookbookCollectionTest {
         }
 
         assertEquals(COLLECTION_COUNT, compared);
-        assertEquals(myParityFailures.toString(), 0, myParityFailures.size());
-
-        if (!myJacksonGaps.isEmpty()) {
-            System.err.println("Cookbook collections unsupported by the Jackson baseline: " + myJacksonGaps);
-        }
+        assertEquals(myFailures.toString(), 0, myFailures.size());
     }
 
     /**
-     * Compares an avaje collection round trip with Jackson.
+     * Compares an avaje collection round trip with the original.
      *
      * @param aNode A collection fixture
      * @param aPath Its fixture path
@@ -91,74 +84,15 @@ public class CookbookCollectionTest {
         final JsonNode avajeOutput;
 
         try {
-            avajeOutput = JSON.readTree(roundTripAvaje(json));
+            avajeOutput = TestJson.readTree(roundTripAvaje(json));
         } catch (final RuntimeException details) {
-            myParityFailures.add(aPath + " (avaje: " + details.getClass().getSimpleName() + ": "
+            myFailures.add(aPath + " (avaje: " + details.getClass().getSimpleName() + ": "
                     + details.getMessage() + CLOSE_PAREN);
             return;
         }
 
-        try {
-            final JsonNode jacksonOutput =
-                    JSON.readTree(JSON.writeValueAsString(JSON.readValue(json, Collection.class)));
-
-            if (!withoutGuessedFormats(jacksonOutput).equals(withoutGuessedFormats(avajeOutput))) {
-                myParityFailures.add(aPath + " (jackson: " + jacksonOutput + ", avaje: " + avajeOutput
-                        + CLOSE_PAREN);
-            }
-        } catch (final RuntimeException details) {
-            myJacksonGaps.add(aPath + " (collection: " + details.getClass().getSimpleName() + CLOSE_PAREN);
-        }
-    }
-
-    /**
-     * Normalises the known deviations from Jackson, so that only real differences fail the sweep. The public
-     * constructors guess a media type from the ID, which adds a format to thumbnails and logos. The public
-     * {@code NavDate} also normalises a date to UTC, so an offset of {@code +00:00} is written as {@code Z}.
-     *
-     * @param aNode The collection output
-     * @return The output without the known deviations
-     */
-    private static JsonNode withoutGuessedFormats(final JsonNode aNode) {
-        final JsonNode copy = aNode.deepCopy();
-
-        stripFormats(copy.get(JsonKeys.THUMBNAIL));
-
-        if (copy.get(JsonKeys.ITEMS) != null) {
-            copy.get(JsonKeys.ITEMS).forEach(item -> {
-                stripFormats(item.get(JsonKeys.THUMBNAIL));
-                normaliseNavDate(item);
-            });
-        }
-
-        if (copy.get(JsonKeys.PROVIDER) != null) {
-            copy.get(JsonKeys.PROVIDER).forEach(provider -> stripFormats(provider.get(JsonKeys.LOGO)));
-        }
-
-        return copy;
-    }
-
-    /**
-     * Rewrites a navigation date in UTC, as the public {@code NavDate} does, if the item has one.
-     *
-     * @param aItem A collection item output
-     */
-    private static void normaliseNavDate(final JsonNode aItem) {
-        if (aItem.has(JsonKeys.NAV_DATE)) {
-            ((ObjectNode) aItem).put(JsonKeys.NAV_DATE,
-                    ZonedDateTime.parse(aItem.get(JsonKeys.NAV_DATE).asText()).withZoneSameInstant(ZoneOffset.UTC)
-                            .toInstant().toString());
-        }
-    }
-
-    /**
-     * Removes the format from each image object in a list, if there is a list.
-     *
-     * @param aImages A list of image objects, which may be {@code null}
-     */
-    private static void stripFormats(final JsonNode aImages) {
-        if (aImages != null) {
-            aImages.forEach(image -> ((ObjectNode) image).remove(JsonKeys.FORMAT));
+        if (!JsonEquivalence.equivalent(aNode, avajeOutput)) {
+            myFailures.add(aPath + " (fidelity difference: " + avajeOutput + CLOSE_PAREN);
         }
     }
 

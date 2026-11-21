@@ -15,13 +15,13 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import info.freelibrary.iiif.presentation.v3.properties.Provider;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
+import info.freelibrary.iiif.presentation.v3.jsonb.TestJson;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 
 import org.junit.Test;
 
 /**
- * Checks avaje provider round trips against Jackson for every provider in the cookbook fixtures.
+ * Checks avaje provider round trips for every provider in the cookbook fixtures.
  */
 public class CookbookProviderTest {
 
@@ -37,14 +37,11 @@ public class CookbookProviderTest {
     /** The closing parenthesis used in diagnostic messages. */
     private static final String CLOSE_PAREN = ")";
 
-    /** Parity failures between the avaje and Jackson output. */
-    private final List<String> myParityFailures = new ArrayList<>();
+    /** Failures in the avaje output. */
+    private final List<String> myFailures = new ArrayList<>();
 
-    /** Fidelity differences from the original fixture, retained as diagnostic output. */
+    /** Fidelity differences from the original fixture. */
     private final List<String> myFidelityDifferences = new ArrayList<>();
-
-    /** Providers that Jackson cannot bind, retained as diagnostic output. */
-    private final List<String> myJacksonGaps = new ArrayList<>();
 
     /**
      * Checks every provider in the cookbook fixtures.
@@ -55,19 +52,12 @@ public class CookbookProviderTest {
     public void testCookbookProviders() throws IOException {
         try (Stream<Path> paths = Files.walk(COOKBOOK_PATH)) {
             for (final Path path : paths.filter(file -> file.toString().endsWith(".json")).toList()) {
-                inspect(JSON.readTree(Files.readString(path)), path.toString());
+                inspect(TestJson.readTree(Files.readString(path)), path.toString());
             }
         }
 
-        assertEquals(myParityFailures.toString(), 0, myParityFailures.size());
-
-        if (!myFidelityDifferences.isEmpty()) {
-            System.err.println("Cookbook provider fidelity differences: " + myFidelityDifferences);
-        }
-
-        if (!myJacksonGaps.isEmpty()) {
-            System.err.println("Cookbook provider unsupported by the Jackson baseline: " + myJacksonGaps);
-        }
+        assertEquals(myFailures.toString(), 0, myFailures.size());
+        assertEquals(myFidelityDifferences.toString(), 0, myFidelityDifferences.size());
     }
 
     /**
@@ -102,7 +92,7 @@ public class CookbookProviderTest {
     }
 
     /**
-     * Compares an avaje provider round trip with Jackson and the original fragment.
+     * Compares an avaje provider round trip with the original fragment.
      *
      * @param aNode A provider fragment
      * @param aPath Its JSON path
@@ -114,25 +104,14 @@ public class CookbookProviderTest {
         final JsonNode avajeOutput;
 
         try {
-            avajeOutput = JSON.readTree(output);
+            avajeOutput = TestJson.readTree(output);
         } catch (final IOException details) {
-            myParityFailures.add(aPath + " (avaje output is not JSON: " + output + CLOSE_PAREN);
+            myFailures.add(aPath + " (avaje output is not JSON: " + output + CLOSE_PAREN);
             return;
         }
 
-        if (!aNode.equals(avajeOutput)) {
+        if (!JsonEquivalence.equivalent(aNode, avajeOutput)) {
             myFidelityDifferences.add(aPath);
-        }
-
-        try {
-            final JsonNode jacksonOutput = JSON.readTree(JSON.writeValueAsString(JSON.readValue(json,
-                    Provider.class)));
-
-            if (!withoutLogoFormats(jacksonOutput).equals(withoutLogoFormats(avajeOutput))) {
-                myParityFailures.add(aPath);
-            }
-        } catch (final RuntimeException details) {
-            myJacksonGaps.add(aPath + " (provider: " + details.getClass().getSimpleName() + CLOSE_PAREN);
         }
     }
 
@@ -152,26 +131,6 @@ public class CookbookProviderTest {
         }
 
         return items;
-    }
-
-    /**
-     * Copies a provider tree without the logo formats, which the public constructor guesses from the logo identifier's
-     * extension and which Jackson does not add.
-     *
-     * @param aNode A provider tree
-     * @return A copy of the tree with the logo formats removed
-     */
-    private static JsonNode withoutLogoFormats(final JsonNode aNode) {
-        final ObjectNode copy = ((ObjectNode) aNode).deepCopy();
-        final JsonNode logos = copy.get(JsonKeys.LOGO);
-
-        if (logos != null) {
-            for (final JsonNode logo : logos) {
-                ((ObjectNode) logo).remove(JsonKeys.FORMAT);
-            }
-        }
-
-        return copy;
     }
 
     /**

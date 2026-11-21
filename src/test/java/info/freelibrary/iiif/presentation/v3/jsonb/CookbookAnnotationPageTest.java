@@ -14,12 +14,12 @@ import java.util.stream.Stream;
 import com.fasterxml.jackson.databind.JsonNode;
 
 import info.freelibrary.iiif.presentation.v3.AnnotationPage;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
+import info.freelibrary.iiif.presentation.v3.jsonb.TestJson;
 
 import org.junit.Test;
 
 /**
- * Checks avaje annotation page round trips against Jackson for every annotation page in the cookbook fixtures.
+ * Checks avaje annotation page round trips for every annotation page in the cookbook fixtures.
  */
 public class CookbookAnnotationPageTest {
 
@@ -41,11 +41,8 @@ public class CookbookAnnotationPageTest {
     /** The opening of the avaje diagnostic label. */
     private static final String AVAJE_LABEL = " (avaje: ";
 
-    /** Parity failures between the avaje and Jackson output. */
-    private final List<String> myParityFailures = new ArrayList<>();
-
-    /** Pages that Jackson cannot bind, retained as diagnostic output. */
-    private final List<String> myJacksonGaps = new ArrayList<>();
+    /** Failures in the avaje output. */
+    private final List<String> myFailures = new ArrayList<>();
 
     /**
      * Checks every annotation page in the cookbook fixtures.
@@ -56,15 +53,11 @@ public class CookbookAnnotationPageTest {
     public void testCookbookAnnotationPages() throws IOException {
         try (Stream<Path> paths = Files.walk(COOKBOOK_PATH)) {
             for (final Path path : paths.filter(file -> file.toString().endsWith(".json")).toList()) {
-                inspect(JSON.readTree(Files.readString(path)), path.toString());
+                inspect(TestJson.readTree(Files.readString(path)), path.toString());
             }
         }
 
-        assertEquals(myParityFailures.toString(), 0, myParityFailures.size());
-
-        if (!myJacksonGaps.isEmpty()) {
-            System.err.println("Cookbook annotation pages unsupported by the Jackson baseline: " + myJacksonGaps);
-        }
+        assertEquals(myFailures.toString(), 0, myFailures.size());
     }
 
     /**
@@ -95,7 +88,7 @@ public class CookbookAnnotationPageTest {
     }
 
     /**
-     * Compares an avaje annotation page round trip with Jackson.
+     * Compares an avaje annotation page round trip with the original fragment.
      *
      * @param aNode An annotation page fragment
      * @param aPath Its JSON path
@@ -106,22 +99,15 @@ public class CookbookAnnotationPageTest {
         final JsonNode avajeOutput;
 
         try {
-            avajeOutput = JSON.readTree(roundTripAvaje(json));
+            avajeOutput = TestJson.readTree(roundTripAvaje(json));
         } catch (final RuntimeException details) {
-            myParityFailures.add(aPath + AVAJE_LABEL + details.getClass().getSimpleName() + ": "
+            myFailures.add(aPath + AVAJE_LABEL + details.getClass().getSimpleName() + ": "
                     + details.getMessage() + CLOSE_PAREN);
             return;
         }
 
-        try {
-            final JsonNode jacksonOutput = JSON.readTree(JSON.writeValueAsString(JSON.readValue(json,
-                    AnnotationPage.class)));
-
-            if (!jacksonOutput.equals(avajeOutput)) {
-                myParityFailures.add(aPath + AVAJE_LABEL + avajeOutput + CLOSE_PAREN);
-            }
-        } catch (final RuntimeException details) {
-            myJacksonGaps.add(aPath + " (page: " + details.getClass().getSimpleName() + CLOSE_PAREN);
+        if (!JsonEquivalence.equivalent(aNode, avajeOutput)) {
+            myFailures.add(aPath + AVAJE_LABEL + avajeOutput + CLOSE_PAREN);
         }
     }
 

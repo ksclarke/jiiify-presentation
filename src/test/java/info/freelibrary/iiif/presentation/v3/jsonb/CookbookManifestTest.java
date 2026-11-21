@@ -15,11 +15,11 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import info.freelibrary.iiif.presentation.v3.Manifest;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
+import info.freelibrary.iiif.presentation.v3.jsonb.TestJson;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 
 /**
- * Checks avaje manifest round trips against Jackson for every manifest in the cookbook fixtures.
+ * Checks avaje manifest round trips for every manifest in the cookbook fixtures.
  */
 public class CookbookManifestTest {
 
@@ -50,13 +50,10 @@ public class CookbookManifestTest {
      */
     private static final String TRAILING_SPACE_ID = "0229-behavior-ranges/manifest.json";
 
-    /** Parity failures between the avaje and Jackson output. */
-    private final List<String> myParityFailures = new ArrayList<>();
+    /** Failures in the avaje output. */
+    private final List<String> myFailures = new ArrayList<>();
 
-    /** Manifests that Jackson cannot bind, retained as diagnostic output. */
-    private final List<String> myJacksonGaps = new ArrayList<>();
-
-    /** Known deviations where avaje rejects an input that Jackson accepts, retained as diagnostic output. */
+    /** Known deviations where avaje rejects an input, retained as diagnostic output. */
     private final List<String> myKnownDeviations = new ArrayList<>();
 
     /**
@@ -70,7 +67,7 @@ public class CookbookManifestTest {
 
         try (Stream<Path> paths = Files.walk(COOKBOOK_PATH)) {
             for (final Path path : paths.filter(file -> file.toString().endsWith(".json")).toList()) {
-                final JsonNode root = JSON.readTree(Files.readString(path));
+                final JsonNode root = TestJson.readTree(Files.readString(path));
 
                 if (MANIFEST.equals(root.path(TYPE).asText())) {
                     compareManifest(root, path.toString());
@@ -80,19 +77,15 @@ public class CookbookManifestTest {
         }
 
         assertEquals(MANIFEST_COUNT, compared);
-        assertEquals(myParityFailures.toString(), 0, myParityFailures.size());
+        assertEquals(myFailures.toString(), 0, myFailures.size());
 
         if (!myKnownDeviations.isEmpty()) {
-            System.err.println("Known avaje deviations from Jackson: " + myKnownDeviations);
-        }
-
-        if (!myJacksonGaps.isEmpty()) {
-            System.err.println("Cookbook manifests unsupported by the Jackson baseline: " + myJacksonGaps);
+            System.err.println("Known avaje deviations: " + myKnownDeviations);
         }
     }
 
     /**
-     * Compares an avaje manifest round trip with Jackson.
+     * Compares an avaje manifest round trip with the original.
      *
      * @param aNode A manifest fixture
      * @param aPath Its fixture path
@@ -103,69 +96,20 @@ public class CookbookManifestTest {
         final JsonNode avajeOutput;
 
         try {
-            avajeOutput = JSON.readTree(roundTripAvaje(json));
+            avajeOutput = TestJson.readTree(roundTripAvaje(json));
         } catch (final RuntimeException details) {
             if (aPath.endsWith(TRAILING_SPACE_ID)) {
                 myKnownDeviations.add(aPath + AVAJE_LABEL + "ID check rejects a trailing space" + CLOSE_PAREN);
             } else {
-                myParityFailures.add(aPath + AVAJE_LABEL + details.getClass().getSimpleName() + ": "
+                myFailures.add(aPath + AVAJE_LABEL + details.getClass().getSimpleName() + ": "
                         + details.getMessage() + CLOSE_PAREN);
             }
 
             return;
         }
 
-        try {
-            final JsonNode jacksonOutput = JSON.readTree(JSON.writeValueAsString(JSON.readValue(json, Manifest.class)));
-
-            if (!withoutGuessedFormats(jacksonOutput).equals(withoutGuessedFormats(avajeOutput))) {
-                myParityFailures.add(aPath + " (jackson: " + jacksonOutput + ", avaje: " + avajeOutput + CLOSE_PAREN);
-            }
-        } catch (final RuntimeException details) {
-            myJacksonGaps.add(aPath + " (manifest: " + details.getClass().getSimpleName() + CLOSE_PAREN);
-        }
-    }
-
-    /**
-     * Removes the media types that the public constructors guess from the ID, a known deviation. Thumbnails and logos
-     * appear on the manifest, its canvases and its providers.
-     *
-     * @param aNode The manifest output
-     * @return The output without the guessed formats
-     */
-    private static JsonNode withoutGuessedFormats(final JsonNode aNode) {
-        final JsonNode copy = aNode.deepCopy();
-
-        stripMediaFormats(copy);
-
-        if (copy.get(JsonKeys.ITEMS) != null) {
-            copy.get(JsonKeys.ITEMS).forEach(CookbookManifestTest::stripMediaFormats);
-        }
-
-        if (copy.get(JsonKeys.PROVIDER) != null) {
-            copy.get(JsonKeys.PROVIDER).forEach(provider -> stripFormats(provider.get(JsonKeys.LOGO)));
-        }
-
-        return copy;
-    }
-
-    /**
-     * Removes the guessed format from each thumbnail of a resource.
-     *
-     * @param aResource A manifest or canvas output
-     */
-    private static void stripMediaFormats(final JsonNode aResource) {
-        stripFormats(aResource.get(JsonKeys.THUMBNAIL));
-    }
-
-    /**
-     * Removes the format from each object in a list of images, if there is a list.
-     *
-     * @param aImages A list of image objects, which may be {@code null}
-     */
-    private static void stripFormats(final JsonNode aImages) {
-        if (aImages != null) {
-            aImages.forEach(image -> ((ObjectNode) image).remove(JsonKeys.FORMAT));
+        if (!JsonEquivalence.equivalent(aNode, avajeOutput)) {
+            myFailures.add(aPath + " (fidelity difference: " + avajeOutput + CLOSE_PAREN);
         }
     }
 

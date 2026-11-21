@@ -4,6 +4,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import info.freelibrary.iiif.presentation.v3.properties.selectors.MediaFragmentSelector;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
@@ -19,9 +21,15 @@ final class JsonEquivalence {
     /** The type property name. */
     private static final String TYPE = "type";
 
+    /** The navDate property name. */
+    private static final String NAV_DATE = "navDate";
+
     /** The fields where the spec allows either a single value or an array. */
     private static final Set<String> SINGLE_OR_ARRAY =
             Set.of(JsonKeys.LANGUAGE, JsonKeys.CONTEXT, JsonKeys.MOTIVATION);
+
+    /** The fields where an empty array is equivalent to being absent. */
+    private static final Set<String> EMPTY_ARRAY_OR_ABSENT = Set.of(JsonKeys.ITEMS, JsonKeys.ANNOTATIONS);
 
     /**
      * Prevents instantiation of this utility class.
@@ -76,6 +84,10 @@ final class JsonEquivalence {
             return equivalent(aExpected, aActual.get(0), aField);
         }
 
+        if (aExpected.isTextual() && aActual.isTextual() && NAV_DATE.equals(aField)) {
+            return equivalentDates(aExpected.asText(), aActual.asText());
+        }
+
         if (aExpected.isTextual() && aActual.isObject() && isReferenceField(aField)) {
             return isStringReference(aExpected, aActual);
         }
@@ -89,6 +101,25 @@ final class JsonEquivalence {
         }
 
         return aExpected.equals(aActual);
+    }
+
+    /**
+     * Checks whether two date strings are equivalent.
+     *
+     * @param aExpected The expected date string
+     * @param aActual The actual date string
+     * @return {@code true} if the dates are equivalent
+     */
+    private static boolean equivalentDates(final String aExpected, final String aActual) {
+        if (aExpected.equals(aActual)) {
+            return true;
+        }
+
+        try {
+            return OffsetDateTime.parse(aExpected).isEqual(OffsetDateTime.parse(aActual));
+        } catch (final DateTimeParseException details) {
+            return false;
+        }
     }
 
     /**
@@ -106,7 +137,8 @@ final class JsonEquivalence {
             final JsonNode other = aActual.get(field.getKey());
 
             if (other == null) {
-                if (!isDefaultConformsTo(field.getKey(), aExpected, aActual)) {
+                if (!isDefaultConformsTo(field.getKey(), aExpected, aActual) &&
+                        !isEmptyArrayOrAbsent(field.getKey(), field.getValue())) {
                     return false;
                 }
             } else if (!equivalent(field.getValue(), other, field.getKey())) {
@@ -120,12 +152,24 @@ final class JsonEquivalence {
             final Map.Entry<String, JsonNode> field = actualFields.next();
 
             if (aExpected.get(field.getKey()) == null &&
-                    !isDefaultConformsTo(field.getKey(), aActual, aExpected)) {
+                    !isDefaultConformsTo(field.getKey(), aActual, aExpected) &&
+                    !isEmptyArrayOrAbsent(field.getKey(), field.getValue())) {
                 return false;
             }
         }
 
         return true;
+    }
+
+    /**
+     * Checks whether a field allows an empty array to be equivalent to being absent.
+     *
+     * @param aField The field being compared
+     * @param aNode The node that is present
+     * @return {@code true} if the field is allowed and the node is an empty array
+     */
+    private static boolean isEmptyArrayOrAbsent(final String aField, final JsonNode aNode) {
+        return EMPTY_ARRAY_OR_ABSENT.contains(aField) && aNode.isArray() && aNode.size() == 0;
     }
 
     /**
@@ -161,7 +205,8 @@ final class JsonEquivalence {
      * @return {@code true} for {@code first} and {@code last}
      */
     private static boolean isReferenceField(final String aField) {
-        return JsonKeys.FIRST.equals(aField) || JsonKeys.LAST.equals(aField);
+        return JsonKeys.FIRST.equals(aField) || JsonKeys.LAST.equals(aField) || JsonKeys.NEXT.equals(aField) ||
+                JsonKeys.PREV.equals(aField);
     }
 
     /**

@@ -16,12 +16,12 @@ import com.fasterxml.jackson.databind.JsonNode;
 import info.freelibrary.iiif.presentation.v3.properties.Homepage;
 import info.freelibrary.iiif.presentation.v3.properties.Rendering;
 import info.freelibrary.iiif.presentation.v3.properties.SeeAlso;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
+import info.freelibrary.iiif.presentation.v3.jsonb.TestJson;
 
 import org.junit.Test;
 
 /**
- * Checks avaje link property round trips against Jackson for every homepage, see also and rendering in the cookbook.
+ * Checks avaje link property round trips for every homepage, see also and rendering in the cookbook.
  */
 public class CookbookLinkPropertyTest {
 
@@ -40,8 +40,8 @@ public class CookbookLinkPropertyTest {
     /** The rendering key. */
     private static final String RENDERING = "rendering";
 
-    /** Parity failures between the avaje and Jackson output. */
-    private final List<String> myParityFailures = new ArrayList<>();
+    /** Failures in the avaje output. */
+    private final List<String> myFailures = new ArrayList<>();
 
     /**
      * Checks every link property in the cookbook fixtures.
@@ -52,11 +52,11 @@ public class CookbookLinkPropertyTest {
     public void testCookbookLinkProperties() throws IOException {
         try (Stream<Path> paths = Files.walk(COOKBOOK_PATH)) {
             for (final Path path : paths.filter(file -> file.toString().endsWith(".json")).toList()) {
-                inspect(JSON.readTree(Files.readString(path)), path.toString());
+                inspect(TestJson.readTree(Files.readString(path)), path.toString());
             }
         }
 
-        assertEquals(myParityFailures.toString(), 0, myParityFailures.size());
+        assertEquals(myFailures.toString(), 0, myFailures.size());
     }
 
     /**
@@ -93,7 +93,7 @@ public class CookbookLinkPropertyTest {
     }
 
     /**
-     * Compares one avaje link property round trip with Jackson's.
+     * Compares one avaje link property round trip with the original.
      *
      * @param aKey The link property key
      * @param aNode A link property fragment
@@ -107,21 +107,17 @@ public class CookbookLinkPropertyTest {
 
         final String json = aNode.toString();
         final JsonNode avajeOutput;
-        final JsonNode jacksonOutput;
 
         if (HOMEPAGE.equals(aKey)) {
             avajeOutput = roundTripAvaje(Homepage.class, json);
-            jacksonOutput = JSON.readTree(JSON.writeValueAsString(JSON.readValue(json, Homepage.class)));
         } else if (SEE_ALSO.equals(aKey)) {
             avajeOutput = roundTripAvaje(SeeAlso.class, json);
-            jacksonOutput = JSON.readTree(JSON.writeValueAsString(JSON.readValue(json, SeeAlso.class)));
         } else {
             avajeOutput = roundTripAvaje(Rendering.class, json);
-            jacksonOutput = JSON.readTree(JSON.writeValueAsString(JSON.readValue(json, Rendering.class)));
         }
 
-        if (!jacksonOutput.equals(avajeOutput)) {
-            myParityFailures.add(aPath);
+        if (!JsonEquivalence.equivalent(aNode, avajeOutput)) {
+            myFailures.add(aPath);
         }
     }
 
@@ -137,7 +133,7 @@ public class CookbookLinkPropertyTest {
     private static <T> JsonNode roundTripAvaje(final Class<T> aType, final String aJson) throws IOException {
         final T value = IIIFJsonb.standard().type(aType).fromJson(aJson);
 
-        return JSON.readTree(IIIFJsonb.standard().type(aType).toJson(value));
+        return TestJson.readTree(IIIFJsonb.standard().type(aType).toJson(value));
     }
 
     /**

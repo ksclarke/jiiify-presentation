@@ -17,11 +17,11 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import info.freelibrary.iiif.presentation.v3.Canvas;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
+import info.freelibrary.iiif.presentation.v3.jsonb.TestJson;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 
 /**
- * Checks avaje canvas round trips against Jackson for every canvas in the cookbook fixtures.
+ * Checks avaje canvas round trips for every canvas in the cookbook fixtures.
  */
 public class CookbookCanvasTest {
 
@@ -43,11 +43,8 @@ public class CookbookCanvasTest {
     /** The opening of the avaje diagnostic label. */
     private static final String AVAJE_LABEL = " (avaje: ";
 
-    /** Parity failures between the avaje and Jackson output. */
-    private final List<String> myParityFailures = new ArrayList<>();
-
-    /** Canvases that Jackson cannot bind, retained as diagnostic output. */
-    private final List<String> myJacksonGaps = new ArrayList<>();
+    /** Failures in the avaje output. */
+    private final List<String> myFailures = new ArrayList<>();
 
     /**
      * Checks every canvas in the cookbook fixtures.
@@ -58,15 +55,11 @@ public class CookbookCanvasTest {
     public void testCookbookCanvases() throws IOException {
         try (Stream<Path> paths = Files.walk(COOKBOOK_PATH)) {
             for (final Path path : paths.filter(file -> file.toString().endsWith(".json")).toList()) {
-                inspect(JSON.readTree(Files.readString(path)), path.toString());
+                inspect(TestJson.readTree(Files.readString(path)), path.toString());
             }
         }
 
-        assertEquals(myParityFailures.toString(), 0, myParityFailures.size());
-
-        if (!myJacksonGaps.isEmpty()) {
-            System.err.println("Cookbook canvases unsupported by the Jackson baseline: " + myJacksonGaps);
-        }
+        assertEquals(myFailures.toString(), 0, myFailures.size());
     }
 
     /**
@@ -97,7 +90,7 @@ public class CookbookCanvasTest {
     }
 
     /**
-     * Compares an avaje canvas round trip with Jackson.
+     * Compares an avaje canvas round trip with the original fragment.
      *
      * @param aNode A canvas fragment
      * @param aPath Its JSON path
@@ -108,38 +101,16 @@ public class CookbookCanvasTest {
         final JsonNode avajeOutput;
 
         try {
-            avajeOutput = JSON.readTree(roundTripAvaje(json));
+            avajeOutput = TestJson.readTree(roundTripAvaje(json));
         } catch (final RuntimeException details) {
-            myParityFailures.add(aPath + AVAJE_LABEL + details.getClass().getSimpleName() + ": "
+            myFailures.add(aPath + AVAJE_LABEL + details.getClass().getSimpleName() + ": "
                     + details.getMessage() + CLOSE_PAREN);
             return;
         }
 
-        try {
-            final JsonNode jacksonOutput = JSON.readTree(JSON.writeValueAsString(JSON.readValue(json, Canvas.class)));
-
-            if (!withoutGuessedFormats(jacksonOutput).equals(withoutGuessedFormats(avajeOutput))) {
-                myParityFailures.add(aPath + " (jackson: " + jacksonOutput + ", avaje: " + avajeOutput + CLOSE_PAREN);
-            }
-        } catch (final RuntimeException details) {
-            myJacksonGaps.add(aPath + " (canvas: " + details.getClass().getSimpleName() + CLOSE_PAREN);
+        if (!JsonEquivalence.equivalent(aNode, avajeOutput)) {
+            myFailures.add(aPath + " (fidelity difference: " + avajeOutput + CLOSE_PAREN);
         }
-    }
-
-    /**
-     * Removes the thumbnail media type that the public constructor guesses from the ID, a known deviation.
-     *
-     * @param aNode The canvas output
-     * @return The output without the guessed thumbnail formats
-     */
-    private static JsonNode withoutGuessedFormats(final JsonNode aNode) {
-        final JsonNode copy = aNode.deepCopy();
-
-        if (copy.get(JsonKeys.THUMBNAIL) != null) {
-            copy.get(JsonKeys.THUMBNAIL).forEach(thumbnail -> ((ObjectNode) thumbnail).remove(JsonKeys.FORMAT));
-        }
-
-        return copy;
     }
 
     /**

@@ -18,13 +18,13 @@ import info.freelibrary.iiif.presentation.v3.properties.Metadata;
 import info.freelibrary.iiif.presentation.v3.properties.RequiredStatement;
 import info.freelibrary.iiif.presentation.v3.properties.Summary;
 import info.freelibrary.iiif.presentation.v3.properties.Value;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
+import info.freelibrary.iiif.presentation.v3.jsonb.TestJson;
 
 import org.junit.Test;
 
 /**
- * Checks avaje internationalized property round trips against Jackson for every label, summary, value, metadata and
- * required statement in the cookbook.
+ * Checks avaje internationalized property round trips for every label, summary, value, metadata and required statement
+ * in the cookbook.
  */
 public class CookbookI18nTest {
 
@@ -49,8 +49,8 @@ public class CookbookI18nTest {
     /** The required statement key. */
     private static final String REQUIRED_STATEMENT = "requiredStatement";
 
-    /** Parity failures between the avaje and Jackson output. */
-    private final List<String> myParityFailures = new ArrayList<>();
+    /** Failures in the avaje output. */
+    private final List<String> myFailures = new ArrayList<>();
 
     /**
      * Checks every internationalized property in the cookbook fixtures.
@@ -61,11 +61,11 @@ public class CookbookI18nTest {
     public void testCookbookI18nProperties() throws IOException {
         try (Stream<Path> paths = Files.walk(COOKBOOK_PATH)) {
             for (final Path path : paths.filter(file -> file.toString().endsWith(".json")).toList()) {
-                inspect(JSON.readTree(Files.readString(path)), path.toString());
+                inspect(TestJson.readTree(Files.readString(path)), path.toString());
             }
         }
 
-        assertEquals(myParityFailures.toString(), 0, myParityFailures.size());
+        assertEquals(myFailures.toString(), 0, myFailures.size());
     }
 
     /**
@@ -100,7 +100,7 @@ public class CookbookI18nTest {
     }
 
     /**
-     * Compares one label, summary or value round trip with Jackson's.
+     * Compares one label, summary or value round trip with the original.
      *
      * @param aKey The property key
      * @param aNode The property fragment
@@ -114,26 +114,22 @@ public class CookbookI18nTest {
 
         final String json = aNode.toString();
         final JsonNode avajeOutput;
-        final JsonNode jacksonOutput;
 
         if (LABEL.equals(aKey)) {
             avajeOutput = roundTripAvaje(Label.class, json);
-            jacksonOutput = JSON.readTree(JSON.writeValueAsString(JSON.readValue(json, Label.class)));
         } else if (SUMMARY.equals(aKey)) {
             avajeOutput = roundTripAvaje(Summary.class, json);
-            jacksonOutput = JSON.readTree(JSON.writeValueAsString(JSON.readValue(json, Summary.class)));
         } else {
             avajeOutput = roundTripAvaje(Value.class, json);
-            jacksonOutput = JSON.readTree(JSON.writeValueAsString(JSON.readValue(json, Value.class)));
         }
 
-        if (!jacksonOutput.equals(avajeOutput)) {
-            myParityFailures.add(aPath);
+        if (!JsonEquivalence.equivalent(aNode, avajeOutput)) {
+            myFailures.add(aPath);
         }
     }
 
     /**
-     * Compares each metadata or required statement round trip with Jackson's.
+     * Compares each metadata or required statement round trip with the original.
      *
      * @param aKey The property key
      * @param aNode The array or object holding the label and value pairs
@@ -152,18 +148,15 @@ public class CookbookI18nTest {
 
             final String json = entry.toString();
             final JsonNode avajeOutput;
-            final JsonNode jacksonOutput;
 
             if (METADATA.equals(aKey)) {
                 avajeOutput = roundTripAvaje(Metadata.class, json);
-                jacksonOutput = JSON.readTree(JSON.writeValueAsString(JSON.readValue(json, Metadata.class)));
             } else {
                 avajeOutput = roundTripAvaje(RequiredStatement.class, json);
-                jacksonOutput = JSON.readTree(JSON.writeValueAsString(JSON.readValue(json, RequiredStatement.class)));
             }
 
-            if (!jacksonOutput.equals(avajeOutput)) {
-                myParityFailures.add(aPath + SLASH + index);
+            if (!JsonEquivalence.equivalent(entry, avajeOutput)) {
+                myFailures.add(aPath + SLASH + index);
             }
         }
     }
@@ -180,7 +173,7 @@ public class CookbookI18nTest {
     private static <T> JsonNode roundTripAvaje(final Class<T> aType, final String aJson) throws IOException {
         final T value = IIIFJsonb.standard().type(aType).fromJson(aJson);
 
-        return JSON.readTree(IIIFJsonb.standard().type(aType).toJson(value));
+        return TestJson.readTree(IIIFJsonb.standard().type(aType).toJson(value));
     }
 
     /**

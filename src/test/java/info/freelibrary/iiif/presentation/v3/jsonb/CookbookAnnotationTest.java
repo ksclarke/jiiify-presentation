@@ -4,7 +4,7 @@ import static org.junit.Assert.assertEquals;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import info.freelibrary.iiif.presentation.v3.Annotation;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
+import info.freelibrary.iiif.presentation.v3.jsonb.TestJson;
 import org.junit.Test;
 
 import java.io.IOException;
@@ -17,7 +17,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 /**
- * Checks avaje annotation round trips against Jackson for every annotation in the cookbook fixtures.
+ * Checks avaje annotation round trips for every annotation in the cookbook fixtures.
  */
 public class CookbookAnnotationTest {
 
@@ -36,14 +36,11 @@ public class CookbookAnnotationTest {
     /** The closing parenthesis used in diagnostic messages. */
     private static final String CLOSE_PAREN = ")";
 
-    /** Parity failures between the avaje and Jackson output. */
-    private final List<String> myParityFailures = new ArrayList<>();
+    /** Failures in the avaje output. */
+    private final List<String> myFailures = new ArrayList<>();
 
-    /** Fidelity differences from the original fixture, retained as diagnostic output. */
+    /** Fidelity differences from the original fixture. */
     private final List<String> myFidelityDifferences = new ArrayList<>();
-
-    /** Annotations that Jackson cannot bind, retained as diagnostic output. */
-    private final List<String> myJacksonGaps = new ArrayList<>();
 
     /**
      * Checks every annotation in the cookbook fixtures.
@@ -54,19 +51,12 @@ public class CookbookAnnotationTest {
     public void testCookbookAnnotations() throws IOException {
         try (Stream<Path> paths = Files.walk(COOKBOOK_PATH)) {
             for (final Path path : paths.filter(file -> file.toString().endsWith(".json")).toList()) {
-                inspect(JSON.readTree(Files.readString(path)), path.toString());
+                inspect(TestJson.readTree(Files.readString(path)), path.toString());
             }
         }
 
-        assertEquals(myParityFailures.toString(), 0, myParityFailures.size());
-
-        if (!myFidelityDifferences.isEmpty()) {
-            System.err.println("Cookbook annotation fidelity differences: " + myFidelityDifferences);
-        }
-
-        if (!myJacksonGaps.isEmpty()) {
-            System.err.println("Cookbook annotations unsupported by the Jackson baseline: " + myJacksonGaps);
-        }
+        assertEquals(myFailures.toString(), 0, myFailures.size());
+        assertEquals(myFidelityDifferences.toString(), 0, myFidelityDifferences.size());
     }
 
     /**
@@ -99,7 +89,7 @@ public class CookbookAnnotationTest {
     }
 
     /**
-     * Compares an avaje annotation round trip with Jackson and the original fragment.
+     * Compares an avaje annotation round trip with the original fragment.
      *
      * @param aNode An annotation fragment
      * @param aPath Its JSON path
@@ -112,25 +102,14 @@ public class CookbookAnnotationTest {
         final JsonNode avajeOutput;
 
         try {
-            avajeOutput = JSON.readTree(output);
+            avajeOutput = TestJson.readTree(output);
         } catch (final IOException details) {
-            myParityFailures.add(aPath + " (avaje output is not JSON: " + output + CLOSE_PAREN);
+            myFailures.add(aPath + " (avaje output is not JSON: " + output + CLOSE_PAREN);
             return;
         }
 
         if (!JsonEquivalence.equivalent(aNode, avajeOutput)) {
             myFidelityDifferences.add(aPath);
-        }
-
-        try {
-            final Annotation<?> jacksonAnnotation = JSON.readValue(json, Annotation.class);
-            final JsonNode jacksonOutput = JSON.readTree(JSON.writeValueAsString(jacksonAnnotation));
-
-            if (!jacksonOutput.equals(avajeOutput)) {
-                myParityFailures.add(aPath);
-            }
-        } catch (final RuntimeException details) {
-            myJacksonGaps.add(aPath + " (annotation: " + details.getClass().getSimpleName() + CLOSE_PAREN);
         }
     }
 }

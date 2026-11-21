@@ -24,13 +24,13 @@ import info.freelibrary.iiif.presentation.v3.Annotation;
 import info.freelibrary.iiif.presentation.v3.AnnotationPage;
 import info.freelibrary.iiif.presentation.v3.Collection;
 import info.freelibrary.iiif.presentation.v3.Manifest;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
+import info.freelibrary.iiif.presentation.v3.jsonb.TestJson;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 
 import io.avaje.jsonb.Jsonb;
 
 /**
- * Checks avaje round trips against Jackson for every root document in the cookbook fixtures, across all root types.
+ * Checks avaje round trips for every root document in the cookbook fixtures, across all root types.
  */
 public class CookbookRoundTripTest {
 
@@ -75,13 +75,10 @@ public class CookbookRoundTripTest {
     private static final Map<String, Integer> EXPECTED_COUNTS = Map.of(MANIFEST, 78, COLLECTION, 5, ANNOTATION_PAGE,
             8, ANNOTATION, 2);
 
-    /** Parity failures between the avaje and Jackson output, and unexpected root types. */
+    /** Failures in the avaje output and unexpected root types. */
     private final List<String> myFailures = new ArrayList<>();
 
-    /** Documents that Jackson cannot bind, retained as diagnostic output. */
-    private final List<String> myJacksonGaps = new ArrayList<>();
-
-    /** Known deviations where avaje rejects an input that Jackson accepts, retained as diagnostic output. */
+    /** Known deviations where avaje rejects an input, retained as diagnostic output. */
     private final List<String> myKnownDeviations = new ArrayList<>();
 
     /**
@@ -95,7 +92,7 @@ public class CookbookRoundTripTest {
 
         try (Stream<Path> paths = Files.walk(COOKBOOK_PATH)) {
             for (final Path path : paths.filter(file -> file.toString().endsWith(".json")).toList()) {
-                final JsonNode root = JSON.readTree(Files.readString(path));
+                final JsonNode root = TestJson.readTree(Files.readString(path));
                 final String type = root.path(TYPE).asText();
 
                 if (ROOT_TYPES.containsKey(type)) {
@@ -111,16 +108,12 @@ public class CookbookRoundTripTest {
         assertEquals(myFailures.toString(), 0, myFailures.size());
 
         if (!myKnownDeviations.isEmpty()) {
-            System.err.println("Known avaje deviations from Jackson: " + myKnownDeviations);
-        }
-
-        if (!myJacksonGaps.isEmpty()) {
-            System.err.println("Cookbook documents unsupported by the Jackson baseline: " + myJacksonGaps);
+            System.err.println("Known avaje deviations: " + myKnownDeviations);
         }
     }
 
     /**
-     * Compares an avaje round trip of a root document with Jackson.
+     * Compares an avaje round trip of a root document with the original.
      *
      * @param <T> The root resource type
      * @param aType The root resource class
@@ -132,7 +125,7 @@ public class CookbookRoundTripTest {
         final JsonNode avajeOutput;
 
         try {
-            avajeOutput = JSON.readTree(avajeRoundTrip(aType, aJson));
+            avajeOutput = TestJson.readTree(avajeRoundTrip(aType, aJson));
         } catch (final RuntimeException details) {
             if (aPath.endsWith(TRAILING_SPACE_ID)) {
                 myKnownDeviations.add(aPath + " (avaje: ID check rejects a trailing space" + CLOSE_PAREN);
@@ -144,93 +137,8 @@ public class CookbookRoundTripTest {
             return;
         }
 
-        try {
-            final JsonNode jacksonOutput = JSON.readTree(JSON.writeValueAsString(JSON.readValue(aJson, aType)));
-
-            if (!normalise(jacksonOutput).equals(normalise(avajeOutput))) {
-                myFailures.add(aPath + " (jackson: " + jacksonOutput + ", avaje: " + avajeOutput + CLOSE_PAREN);
-            }
-        } catch (final RuntimeException details) {
-            myJacksonGaps.add(aPath + " (" + aType.getSimpleName() + SEPARATOR + details.getClass().getSimpleName()
-                    + CLOSE_PAREN);
-        }
-    }
-
-    /**
-     * Returns a copy of a tree with the known deviations from Jackson removed, so that only real differences fail the
-     * sweep. The public constructors guess a media type from the ID, which adds a format to thumbnails and logos. The
-     * public {@code NavDate} also normalises a date to UTC, so an offset of {@code +00:00} is written as {@code Z}.
-     *
-     * @param aNode The round trip output
-     * @return The output without the known deviations
-     */
-    private static JsonNode normalise(final JsonNode aNode) {
-        final JsonNode copy = aNode.deepCopy();
-
-        normaliseNode(copy);
-
-        return copy;
-    }
-
-    /**
-     * Normalises a node and, recursively, all of its children.
-     *
-     * @param aNode A node of a round trip output
-     */
-    private static void normaliseNode(final JsonNode aNode) {
-        if (aNode.isArray()) {
-            aNode.forEach(CookbookRoundTripTest::normaliseNode);
-        } else if (aNode.isObject()) {
-            final ObjectNode object = (ObjectNode) aNode;
-
-            normaliseNavDate(object);
-            object.fields().forEachRemaining(entry -> {
-                if (JsonKeys.THUMBNAIL.equals(entry.getKey()) || JsonKeys.LOGO.equals(entry.getKey())) {
-                    stripFormats(entry.getValue());
-                }
-
-                normaliseNode(entry.getValue());
-            });
-        }
-    }
-
-    /**
-     * Rewrites a navigation date in UTC, if the object has one that parses as a date.
-     *
-     * @param aObject A JSON object
-     */
-    private static void normaliseNavDate(final ObjectNode aObject) {
-        final JsonNode navDate = aObject.get(NAV_DATE);
-
-        if (navDate != null && navDate.isTextual()) {
-            utcInstant(navDate.asText()).ifPresent(instant -> aObject.put(NAV_DATE, instant));
-        }
-    }
-
-    /**
-     * Converts a date to a UTC instant.
-     *
-     * @param aDate A date with an offset
-     * @return The UTC instant, or an empty value if the text isn't a date
-     */
-    private static Optional<String> utcInstant(final String aDate) {
-        try {
-            return Optional.of(ZonedDateTime.parse(aDate).withZoneSameInstant(ZoneOffset.UTC).toInstant().toString());
-        } catch (final DateTimeParseException details) {
-            return Optional.empty();
-        }
-    }
-
-    /**
-     * Removes the format from a thumbnail or logo, which may be a single object or a list of them.
-     *
-     * @param aImages The image or images
-     */
-    private static void stripFormats(final JsonNode aImages) {
-        if (aImages.isArray()) {
-            aImages.forEach(image -> ((ObjectNode) image).remove(JsonKeys.FORMAT));
-        } else if (aImages.isObject()) {
-            ((ObjectNode) aImages).remove(JsonKeys.FORMAT);
+        if (!JsonEquivalence.equivalent(TestJson.readTree(aJson), avajeOutput)) {
+            myFailures.add(aPath + " (fidelity difference: " + avajeOutput + CLOSE_PAREN);
         }
     }
 

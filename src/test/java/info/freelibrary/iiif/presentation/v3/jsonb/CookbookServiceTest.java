@@ -14,12 +14,12 @@ import java.util.stream.Stream;
 import com.fasterxml.jackson.databind.JsonNode;
 
 import info.freelibrary.iiif.presentation.v3.Service;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
+import info.freelibrary.iiif.presentation.v3.jsonb.TestJson;
 
 import org.junit.Test;
 
 /**
- * Checks avaje service round trips against Jackson for every service in the cookbook fixtures.
+ * Checks avaje service round trips for every service in the cookbook fixtures.
  */
 public class CookbookServiceTest {
 
@@ -38,11 +38,8 @@ public class CookbookServiceTest {
     /** The opening of the avaje diagnostic label. */
     private static final String AVAJE_LABEL = " (avaje: ";
 
-    /** Parity failures between the avaje and Jackson output. */
-    private final List<String> myParityFailures = new ArrayList<>();
-
-    /** Services that Jackson cannot bind, retained as diagnostic output. */
-    private final List<String> myJacksonGaps = new ArrayList<>();
+    /** Failures in the avaje output. */
+    private final List<String> myFailures = new ArrayList<>();
 
     /**
      * Checks every service in the cookbook fixtures.
@@ -53,15 +50,11 @@ public class CookbookServiceTest {
     public void testCookbookServices() throws IOException {
         try (Stream<Path> paths = Files.walk(COOKBOOK_PATH)) {
             for (final Path path : paths.filter(file -> file.toString().endsWith(".json")).toList()) {
-                inspect(JSON.readTree(Files.readString(path)), path.toString());
+                inspect(TestJson.readTree(Files.readString(path)), path.toString());
             }
         }
 
-        assertEquals(myParityFailures.toString(), 0, myParityFailures.size());
-
-        if (!myJacksonGaps.isEmpty()) {
-            System.err.println("Cookbook services unsupported by the Jackson baseline: " + myJacksonGaps);
-        }
+        assertEquals(myFailures.toString(), 0, myFailures.size());
     }
 
     /**
@@ -96,7 +89,7 @@ public class CookbookServiceTest {
     }
 
     /**
-     * Compares an avaje service round trip with Jackson.
+     * Compares an avaje service round trip with the original.
      *
      * @param aNode A service fragment
      * @param aPath Its JSON path
@@ -107,22 +100,15 @@ public class CookbookServiceTest {
         final JsonNode avajeOutput;
 
         try {
-            avajeOutput = JSON.readTree(roundTripAvaje(json));
+            avajeOutput = TestJson.readTree(roundTripAvaje(json));
         } catch (final RuntimeException details) {
-            myParityFailures.add(aPath + AVAJE_LABEL + details.getClass().getSimpleName() + ": "
+            myFailures.add(aPath + AVAJE_LABEL + details.getClass().getSimpleName() + ": "
                     + details.getMessage() + CLOSE_PAREN);
             return;
         }
 
-        try {
-            final JsonNode jacksonOutput = JSON.readTree(JSON.writeValueAsString(JSON.readValue(json,
-                    Service.class)));
-
-            if (!jacksonOutput.equals(avajeOutput)) {
-                myParityFailures.add(aPath + AVAJE_LABEL + avajeOutput + CLOSE_PAREN);
-            }
-        } catch (final RuntimeException details) {
-            myJacksonGaps.add(aPath + " (service: " + details.getClass().getSimpleName() + CLOSE_PAREN);
+        if (!JsonEquivalence.equivalent(aNode, avajeOutput)) {
+            myFailures.add(aPath + AVAJE_LABEL + avajeOutput + CLOSE_PAREN);
         }
     }
 

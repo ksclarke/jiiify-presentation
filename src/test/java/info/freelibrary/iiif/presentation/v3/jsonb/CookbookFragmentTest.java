@@ -15,12 +15,12 @@ import com.fasterxml.jackson.databind.JsonNode;
 
 import info.freelibrary.iiif.presentation.v3.annotation.Target;
 import info.freelibrary.iiif.presentation.v3.properties.PartOf;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
+import info.freelibrary.iiif.presentation.v3.jsonb.TestJson;
 
 import org.junit.Test;
 
 /**
- * Checks avaje adapter round trips against Jackson for cookbook target and partOf fragments.
+ * Checks avaje adapter round trips for cookbook target and partOf fragments.
  */
 public class CookbookFragmentTest {
 
@@ -33,14 +33,11 @@ public class CookbookFragmentTest {
     /** The closing parenthesis used in diagnostic messages. */
     private static final String CLOSE_PAREN = ")";
 
-    /** Jackson parity failures across fixture fragments. */
-    private final List<String> myParityFailures = new ArrayList<>();
+    /** Failures in the avaje output. */
+    private final List<String> myFailures = new ArrayList<>();
 
-    /** Fidelity differences from the original fixture, retained as diagnostic output. */
+    /** Fidelity differences from the original fixture. */
     private final List<String> myFidelityDifferences = new ArrayList<>();
-
-    /** Fragments that Jackson cannot bind, retained as diagnostic output. */
-    private final List<String> myJacksonGaps = new ArrayList<>();
 
     /**
      * Checks all cookbook target and partOf fragments.
@@ -51,20 +48,13 @@ public class CookbookFragmentTest {
     public void testCookbookFragments() throws IOException {
         try (Stream<Path> paths = Files.walk(COOKBOOK_PATH)) {
             for (final Path path : paths.filter(file -> file.toString().endsWith(".json")).toList()) {
-                final JsonNode root = JSON.readTree(Files.readString(path));
+                final JsonNode root = TestJson.readTree(Files.readString(path));
                 inspect(root, path.toString());
             }
         }
 
-        assertEquals(myParityFailures.toString(), 0, myParityFailures.size());
-
-        if (!myFidelityDifferences.isEmpty()) {
-            System.err.println("Cookbook fragment fidelity differences: " + myFidelityDifferences);
-        }
-
-        if (!myJacksonGaps.isEmpty()) {
-            System.err.println("Cookbook fragments unsupported by the Jackson baseline: " + myJacksonGaps);
-        }
+        assertEquals(myFailures.toString(), 0, myFailures.size());
+        assertEquals(myFidelityDifferences.toString(), 0, myFidelityDifferences.size());
     }
 
     /**
@@ -132,7 +122,7 @@ public class CookbookFragmentTest {
     }
 
     /**
-     * Compares an avaje target round trip with Jackson and the original fragment.
+     * Compares an avaje target round trip with the original fragment.
      *
      * @param aNode A target fragment
      * @param aPath Its JSON path
@@ -143,22 +133,11 @@ public class CookbookFragmentTest {
         final String output = IIIFJsonb.standard().type(Target.class)
                 .toJson(IIIFJsonb.standard().type(Target.class).fromJson(json));
 
-        compareOriginal(aNode, JSON.readTree(output), aPath);
-
-        try {
-            final Target jacksonTarget = JSON.readValue(json, Target.class);
-            final JsonNode jacksonOutput = JSON.readTree(JSON.writeValueAsString(jacksonTarget));
-
-            if (!jacksonOutput.equals(JSON.readTree(output))) {
-                myParityFailures.add(aPath);
-            }
-        } catch (final RuntimeException details) {
-            myJacksonGaps.add(aPath + " (target: " + details.getClass().getSimpleName() + CLOSE_PAREN);
-        }
+        compareOriginal(aNode, TestJson.readTree(output), aPath);
     }
 
     /**
-     * Compares an avaje partOf round trip with Jackson and the original fragment.
+     * Compares an avaje partOf round trip with the original fragment.
      *
      * @param aNode A partOf fragment
      * @param aPath Its JSON path
@@ -169,18 +148,7 @@ public class CookbookFragmentTest {
         final String output = IIIFJsonb.standard().type(PartOf.class)
                 .toJson(IIIFJsonb.standard().type(PartOf.class).fromJson(json));
 
-        compareOriginal(aNode, JSON.readTree(output), aPath);
-
-        try {
-            final PartOf jacksonPartOf = JSON.readValue(json, PartOf.class);
-            final JsonNode jacksonOutput = JSON.readTree(JSON.writeValueAsString(jacksonPartOf));
-
-            if (!jacksonOutput.equals(JSON.readTree(output))) {
-                myParityFailures.add(aPath);
-            }
-        } catch (final RuntimeException details) {
-            myJacksonGaps.add(aPath + " (partOf: " + details.getClass().getSimpleName() + CLOSE_PAREN);
-        }
+        compareOriginal(aNode, TestJson.readTree(output), aPath);
     }
 
     /**

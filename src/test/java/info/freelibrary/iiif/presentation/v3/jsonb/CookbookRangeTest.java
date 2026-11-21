@@ -17,12 +17,12 @@ import org.junit.Test;
 import com.fasterxml.jackson.databind.JsonNode;
 
 import info.freelibrary.iiif.presentation.v3.Range;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
+import info.freelibrary.iiif.presentation.v3.jsonb.TestJson;
 
 import io.avaje.jsonb.Jsonb;
 
 /**
- * Checks avaje range round trips against Jackson for every range in the cookbook fixtures.
+ * Checks avaje range round trips for every range in the cookbook fixtures.
  */
 public class CookbookRangeTest {
 
@@ -44,11 +44,8 @@ public class CookbookRangeTest {
     /** The number of ranges that the sweep must find, so an empty sweep cannot pass. */
     private static final int MINIMUM_RANGES = 8;
 
-    /** Parity failures between the avaje and Jackson output. */
-    private final List<String> myParityFailures = new ArrayList<>();
-
-    /** Ranges that Jackson cannot bind, retained as diagnostic output. */
-    private final List<String> myJacksonGaps = new ArrayList<>();
+    /** Failures in the avaje output. */
+    private final List<String> myFailures = new ArrayList<>();
 
     /** The number of ranges checked. */
     private int myChecked;
@@ -62,17 +59,13 @@ public class CookbookRangeTest {
     public void testCookbookRanges() throws IOException {
         try (Stream<Path> paths = Files.walk(COOKBOOK_PATH)) {
             for (final Path path : paths.filter(file -> file.toString().endsWith(".json")).toList()) {
-                inspect(JSON.readTree(Files.readString(path)), path.toString());
+                inspect(TestJson.readTree(Files.readString(path)), path.toString());
             }
         }
 
         assertTrue("Expected at least " + MINIMUM_RANGES + " ranges but found " + myChecked,
                 myChecked >= MINIMUM_RANGES);
-        assertEquals(myParityFailures.toString(), 0, myParityFailures.size());
-
-        if (!myJacksonGaps.isEmpty()) {
-            System.err.println("Cookbook ranges unsupported by the Jackson baseline: " + myJacksonGaps);
-        }
+        assertEquals(myFailures.toString(), 0, myFailures.size());
     }
 
     /**
@@ -105,7 +98,7 @@ public class CookbookRangeTest {
     }
 
     /**
-     * Compares an avaje range round trip with Jackson.
+     * Compares an avaje range round trip with the original.
      *
      * @param aNode A range fragment
      * @param aPath Its JSON path
@@ -118,21 +111,15 @@ public class CookbookRangeTest {
         myChecked++;
 
         try {
-            avajeOutput = JSON.readTree(roundTripAvaje(json));
+            avajeOutput = TestJson.readTree(roundTripAvaje(json));
         } catch (final RuntimeException details) {
-            myParityFailures.add(aPath + AVAJE_LABEL + details.getClass().getSimpleName() + ": "
+            myFailures.add(aPath + AVAJE_LABEL + details.getClass().getSimpleName() + ": "
                     + details.getMessage() + CLOSE_PAREN);
             return;
         }
 
-        try {
-            final JsonNode jacksonOutput = JSON.readTree(JSON.writeValueAsString(JSON.readValue(json, Range.class)));
-
-            if (!jacksonOutput.equals(avajeOutput)) {
-                myParityFailures.add(aPath + AVAJE_LABEL + avajeOutput + CLOSE_PAREN);
-            }
-        } catch (final RuntimeException details) {
-            myJacksonGaps.add(aPath + " (range: " + details.getClass().getSimpleName() + CLOSE_PAREN);
+        if (!JsonEquivalence.equivalent(aNode, avajeOutput)) {
+            myFailures.add(aPath + AVAJE_LABEL + avajeOutput + CLOSE_PAREN);
         }
     }
 

@@ -4,7 +4,7 @@ import static info.freelibrary.util.Constants.*;
 import static org.junit.Assert.assertEquals;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
+import info.freelibrary.iiif.presentation.v3.jsonb.TestJson;
 import org.junit.Test;
 
 import java.io.IOException;
@@ -18,8 +18,8 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 /**
- * Checks avaje content resource round trips against Jackson for every image, video, sound, text, dataset and model
- * resource in the cookbook fixtures.
+ * Checks avaje content resource round trips for every image, video, sound, text, dataset and model resource in the
+ * cookbook fixtures.
  */
 public class CookbookContentTest {
 
@@ -38,14 +38,11 @@ public class CookbookContentTest {
     /** The closing parenthesis used in diagnostic messages. */
     private static final String CLOSE_PAREN = ")";
 
-    /** Parity failures between the avaje and Jackson output. */
-    private final List<String> myParityFailures = new ArrayList<>();
+    /** Failures in the avaje output. */
+    private final List<String> myFailures = new ArrayList<>();
 
-    /** Fidelity differences from the original fixture, retained as diagnostic output. */
+    /** Fidelity differences from the original fixture. */
     private final List<String> myFidelityDifferences = new ArrayList<>();
-
-    /** Content resources that Jackson cannot bind, retained as diagnostic output. */
-    private final List<String> myJacksonGaps = new ArrayList<>();
 
     /**
      * Checks every content resource in the cookbook fixtures.
@@ -56,19 +53,12 @@ public class CookbookContentTest {
     public void testCookbookContent() throws IOException {
         try (Stream<Path> paths = Files.walk(COOKBOOK_PATH)) {
             for (final Path path : paths.filter(file -> file.toString().endsWith(".json")).toList()) {
-                inspect(JSON.readTree(Files.readString(path)), path.toString(), false);
+                inspect(TestJson.readTree(Files.readString(path)), path.toString(), false);
             }
         }
 
-        assertEquals(myParityFailures.toString(), 0, myParityFailures.size());
-
-        if (!myFidelityDifferences.isEmpty()) {
-            System.err.println("Cookbook content fidelity differences: " + myFidelityDifferences);
-        }
-
-        if (!myJacksonGaps.isEmpty()) {
-            System.err.println("Cookbook content unsupported by the Jackson baseline: " + myJacksonGaps);
-        }
+        assertEquals(myFailures.toString(), 0, myFailures.size());
+        assertEquals(myFidelityDifferences.toString(), 0, myFidelityDifferences.size());
     }
 
     /**
@@ -103,7 +93,7 @@ public class CookbookContentTest {
     }
 
     /**
-     * Compares an avaje content round trip with Jackson and the original fragment.
+     * Compares an avaje content round trip with the original fragment.
      *
      * @param aNode A content resource fragment
      * @param aPath Its JSON path
@@ -116,24 +106,14 @@ public class CookbookContentTest {
         final JsonNode avajeOutput;
 
         try {
-            avajeOutput = JSON.readTree(output);
+            avajeOutput = TestJson.readTree(output);
         } catch (final IOException details) {
-            myParityFailures.add(aPath + " (avaje output is not JSON: " + output + CLOSE_PAREN);
+            myFailures.add(aPath + " (avaje output is not JSON: " + output + CLOSE_PAREN);
             return;
         }
 
         if (!JsonEquivalence.equivalent(aNode, avajeOutput)) {
             myFidelityDifferences.add(aPath);
-        }
-
-        try {
-            final JsonNode jacksonOutput = JSON.readTree(JSON.writeValueAsString(JSON.readValue(json, type)));
-
-            if (!jacksonOutput.equals(avajeOutput)) {
-                myParityFailures.add(aPath);
-            }
-        } catch (final RuntimeException details) {
-            myJacksonGaps.add(aPath + " (content: " + details.getClass().getSimpleName() + CLOSE_PAREN);
         }
     }
 

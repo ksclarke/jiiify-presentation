@@ -15,13 +15,13 @@ import org.junit.Test;
 import com.fasterxml.jackson.databind.JsonNode;
 
 import info.freelibrary.iiif.presentation.v3.exts.geo.NavPlace;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
+import info.freelibrary.iiif.presentation.v3.jsonb.TestJson;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 
 import io.avaje.jsonb.Jsonb;
 
 /**
- * Checks avaje navigation place round trips against Jackson for every {@code navPlace} in the cookbook fixtures.
+ * Checks avaje navigation place round trips for every {@code navPlace} in the cookbook fixtures.
  */
 public class CookbookNavPlaceTest {
 
@@ -36,8 +36,8 @@ public class CookbookNavPlaceTest {
      */
     private static final int NAV_PLACE_COUNT = 9;
 
-    /** Parity failures between the avaje and Jackson output. */
-    private final List<String> myParityFailures = new ArrayList<>();
+    /** Failures in the avaje output. */
+    private final List<String> myFailures = new ArrayList<>();
 
     /**
      * Checks every navigation place in the cookbook fixtures.
@@ -50,7 +50,7 @@ public class CookbookNavPlaceTest {
 
         try (Stream<Path> paths = Files.walk(COOKBOOK_PATH)) {
             for (final Path path : paths.filter(file -> file.toString().endsWith(".json")).toList()) {
-                final JsonNode root = JSON.readTree(Files.readString(path));
+                final JsonNode root = TestJson.readTree(Files.readString(path));
 
                 for (final JsonNode navPlace : findNavPlaces(root)) {
                     compareNavPlace(navPlace, path.toString());
@@ -61,11 +61,11 @@ public class CookbookNavPlaceTest {
 
         assertTrue("Expected at least " + NAV_PLACE_COUNT + " navigation places but found " + compared,
                 compared >= NAV_PLACE_COUNT);
-        assertEquals(myParityFailures.toString(), 0, myParityFailures.size());
+        assertEquals(myFailures.toString(), 0, myFailures.size());
     }
 
     /**
-     * Compares an avaje navigation place round trip with Jackson.
+     * Compares an avaje navigation place round trip with the original.
      *
      * @param aNode A navigation place fixture
      * @param aPath Its fixture path
@@ -73,11 +73,10 @@ public class CookbookNavPlaceTest {
      */
     private void compareNavPlace(final JsonNode aNode, final String aPath) throws IOException {
         final String json = aNode.toString();
-        final JsonNode avajeOutput = JSON.readTree(roundTripAvaje(json));
-        final JsonNode jacksonOutput = JSON.readTree(JSON.writeValueAsString(JSON.readValue(json, NavPlace.class)));
+        final JsonNode avajeOutput = TestJson.readTree(roundTripAvaje(json));
 
-        if (!jacksonOutput.equals(avajeOutput)) {
-            myParityFailures.add(aPath + " (jackson: " + jacksonOutput + ", avaje: " + avajeOutput + CLOSE_PAREN);
+        if (!JsonEquivalence.equivalent(aNode, avajeOutput)) {
+            myFailures.add(aPath + " (fidelity difference: " + avajeOutput + CLOSE_PAREN);
         }
     }
 
