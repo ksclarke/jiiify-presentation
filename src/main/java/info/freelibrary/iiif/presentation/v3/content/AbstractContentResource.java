@@ -176,7 +176,7 @@ public abstract class AbstractContentResource<T extends AbstractContentResource<
      *
      * @return This content resource
      */
-    @SuppressWarnings({ JDK.UNCHECKED })
+    @SuppressWarnings({ JDK.UNCHECKED, "PMD.NullAssignment" })
     public T clearFormat() {
         myFormat = null;
         return (T) this;

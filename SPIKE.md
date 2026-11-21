@@ -8,6 +8,9 @@ This spike evaluates whether avaje-jsonb can replace Jackson for IIIF JSON bindi
 - Keep avaje-jsonb runtime optional and isolated in `info.freelibrary.iiif.presentation.v3.jsonb`.
 - The avaje code (`jsonb` package) doesn't use Jackson at all; `JacksonFreeTest` enforces this. Jackson remains only as the default implementation and as the parity baseline in the tests. (The temporary Jackson bridge used in earlier stages has been removed; mentions of it in the Done sections below are historical.)
 - Compare JSON as trees so formatting and object-property order do not affect results.
+- Delete `utils/JSON` and `utils/json` in the next phase, move Jackson to `test` scope, and use `IIIFJsonb.standard()` / `IIIFJsonb.uriLinks()` as the public entry point.
+- Use a fidelity-only test baseline: cookbook sweeps assert `JsonEquivalence.equivalent(original, avajeOutput)` and fail on differences.
+- Replace `jackson-dataformat-csv` with a hand-written RFC 4180 parser.
 - Keep changes on `jackson-rewrite`; do not change `develop`.
 
 ## Resuming (read this first in a new session)
@@ -23,6 +26,14 @@ This spike evaluates whether avaje-jsonb can replace Jackson for IIIF JSON bindi
 - Maven is `mvnd` (the user's `mvn` is an alias for it). Use `mvnd`, not `mvn`, in non-interactive shells.
 - Spike tests only: `mvnd test -Dtest='info.freelibrary.iiif.presentation.v3.jsonb.*Test'`.
 - Full check: `mvnd -B verify -Dgpg.skip` (all tests plus Checkstyle and PMD; both fail the build).
+- Fidelity-only baseline: Cookbook sweeps assert `JsonEquivalence.equivalent(original, avajeOutput)` and fail on differences. The Jackson parity blocks are removed from the cookbook tests in the next phase.
+
+### Jackson removal decisions
+
+- **Public API:** `utils/JSON` and `utils/json` are deleted. `IIIFJsonb` becomes the only entry point for JSON in `src/main`.
+- **CSV:** `jackson-dataformat-csv` is replaced by a hand-written RFC 4180 parser in `utils/csv/CsvParser`.
+- **Model:** All Jackson annotations and imports are removed from the model classes. Private constructors used only by Jackson are removed if no longer needed.
+- **Dependencies:** Jackson moves to `test` scope. `jackson-annotations`, `jackson-datatype-jdk8` and `jackson-dataformat-csv` are removed.
 
 ### Code style and static-analysis constraints
 
@@ -69,8 +80,10 @@ Tests, `src/test/java/info/freelibrary/iiif/presentation/v3/jsonb/`:
 - `CookbookCollectionTest` — every root `Collection` in the cookbook (exactly 5, asserted), parity with Jackson. `CollectionAdapterTest` covers a minimal collection, a single string context, mixed manifest and sub-collection items with a thumbnail and navigation date, and the missing-label and unknown-item rejections.
 - `PartOfAdapterTest`, `TargetAdapterTest` — focused edge cases (reference/URI-link/embedded/missing-type `partOf`; string, `SpecificResource` and `Canvas`-with-`partOf` targets).
 - `JsonTreeTest` — `JsonTree`/`JsonTrees` text and writer round trips (non-ASCII text, escapes, large integers, nulls), number normalisation, and the missing/null accessor semantics.
+- `JsonEquivalenceTest` — tests the known equivalences used by cookbook fixture comparisons (single value vs. one-element array, string references, default media-fragment `conformsTo`).
 - `JacksonFreeTest` — fails if any source file in the `jsonb` package imports `com.fasterxml`, `utils.JSON` or `utils.json`.
 - `TreeReaderTest` — a tree walk gives the same tokens and values as avaje's text reader, `JsonTrees.read` returns the same subtree without copying, null checks consume nulls, a wrong kind is rejected, and binding an annotation from a tree matches binding it from text.
+- `JsonEquivalence` — compares JSON trees while allowing known equivalent forms (single values vs. one-element arrays under `language`, `@context` and `motivation`; string references under `first`/`last`; default `conformsTo` on `FragmentSelector`).
 
 Link-property code: `HomepageAdapter`, `SeeAlsoAdapter`, `RenderingAdapter` (public model API only), `LinkFieldsCodec` (reads/writes the six shared fields), `LinkFields` (record carrying them), `MediaTypeAdapter`, `LenientStringListAdapter`. Tests: `LinkPropertyAdapterTest`, `CookbookLinkPropertyTest`.
 
@@ -119,7 +132,7 @@ Other touched files: `pom.xml` (optional `io.avaje:avaje-jsonb` dependency with 
 - `ContentBridged` still reads `provider`, `service` and `annotations` through Jackson. `Canvas` still goes through the bridge too.
 - `ContentResourceWriter` writes the same fields in Jackson's order. Dimensions and duration are written only when positive (Jackson's `NON_DEFAULT`), and a single language is written as a string except for `TextContent`, which always writes an array, as `TextContentSerializer` does.
 - Findings:
-  - The public constructor guesses a media type from the identifier's extension (for example `.png` becomes `image/png`) and offers no way to clear it. Jackson does not add a format in these cases, so output gains a `format` for four cookbook thumbnails and logos. `CookbookContentTest` allows that one difference and rejects any other.
+  - The public constructor guesses a media type from the identifier's extension (for example `.png` becomes `image/png`). `ContentResourceFactory` calls `clearFormat()` when the JSON has no `format` to match Jackson's behaviour.
   - Jackson drops a language array on an `Image` body entirely, while avaje keeps it. avaje's output is the correct one and is the behaviour the adapter keeps.
   - `TextContent` with only an ID and type `Text` equals `new TextContent(id)`, so Jackson writes it as a bare string. `ContentResourceAdapterTest` expects the same.
 - Tests: `ContentResourceAdapterTest` (image with service, video dimensions and duration, single and multiple languages, bare text, unknown body type kept) and `CookbookContentTest` (every content body, source, thumbnail and logo in the cookbook, parity with Jackson, one allowed deviation).
@@ -390,8 +403,8 @@ Recommendation: don't stream the large `items` containers yet. The tree is at mo
 - avaje `JsonReader.readRaw()` fails (`StringIndexOutOfBoundsException`/`JsonEofException`) when the value is the whole input, e.g. a top-level fragment. The adapters stream avaje tokens into a tree (`JsonTrees.read(JsonReader)`, originally `JacksonBridgeAdapter.readTree`) instead of using `readRaw()`.
 - Adapters must call `currentToken()` before inspecting a top-level value; it advances the reader to the first token.
 - Content resource parity: `CookbookContentTest` allows one deviation (a guessed `format` on four thumbnails and logos) and fails on anything else. The public constructor guesses media types from the ID, and it has no way to clear that guess, so this needs a model API decision; avaje matches Jackson's other output.
-- Cookbook fragment parity with Jackson holds for every `target` and `partOf` fragment. Four fragments differ from the original cookbook JSON, the same way Jackson's round trip does:
+- Cookbook fragment parity with Jackson holds for every `target` and `partOf` fragment. Three types of spec-tolerated differences are handled by `JsonEquivalence`:
   - `0045-css` targets: `FragmentSelector` adds a default `conformsTo`.
   - `0309-annotation-collection` embedded `partOf`: URI-string `first`/`last` become `{id, type: AnnotationPage}` objects.
-  These are existing model behaviours, not adapter gaps; decide later whether to preserve the original form.
+  - Single value vs. one-element array: `language`, `@context`, and `motivation`.
 - Provider parity with Jackson holds for every `provider` in the cookbook. The one allowed deviation is a guessed logo `format` (`0234-provider`, `.png` logo), the same as the content-logo deviation above.
