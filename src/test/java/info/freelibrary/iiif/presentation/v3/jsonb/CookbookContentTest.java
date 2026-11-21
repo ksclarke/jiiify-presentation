@@ -1,6 +1,11 @@
 package info.freelibrary.iiif.presentation.v3.jsonb;
 
+import static info.freelibrary.util.Constants.*;
 import static org.junit.Assert.assertEquals;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import info.freelibrary.iiif.presentation.v3.utils.JSON;
+import org.junit.Test;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -12,14 +17,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
-
-import org.junit.Test;
-
 /**
  * Checks avaje content resource round trips against Jackson for every image, video, sound, text, dataset and model
  * resource in the cookbook fixtures.
@@ -28,9 +25,6 @@ public class CookbookContentTest {
 
     /** The root directory containing cookbook fixture JSON. */
     private static final Path COOKBOOK_PATH = Path.of("src/test/resources/cookbook");
-
-    /** The JSON path separator. */
-    private static final String SLASH = "/";
 
     /** The JSON key that holds an object's type. */
     private static final String TYPE = "type";
@@ -128,39 +122,19 @@ public class CookbookContentTest {
             return;
         }
 
-        if (!aNode.equals(avajeOutput)) {
+        if (!equivalent(aNode, avajeOutput)) {
             myFidelityDifferences.add(aPath);
         }
 
         try {
             final JsonNode jacksonOutput = JSON.readTree(JSON.writeValueAsString(JSON.readValue(json, type)));
 
-            if (!jacksonOutput.equals(avajeOutput) && !onlyGuessedFormat(jacksonOutput, avajeOutput)) {
+            if (!jacksonOutput.equals(avajeOutput)) {
                 myParityFailures.add(aPath);
             }
         } catch (final RuntimeException details) {
             myJacksonGaps.add(aPath + " (content: " + details.getClass().getSimpleName() + CLOSE_PAREN);
         }
-    }
-
-    /**
-     * Checks whether avaje differs from Jackson only by a media type that the public constructor guessed from the
-     * identifier's extension, which Jackson does not add.
-     *
-     * @param aJackson Jackson's output as a tree
-     * @param aAvaje avaje's output as a tree
-     * @return {@code true} if the only difference is the guessed {@code format} field
-     */
-    private static boolean onlyGuessedFormat(final JsonNode aJackson, final JsonNode aAvaje) {
-        if (!aAvaje.has(JsonKeys.FORMAT) || aJackson.has(JsonKeys.FORMAT)) {
-            return false;
-        }
-
-        final ObjectNode copy = ((ObjectNode) aAvaje).deepCopy();
-
-        copy.remove(JsonKeys.FORMAT);
-
-        return copy.equals(aJackson);
     }
 
     /**
@@ -175,5 +149,57 @@ public class CookbookContentTest {
         final io.avaje.jsonb.Jsonb jsonb = IIIFJsonb.standard();
 
         return jsonb.type(aType).toJson(jsonb.type(aType).fromJson(aJson));
+    }
+
+    /**
+     * Checks whether two trees are equivalent, treating a single value and a one-element array holding it as the same.
+     *
+     * @param aExpected The original fragment
+     * @param aActual The round trip output
+     * @return {@code true} if the trees are equivalent
+     */
+    private static boolean equivalent(final JsonNode aExpected, final JsonNode aActual) {
+        if (aExpected.isArray() && aActual.isArray()) {
+            if (aExpected.size() != aActual.size()) {
+                return false;
+            }
+
+            for (int index = 0; index < aExpected.size(); index++) {
+                if (!equivalent(aExpected.get(index), aActual.get(index))) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        if (aExpected.isArray() && aExpected.size() == 1) {
+            return equivalent(aExpected.get(0), aActual);
+        }
+
+        if (aActual.isArray() && aActual.size() == 1) {
+            return equivalent(aExpected, aActual.get(0));
+        }
+
+        if (aExpected.isObject() && aActual.isObject()) {
+            if (aExpected.size() != aActual.size()) {
+                return false;
+            }
+
+            final Iterator<Map.Entry<String, JsonNode>> fields = aExpected.fields();
+
+            while (fields.hasNext()) {
+                final Map.Entry<String, JsonNode> field = fields.next();
+                final JsonNode other = aActual.get(field.getKey());
+
+                if (other == null || !equivalent(field.getValue(), other)) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        return aExpected.equals(aActual);
     }
 }

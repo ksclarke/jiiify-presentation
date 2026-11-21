@@ -1,16 +1,5 @@
 package info.freelibrary.iiif.presentation.v3.jsonb;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.function.BiConsumer;
-import java.util.function.Consumer;
-import java.util.function.Function;
-
-
-import io.avaje.jsonb.Jsonb;
-
 import info.freelibrary.iiif.presentation.v3.AbstractResource;
 import info.freelibrary.iiif.presentation.v3.ResourceTypes;
 import info.freelibrary.iiif.presentation.v3.content.AbstractContentResource;
@@ -25,6 +14,15 @@ import info.freelibrary.iiif.presentation.v3.properties.Behavior;
 import info.freelibrary.iiif.presentation.v3.properties.MediaType;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.ResourceBehavior;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
+import io.avaje.jsonb.Jsonb;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
  * Binds the image, video, sound, text, dataset and model content resources natively, using only the public model API.
@@ -150,6 +148,8 @@ final class ContentResourceFactory {
             if (mediaType != null) {
                 aResource.setFormat(mediaType);
             }
+        } else {
+            aResource.clearFormat();
         }
 
         for (final JsonTree item : elements(aNode.get(JsonKeys.LANGUAGE))) {

@@ -1,7 +1,7 @@
 
 package info.freelibrary.iiif.presentation.v3.content;
 
-import static info.freelibrary.util.Constants.SINGLE_INSTANCE;
+import static info.freelibrary.util.Constants.*;
 
 import com.fasterxml.jackson.annotation.JsonGetter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -168,6 +168,17 @@ public abstract class AbstractContentResource<T extends AbstractContentResource<
         annotations.clear();
         annotations.addAll(aAnnotationList);
 
+        return (T) this;
+    }
+
+    /**
+     * Clears the content resource's format.
+     *
+     * @return This content resource
+     */
+    @SuppressWarnings({ JDK.UNCHECKED })
+    public T clearFormat() {
+        myFormat = null;
         return (T) this;
     }
 
