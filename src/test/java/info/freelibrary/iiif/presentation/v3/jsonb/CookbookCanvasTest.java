@@ -2,20 +2,17 @@ package info.freelibrary.iiif.presentation.v3.jsonb;
 
 import static org.junit.Assert.assertEquals;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import info.freelibrary.iiif.presentation.v3.Canvas;
+import org.junit.Test;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
-
-import org.junit.Test;
-
-import com.fasterxml.jackson.databind.JsonNode;
-
-import info.freelibrary.iiif.presentation.v3.Canvas;
 
 /**
  * Checks avaje canvas round trips for every canvas in the cookbook fixtures.
@@ -72,11 +69,7 @@ public class CookbookCanvasTest {
                 compareCanvas(aNode, aPath);
             }
 
-            final Iterator<Map.Entry<String, JsonNode>> fields = aNode.fields();
-
-            while (fields.hasNext()) {
-                final Map.Entry<String, JsonNode> field = fields.next();
-
+            for (final Map.Entry<String, JsonNode> field : aNode.properties()) {
                 inspect(field.getValue(), aPath + SLASH + field.getKey());
             }
         } else if (aNode.isArray()) {

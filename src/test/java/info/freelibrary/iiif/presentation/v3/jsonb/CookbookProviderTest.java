@@ -2,20 +2,17 @@ package info.freelibrary.iiif.presentation.v3.jsonb;
 
 import static org.junit.Assert.assertEquals;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import info.freelibrary.iiif.presentation.v3.properties.Provider;
+import org.junit.Test;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
-
-import com.fasterxml.jackson.databind.JsonNode;
-
-import info.freelibrary.iiif.presentation.v3.properties.Provider;
-
-import org.junit.Test;
 
 /**
  * Checks avaje provider round trips for every provider in the cookbook fixtures.
@@ -66,11 +63,7 @@ public class CookbookProviderTest {
      */
     private void inspect(final JsonNode aNode, final String aPath) throws IOException {
         if (aNode.isObject()) {
-            final Iterator<Map.Entry<String, JsonNode>> fields = aNode.fields();
-
-            while (fields.hasNext()) {
-                final Map.Entry<String, JsonNode> field = fields.next();
-
+            for (final Map.Entry<String, JsonNode> field : aNode.properties()) {
                 if (PROVIDER.equals(field.getKey())) {
                     final List<JsonNode> providers = elements(field.getValue());
 

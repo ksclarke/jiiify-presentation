@@ -2,22 +2,19 @@ package info.freelibrary.iiif.presentation.v3.jsonb;
 
 import static org.junit.Assert.assertEquals;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import info.freelibrary.iiif.presentation.v3.properties.Homepage;
+import info.freelibrary.iiif.presentation.v3.properties.Rendering;
+import info.freelibrary.iiif.presentation.v3.properties.SeeAlso;
+import org.junit.Test;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
-
-import com.fasterxml.jackson.databind.JsonNode;
-
-import info.freelibrary.iiif.presentation.v3.properties.Homepage;
-import info.freelibrary.iiif.presentation.v3.properties.Rendering;
-import info.freelibrary.iiif.presentation.v3.properties.SeeAlso;
-
-import org.junit.Test;
 
 /**
  * Checks avaje link property round trips for every homepage, see also and rendering in the cookbook.
@@ -67,10 +64,7 @@ public class CookbookLinkPropertyTest {
      */
     private void inspect(final JsonNode aNode, final String aPath) throws IOException {
         if (aNode.isObject()) {
-            final Iterator<Map.Entry<String, JsonNode>> fields = aNode.fields();
-
-            while (fields.hasNext()) {
-                final Map.Entry<String, JsonNode> field = fields.next();
+            for (final Map.Entry<String, JsonNode> field : aNode.properties()) {
                 final String key = field.getKey();
 
                 if (HOMEPAGE.equals(key) || SEE_ALSO.equals(key) || RENDERING.equals(key)) {

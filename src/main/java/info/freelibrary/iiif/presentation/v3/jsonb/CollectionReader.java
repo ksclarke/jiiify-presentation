@@ -1,13 +1,5 @@
 package info.freelibrary.iiif.presentation.v3.jsonb;
 
-import java.net.URI;
-import java.time.ZonedDateTime;
-import java.util.ArrayList;
-import java.util.List;
-
-
-import io.avaje.jsonb.Jsonb;
-
 import info.freelibrary.iiif.presentation.v3.AccompanyingCanvas;
 import info.freelibrary.iiif.presentation.v3.AnnotationPage;
 import info.freelibrary.iiif.presentation.v3.Collection;
@@ -22,6 +14,13 @@ import info.freelibrary.iiif.presentation.v3.properties.NavDate;
 import info.freelibrary.iiif.presentation.v3.properties.ViewingDirection;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.CollectionBehavior;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
+import info.freelibrary.util.warnings.JDK;
+import io.avaje.jsonb.Jsonb;
+
+import java.net.URI;
+import java.time.ZonedDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Builds a collection from its tree, using only the public model API. Navigation place is still bound by Jackson.
@@ -262,6 +261,7 @@ final class CollectionReader {
      * @param aCollection The collection
      * @param aNode The annotations node, which may be {@code null}
      */
+    @SuppressWarnings({ JDK.UNCHECKED })
     private void applyAnnotations(final Collection aCollection, final JsonTree aNode) {
         final List<AnnotationPage<WebAnnotation>> pages = new ArrayList<>();
 

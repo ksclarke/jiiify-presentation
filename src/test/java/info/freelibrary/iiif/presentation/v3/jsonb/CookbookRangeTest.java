@@ -3,22 +3,18 @@ package info.freelibrary.iiif.presentation.v3.jsonb;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import info.freelibrary.iiif.presentation.v3.Range;
+import io.avaje.jsonb.Jsonb;
+import org.junit.Test;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
-
-import org.junit.Test;
-
-import com.fasterxml.jackson.databind.JsonNode;
-
-import info.freelibrary.iiif.presentation.v3.Range;
-
-import io.avaje.jsonb.Jsonb;
 
 /**
  * Checks avaje range round trips for every range in the cookbook fixtures.
@@ -76,11 +72,7 @@ public class CookbookRangeTest {
      */
     private void inspect(final JsonNode aNode, final String aPath) throws IOException {
         if (aNode.isObject()) {
-            final Iterator<Map.Entry<String, JsonNode>> fields = aNode.fields();
-
-            while (fields.hasNext()) {
-                final Map.Entry<String, JsonNode> field = fields.next();
-
+            for (final Map.Entry<String, JsonNode> field : aNode.properties()) {
                 if (STRUCTURES.equals(field.getKey()) && field.getValue().isArray()) {
                     for (int index = 0; index < field.getValue().size(); index++) {
                         compareRange(field.getValue().get(index), aPath + SLASH + STRUCTURES + SLASH + index);

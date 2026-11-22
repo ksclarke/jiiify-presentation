@@ -2,21 +2,18 @@ package info.freelibrary.iiif.presentation.v3.jsonb;
 
 import static org.junit.Assert.assertEquals;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import info.freelibrary.iiif.presentation.v3.annotation.Target;
+import info.freelibrary.iiif.presentation.v3.properties.PartOf;
+import org.junit.Test;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
-
-import com.fasterxml.jackson.databind.JsonNode;
-
-import info.freelibrary.iiif.presentation.v3.annotation.Target;
-import info.freelibrary.iiif.presentation.v3.properties.PartOf;
-
-import org.junit.Test;
 
 /**
  * Checks avaje adapter round trips for cookbook target and partOf fragments.
@@ -65,10 +62,8 @@ public class CookbookFragmentTest {
      */
     private void inspect(final JsonNode aNode, final String aPath) throws IOException {
         if (aNode.isObject()) {
-            final Iterator<Map.Entry<String, JsonNode>> fields = aNode.fields();
 
-            while (fields.hasNext()) {
-                final Map.Entry<String, JsonNode> field = fields.next();
+            for (final Map.Entry<String, JsonNode> field : aNode.properties()) {
                 final String fieldPath = aPath + SLASH + field.getKey();
 
                 if ("target".equals(field.getKey())) {

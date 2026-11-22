@@ -3,7 +3,6 @@ package info.freelibrary.iiif.presentation.v3.utils.json;
 
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map.Entry;
 
@@ -44,12 +43,9 @@ public class PropertiesDeserializer extends StdDeserializer<Properties> {
     @Override
     public Properties deserialize(final JsonParser aParser, final DeserializationContext aContext) throws IOException {
         final JsonNode currentNode = aParser.getCodec().readTree(aParser);
-        final Iterator<Entry<String, JsonNode>> iterator = currentNode.fields();
         final Properties properties = new Properties();
 
-        while (iterator.hasNext()) {
-            final Entry<String, JsonNode> entry = iterator.next();
-
+        for (final Entry<String, JsonNode> entry : currentNode.properties()) {
             properties.add(new Property(entry.getKey(), getI18nStrings(entry.getValue())));
         }
 
@@ -63,11 +59,9 @@ public class PropertiesDeserializer extends StdDeserializer<Properties> {
      * @return An array of I18n
      */
     protected I18n[] getI18nStrings(final JsonNode aPropertyNode) {
-        final Iterator<Entry<String, JsonNode>> iterator = aPropertyNode.fields();
         final List<I18n> i18n = new ArrayList<>();
 
-        while (iterator.hasNext()) {
-            final Entry<String, JsonNode> entry = iterator.next();
+        for (final Entry<String, JsonNode> entry : aPropertyNode.properties()) {
             final JsonNode jsonNode = entry.getValue();
 
             if (jsonNode.isArray()) {

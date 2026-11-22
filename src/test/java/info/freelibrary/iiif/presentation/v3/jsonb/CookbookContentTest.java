@@ -10,7 +10,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -76,12 +75,8 @@ public class CookbookContentTest {
                 compareContent(aNode, aPath);
             }
 
-            final Iterator<Map.Entry<String, JsonNode>> fields = aNode.fields();
-
-            while (fields.hasNext()) {
-                final Map.Entry<String, JsonNode> field = fields.next();
+            for (final Map.Entry<String, JsonNode> field : aNode.properties()) {
                 final boolean content = CONTENT_FIELDS.contains(field.getKey());
-
                 inspect(field.getValue(), aPath + SLASH + field.getKey(), content);
             }
         } else if (aNode.isArray()) {

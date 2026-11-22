@@ -6,7 +6,6 @@ import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeParseException;
-import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
 
@@ -130,15 +129,12 @@ final class JsonEquivalence {
      * @return {@code true} if the objects are equivalent
      */
     private static boolean equivalentObjects(final JsonNode aExpected, final JsonNode aActual) {
-        final Iterator<Map.Entry<String, JsonNode>> expectedFields = aExpected.fields();
-
-        while (expectedFields.hasNext()) {
-            final Map.Entry<String, JsonNode> field = expectedFields.next();
+        for (final Map.Entry<String, JsonNode> field : aExpected.properties()) {
             final JsonNode other = aActual.get(field.getKey());
 
             if (other == null) {
                 if (!isDefaultConformsTo(field.getKey(), aExpected, aActual) &&
-                        !isEmptyArrayOrAbsent(field.getKey(), field.getValue())) {
+                    !isEmptyArrayOrAbsent(field.getKey(), field.getValue())) {
                     return false;
                 }
             } else if (!equivalent(field.getValue(), other, field.getKey())) {
@@ -146,14 +142,10 @@ final class JsonEquivalence {
             }
         }
 
-        final Iterator<Map.Entry<String, JsonNode>> actualFields = aActual.fields();
-
-        while (actualFields.hasNext()) {
-            final Map.Entry<String, JsonNode> field = actualFields.next();
-
+        for (final Map.Entry<String, JsonNode> field : aActual.properties()) {
             if (aExpected.get(field.getKey()) == null &&
-                    !isDefaultConformsTo(field.getKey(), aActual, aExpected) &&
-                    !isEmptyArrayOrAbsent(field.getKey(), field.getValue())) {
+                !isDefaultConformsTo(field.getKey(), aActual, aExpected) &&
+                !isEmptyArrayOrAbsent(field.getKey(), field.getValue())) {
                 return false;
             }
         }
