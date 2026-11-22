@@ -16,7 +16,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import info.freelibrary.iiif.presentation.v3.properties.Homepage;
 import info.freelibrary.iiif.presentation.v3.properties.Rendering;
 import info.freelibrary.iiif.presentation.v3.properties.SeeAlso;
-import info.freelibrary.iiif.presentation.v3.jsonb.TestJson;
 
 import org.junit.Test;
 

@@ -14,11 +14,8 @@ import java.util.stream.Stream;
 import org.junit.Test;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import info.freelibrary.iiif.presentation.v3.Canvas;
-import info.freelibrary.iiif.presentation.v3.jsonb.TestJson;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 
 /**
  * Checks avaje canvas round trips for every canvas in the cookbook fixtures.

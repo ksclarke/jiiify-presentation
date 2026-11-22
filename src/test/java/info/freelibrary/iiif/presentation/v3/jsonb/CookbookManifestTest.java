@@ -12,11 +12,8 @@ import java.util.stream.Stream;
 import org.junit.Test;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import info.freelibrary.iiif.presentation.v3.Manifest;
-import info.freelibrary.iiif.presentation.v3.jsonb.TestJson;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 
 /**
  * Checks avaje manifest round trips for every manifest in the cookbook fixtures.

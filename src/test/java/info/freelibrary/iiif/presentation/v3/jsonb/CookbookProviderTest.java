@@ -12,11 +12,8 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import info.freelibrary.iiif.presentation.v3.properties.Provider;
-import info.freelibrary.iiif.presentation.v3.jsonb.TestJson;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 
 import org.junit.Test;
 

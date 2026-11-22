@@ -15,7 +15,6 @@ import org.junit.Test;
 import com.fasterxml.jackson.databind.JsonNode;
 
 import info.freelibrary.iiif.presentation.v3.exts.geo.NavPlace;
-import info.freelibrary.iiif.presentation.v3.jsonb.TestJson;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 
 import io.avaje.jsonb.Jsonb;

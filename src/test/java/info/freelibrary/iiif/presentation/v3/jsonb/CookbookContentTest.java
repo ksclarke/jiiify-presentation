@@ -4,7 +4,6 @@ import static info.freelibrary.util.Constants.*;
 import static org.junit.Assert.assertEquals;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import info.freelibrary.iiif.presentation.v3.jsonb.TestJson;
 import org.junit.Test;
 
 import java.io.IOException;

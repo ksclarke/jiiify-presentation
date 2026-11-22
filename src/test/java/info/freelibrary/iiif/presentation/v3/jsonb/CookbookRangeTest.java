@@ -17,7 +17,6 @@ import org.junit.Test;
 import com.fasterxml.jackson.databind.JsonNode;
 
 import info.freelibrary.iiif.presentation.v3.Range;
-import info.freelibrary.iiif.presentation.v3.jsonb.TestJson;
 
 import io.avaje.jsonb.Jsonb;
 

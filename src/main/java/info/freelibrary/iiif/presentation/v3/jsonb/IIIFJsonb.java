@@ -1,9 +1,5 @@
 package info.freelibrary.iiif.presentation.v3.jsonb;
 
-import io.avaje.json.stream.BufferRecycleStrategy;
-import io.avaje.jsonb.Jsonb;
-import io.avaje.jsonb.Types;
-
 import info.freelibrary.iiif.presentation.v3.AccompanyingCanvas;
 import info.freelibrary.iiif.presentation.v3.Annotation;
 import info.freelibrary.iiif.presentation.v3.AnnotationPage;
@@ -25,6 +21,9 @@ import info.freelibrary.iiif.presentation.v3.properties.Summary;
 import info.freelibrary.iiif.presentation.v3.properties.TextGranularity;
 import info.freelibrary.iiif.presentation.v3.properties.Value;
 import info.freelibrary.iiif.presentation.v3.properties.selectors.Selector;
+import io.avaje.json.stream.BufferRecycleStrategy;
+import io.avaje.jsonb.Jsonb;
+import io.avaje.jsonb.Types;
 
 /**
  * Creates avaje-jsonb configurations for the spike.
@@ -73,27 +72,27 @@ public final class IIIFJsonb {
         final Jsonb.Builder builder = Jsonb.builder().serializeEmpty(false)
                 .bufferRecycling(BufferRecycleStrategy.LOCK_FREE)
                 .add(PartOf.class, jsonb -> new PartOfAdapter(jsonb, aUseURIs))
-                .add(Target.class, jsonb -> new TargetAdapter(jsonb))
-                .add(Annotation.class, jsonb -> new AnnotationAdapter(jsonb))
+                .add(Target.class, TargetAdapter::new)
+                .add(Annotation.class, AnnotationAdapter::new)
                 .add(AnnotationPage.class, jsonb -> new AnnotationPageAdapter(jsonb, aUseURIs))
                 .add(Canvas.class, jsonb -> new CanvasAdapter<>(jsonb, Canvas::new))
                 .add(PlaceholderCanvas.class, jsonb -> new CanvasAdapter<>(jsonb, PlaceholderCanvas::new))
                 .add(AccompanyingCanvas.class, jsonb -> new CanvasAdapter<>(jsonb, AccompanyingCanvas::new))
-                .add(MediaType.class, jsonb -> new MediaTypeAdapter(jsonb))
-                .add(Types.listOf(String.class), jsonb -> new LenientStringListAdapter(jsonb))
-                .add(Label.class, jsonb -> new I18nAdapter<>(i18ns -> new Label(i18ns), Label::getI18ns))
-                .add(Summary.class, jsonb -> new I18nAdapter<>(i18ns -> new Summary(i18ns), Summary::getI18ns))
-                .add(Value.class, jsonb -> new I18nAdapter<>(i18ns -> new Value(i18ns), Value::getI18ns))
+                .add(MediaType.class, MediaTypeAdapter::new)
+                .add(Types.listOf(String.class), LenientStringListAdapter::new)
+                .add(Label.class, jsonb -> new I18nAdapter<>(Label::new, Label::getI18ns))
+                .add(Summary.class, jsonb -> new I18nAdapter<>(Summary::new, Summary::getI18ns))
+                .add(Value.class, jsonb -> new I18nAdapter<>(Value::new, Value::getI18ns))
                 .add(Metadata.class, jsonb -> new LabelValueAdapter<>(jsonb, Metadata::new))
                 .add(RequiredStatement.class, jsonb -> new LabelValueAdapter<>(jsonb, RequiredStatement::new))
-                .add(Homepage.class, jsonb -> new HomepageAdapter(jsonb))
-                .add(SeeAlso.class, jsonb -> new SeeAlsoAdapter(jsonb))
-                .add(Provider.class, jsonb -> new ProviderAdapter(jsonb))
+                .add(Homepage.class, HomepageAdapter::new)
+                .add(SeeAlso.class, SeeAlsoAdapter::new)
+                .add(Provider.class, ProviderAdapter::new)
                 .add(Service.class, jsonb -> new ServiceAdapter())
                 .add(Selector.class, jsonb -> new SelectorAdapter())
                 .add(Stylesheet.class, jsonb -> new StylesheetAdapter())
                 .add(TextGranularity.class, jsonb -> new TextGranularityAdapter())
-                .add(Rendering.class, jsonb -> new RenderingAdapter(jsonb));
+                .add(Rendering.class, RenderingAdapter::new);
 
         return CollectionAdapter.register(ManifestAdapter.register(ContentResourceAdapter.register(builder)), aUseURIs)
                 .build();
