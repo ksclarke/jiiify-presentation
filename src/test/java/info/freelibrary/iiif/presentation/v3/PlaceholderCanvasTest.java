@@ -13,13 +13,15 @@ import info.freelibrary.iiif.presentation.v3.content.ImageContent;
 import info.freelibrary.iiif.presentation.v3.content.TextContent;
 import info.freelibrary.iiif.presentation.v3.id.Minter;
 import info.freelibrary.iiif.presentation.v3.id.MinterFactory;
+import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.properties.Label;
 import info.freelibrary.iiif.presentation.v3.properties.selectors.MediaFragmentSelector;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
 import info.freelibrary.util.StringUtils;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TestName;
 
 import java.io.File;
 import java.io.IOException;
@@ -48,6 +50,10 @@ public class PlaceholderCanvasTest extends AbstractTest {
     /** A {@code MediaFragmentSelector} to use in testing. */
     private static final String SELECTOR = "xywh=0,0,100,100";
 
+    /** The name of the test currently being run. */
+    @Rule
+    public final TestName myTestName = new TestName();
+
     /** The test ID. */
     private String myID;
 
@@ -70,8 +76,11 @@ public class PlaceholderCanvasTest extends AbstractTest {
      */
     @Test
     public final void testCanvasFromString() throws IOException {
-        final String json = getFixture(Canvas.class);
-        assertEquals(json, JSON.readValue(json, Canvas.class).toString());
+        final String expected = getFixture(Canvas.class);
+        final Canvas canvas = IIIFJsonb.standard().type(Canvas.class).fromJson(expected);
+        final String found = IIIFJsonb.standard().type(Canvas.class).toJson(canvas);
+
+        TestUtils.assertEquals(myTestName, expected, found);
     }
 
     /**
@@ -82,9 +91,10 @@ public class PlaceholderCanvasTest extends AbstractTest {
     @Test
     public final void testCollectionFromString() throws IOException {
         final String expected = getFixture(Collection.class);
-        final String found = JSON.readValue(expected, Collection.class).toString();
+        final Collection collection = IIIFJsonb.standard().type(Collection.class).fromJson(expected);
+        final String found = IIIFJsonb.standard().type(Collection.class).toJson(collection);
 
-        assertEquals(expected, found);
+        TestUtils.assertEquals(myTestName, expected, found);
     }
 
     /**
@@ -95,9 +105,10 @@ public class PlaceholderCanvasTest extends AbstractTest {
     @Test
     public final void testManifestFromString() throws IOException {
         final String expected = getFixture(Manifest.class);
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final Manifest manifest = IIIFJsonb.standard().type(Manifest.class).fromJson(expected);
+        final String found = IIIFJsonb.standard().type(Manifest.class).toJson(manifest);
 
-        assertEquals(expected, found);
+        TestUtils.assertEquals(myTestName, expected, found);
     }
 
     /**
@@ -296,8 +307,11 @@ public class PlaceholderCanvasTest extends AbstractTest {
      */
     @Test
     public final void testRangeFromString() throws IOException {
-        final String json = getFixture(Range.class);
-        assertEquals(json, JSON.readValue(json, Range.class).toString());
+        final String expected = getFixture(Range.class);
+        final Range range = IIIFJsonb.standard().type(Range.class).fromJson(expected);
+        final String found = IIIFJsonb.standard().type(Range.class).toJson(range);
+
+        TestUtils.assertEquals(myTestName, expected, found);
     }
 
     /**

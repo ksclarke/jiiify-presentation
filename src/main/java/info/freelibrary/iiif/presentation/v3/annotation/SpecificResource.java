@@ -1,14 +1,12 @@
 
 package info.freelibrary.iiif.presentation.v3.annotation;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import info.freelibrary.iiif.presentation.v3.ResourceTypes;
 import info.freelibrary.iiif.presentation.v3.content.ContentResource;
 import info.freelibrary.iiif.presentation.v3.content.TextContent;
+import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.properties.MediaType;
 import info.freelibrary.iiif.presentation.v3.properties.selectors.Selector;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
-import info.freelibrary.iiif.presentation.v3.utils.json.JsonParsingException;
 import info.freelibrary.util.warnings.Eclipse;
 
 import java.util.Objects;
@@ -260,10 +258,6 @@ public non-sealed class SpecificResource extends Target implements ContentResour
 
     @Override
     public String toString() {
-        try {
-            return JSON.getWriter(SpecificResource.class).writeValueAsString(this);
-        } catch (final JsonProcessingException details) {
-            throw new JsonParsingException(details);
-        }
+        return IIIFJsonb.standard().toJsonPretty(this);
     }
 }

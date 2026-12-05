@@ -62,8 +62,8 @@ final class CollectionReader {
         applyDirection(collection, aNode);
         applyNavigation(collection, aNode);
         applyCanvases(collection, aNode);
-        ContentLinks.applyLabelAndLinks(collection, aNode, CollectionBehavior::fromLabel);
-        ContentBridged.applyProviders(collection, aNode);
+        ContentLinks.applyLabelAndLinks(myJsonb, collection, aNode, CollectionBehavior::fromLabel);
+        ContentBridged.applyProviders(myJsonb, collection, aNode);
         applyItems(collection, aNode.get(JsonKeys.ITEMS));
         applyServices(collection, aNode.get(SERVICES));
         applyAnnotations(collection, aNode.get(JsonKeys.ANNOTATIONS));
@@ -228,7 +228,7 @@ final class CollectionReader {
         final List<ContentResource<?>> thumbnails = new ArrayList<>();
 
         ContentResourceFactory.elements(aNode.get(JsonKeys.THUMBNAIL))
-                .forEach(thumbnail -> thumbnails.add(ContentResources.fromTypedTree(thumbnail)));
+                .forEach(thumbnail -> thumbnails.add(ContentResources.fromTypedTree(myJsonb, thumbnail)));
 
         if (!thumbnails.isEmpty()) {
             item.setThumbnails(thumbnails.toArray(new ContentResource<?>[0]));

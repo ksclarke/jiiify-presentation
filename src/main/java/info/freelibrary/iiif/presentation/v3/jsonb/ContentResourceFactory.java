@@ -29,9 +29,6 @@ import java.util.function.Function;
  */
 final class ContentResourceFactory {
 
-    /** The configuration that supplies the typed property adapters. */
-    static final Jsonb JSONB = IIIFJsonb.standard();
-
     /** The content classes this factory binds natively. */
     private static final Set<Class<?>> SUPPORTED = Set.of(ImageContent.class, VideoContent.class, SoundContent.class,
             TextContent.class, DatasetContent.class, ModelContent.class, CanvasContent.class);
@@ -75,11 +72,12 @@ final class ContentResourceFactory {
     /**
      * Creates a content resource of the supplied class from its tree.
      *
+     * @param aJsonb The JSON builder
      * @param aNode The resource tree
      * @param aType The content class, which must be supported by this factory
      * @return The content resource
      */
-    static AbstractContentResource<?> create(final JsonTree aNode, final Class<?> aType) {
+    static AbstractContentResource<?> create(final Jsonb aJsonb, final JsonTree aNode, final Class<?> aType) {
         final String id = aNode.path(JsonKeys.ID).asText();
         final AbstractContentResource<?> resource;
 
@@ -100,7 +98,7 @@ final class ContentResourceFactory {
         }
 
         applyContent(resource, aNode);
-        applyShared(resource, aNode);
+        applyShared(aJsonb, resource, aNode);
 
         return resource;
     }
@@ -201,8 +199,8 @@ final class ContentResourceFactory {
      * @param aResource The resource
      * @param aNode The resource tree
      */
-    static void applyShared(final AbstractResource<?> aResource, final JsonTree aNode) {
-        applyShared(aResource, aNode, ResourceBehavior::fromLabel);
+    static void applyShared(final Jsonb aJsonb, final AbstractResource<?> aResource, final JsonTree aNode) {
+        applyShared(aJsonb, aResource, aNode, ResourceBehavior::fromLabel);
     }
 
     /**
@@ -212,10 +210,10 @@ final class ContentResourceFactory {
      * @param aNode The resource tree
      * @param aBehaviors The parser that maps a behavior label to a behavior
      */
-    static void applyShared(final AbstractResource<?> aResource, final JsonTree aNode,
+    static void applyShared(final Jsonb aJsonb, final AbstractResource<?> aResource, final JsonTree aNode,
             final Function<String, Optional<? extends Behavior>> aBehaviors) {
-        ContentLinks.applyLabelAndLinks(aResource, aNode, aBehaviors);
-        ContentBridged.apply(aResource, aNode);
+        ContentLinks.applyLabelAndLinks(aJsonb, aResource, aNode, aBehaviors);
+        ContentBridged.apply(aJsonb, aResource, aNode);
     }
 
 }

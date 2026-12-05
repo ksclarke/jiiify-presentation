@@ -1,13 +1,5 @@
 package info.freelibrary.iiif.presentation.v3.jsonb;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.function.Function;
-
-
-import io.avaje.jsonb.Jsonb;
-
 import info.freelibrary.iiif.presentation.v3.AbstractResource;
 import info.freelibrary.iiif.presentation.v3.content.ContentResource;
 import info.freelibrary.iiif.presentation.v3.properties.Behavior;
@@ -20,6 +12,12 @@ import info.freelibrary.iiif.presentation.v3.properties.RequiredStatement;
 import info.freelibrary.iiif.presentation.v3.properties.SeeAlso;
 import info.freelibrary.iiif.presentation.v3.properties.Summary;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
+import io.avaje.jsonb.Jsonb;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Function;
 
 /**
  * Reads the label, summary, behaviors, link, part-of, metadata and thumbnail values of a content resource.
@@ -41,16 +39,14 @@ final class ContentLinks {
      * @param aNode The resource tree
      * @param aBehaviors The parser that maps a behavior label to a behavior
      */
-    static void applyLabelAndLinks(final AbstractResource<?> aResource, final JsonTree aNode,
+    static void applyLabelAndLinks(final Jsonb aJsonb, final AbstractResource<?> aResource, final JsonTree aNode,
             final Function<String, Optional<? extends Behavior>> aBehaviors) {
-        final Jsonb jsonb = ContentResourceFactory.JSONB;
-
         if (ContentResourceFactory.has(aNode.get(JsonKeys.LABEL))) {
-            aResource.setLabel(JsonTrees.bind(jsonb, Label.class, aNode.get(JsonKeys.LABEL)));
+            aResource.setLabel(JsonTrees.bind(aJsonb, Label.class, aNode.get(JsonKeys.LABEL)));
         }
 
         if (ContentResourceFactory.has(aNode.get(JsonKeys.SUMMARY))) {
-            aResource.setSummary(JsonTrees.bind(jsonb, Summary.class, aNode.get(JsonKeys.SUMMARY)));
+            aResource.setSummary(JsonTrees.bind(aJsonb, Summary.class, aNode.get(JsonKeys.SUMMARY)));
         }
 
         if (ContentResourceFactory.has(aNode.get(JsonKeys.RIGHTS))) {
@@ -58,12 +54,12 @@ final class ContentLinks {
         }
 
         if (ContentResourceFactory.has(aNode.get(JsonKeys.REQUIRED_STATEMENT))) {
-            aResource.setRequiredStatement(JsonTrees.bind(jsonb, RequiredStatement.class,
+            aResource.setRequiredStatement(JsonTrees.bind(aJsonb, RequiredStatement.class,
                     aNode.get(JsonKeys.REQUIRED_STATEMENT)));
         }
 
         applyBehaviors(aResource, aNode.get(JsonKeys.BEHAVIOR), aBehaviors);
-        apply(aResource, aNode);
+        apply(aJsonb, aResource, aNode);
     }
 
     /**
@@ -93,8 +89,7 @@ final class ContentLinks {
      * @param aResource The resource
      * @param aNode The resource tree
      */
-    static void apply(final AbstractResource<?> aResource, final JsonTree aNode) {
-        final Jsonb jsonb = ContentResourceFactory.JSONB;
+    static void apply(final Jsonb aJsonb, final AbstractResource<?> aResource, final JsonTree aNode) {
         final List<Homepage> homepages = new ArrayList<>();
         final List<SeeAlso> seeAlsos = new ArrayList<>();
         final List<Rendering> renderings = new ArrayList<>();
@@ -103,17 +98,17 @@ final class ContentLinks {
         final List<ContentResource<?>> thumbnails = new ArrayList<>();
 
         ContentResourceFactory.elements(aNode.get(JsonKeys.HOMEPAGE)).forEach(item -> homepages.add(
-                JsonTrees.bind(jsonb, Homepage.class, item)));
+                JsonTrees.bind(aJsonb, Homepage.class, item)));
         ContentResourceFactory.elements(aNode.get(JsonKeys.SEE_ALSO)).forEach(item -> seeAlsos.add(
-                JsonTrees.bind(jsonb, SeeAlso.class, item)));
+                JsonTrees.bind(aJsonb, SeeAlso.class, item)));
         ContentResourceFactory.elements(aNode.get(JsonKeys.RENDERING)).forEach(item -> renderings.add(
-                JsonTrees.bind(jsonb, Rendering.class, item)));
+                JsonTrees.bind(aJsonb, Rendering.class, item)));
         ContentResourceFactory.elements(aNode.get(JsonKeys.PART_OF)).forEach(item -> partOfs.add(
-                JsonTrees.bind(jsonb, PartOf.class, item)));
+                JsonTrees.bind(aJsonb, PartOf.class, item)));
         ContentResourceFactory.elements(aNode.get(JsonKeys.METADATA)).forEach(item -> metadata.add(
-                JsonTrees.bind(jsonb, Metadata.class, item)));
+                JsonTrees.bind(aJsonb, Metadata.class, item)));
         ContentResourceFactory.elements(aNode.get(JsonKeys.THUMBNAIL)).forEach(item -> thumbnails.add(
-                ContentResources.fromTypedTree(item)));
+                ContentResources.fromTypedTree(aJsonb, item)));
 
         if (!homepages.isEmpty()) {
             aResource.setHomepages(homepages);

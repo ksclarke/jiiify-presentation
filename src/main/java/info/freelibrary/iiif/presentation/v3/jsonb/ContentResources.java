@@ -12,6 +12,7 @@ import info.freelibrary.iiif.presentation.v3.properties.MediaType;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 
 import io.avaje.json.JsonWriter;
+import io.avaje.jsonb.Jsonb;
 
 /**
  * Reads and writes content resources. Textual bodies and other content are handled natively, and the content types
@@ -37,7 +38,7 @@ final class ContentResources {
      * @return The content resource
      * @throws IllegalArgumentException If the class isn't a supported content resource
      */
-    static ContentResource<?> fromTree(final JsonTree aNode, final Class<?> aType) {
+    static ContentResource<?> fromTree(final Jsonb aJsonb, final JsonTree aNode, final Class<?> aType) {
         if (aType == TextualBody.class) {
             return textualBodyFromTree(aNode);
         }
@@ -47,11 +48,11 @@ final class ContentResources {
         }
 
         if (aType == SpecificResource.class) {
-            return specificResourceFromTree(aNode);
+            return specificResourceFromTree(aJsonb, aNode);
         }
 
         if (ContentResourceFactory.supports(aType)) {
-            return ContentResourceFactory.create(aNode, aType);
+            return ContentResourceFactory.create(aJsonb, aNode, aType);
         }
 
         throw new IllegalArgumentException(UNSUPPORTED + aType.getSimpleName());
@@ -64,14 +65,14 @@ final class ContentResources {
      * @return The content resource
      * @throws IllegalArgumentException If the type isn't a supported content resource type
      */
-    static ContentResource<?> fromTypedTree(final JsonTree aNode) {
+    static ContentResource<?> fromTypedTree(final Jsonb aJsonb, final JsonTree aNode) {
         final Class<?> type = ContentResourceFactory.classOf(aNode.path(JsonKeys.TYPE).asText());
 
         if (type == null) {
             return new OtherContent(aNode.toString());
         }
 
-        return fromTree(aNode, type);
+        return fromTree(aJsonb, aNode, type);
     }
 
     /**
@@ -81,16 +82,16 @@ final class ContentResources {
      * @param aResource The resource, which must not be {@code null}
      * @throws IllegalArgumentException If the resource isn't a supported content class
      */
-    static void write(final JsonWriter aWriter, final ContentResource<?> aResource) {
+    static void write(final Jsonb aJsonb, final JsonWriter aWriter, final ContentResource<?> aResource) {
         if (aResource instanceof TextualBody textualBody) {
             writeTextualBody(aWriter, textualBody);
         } else if (aResource instanceof OtherContent otherContent) {
             JsonTrees.write(aWriter, JsonTrees.parse(otherContent.toJSON()));
         } else if (aResource instanceof SpecificResource specificResource) {
-            ContentResourceFactory.JSONB.adapter(Target.class).toJson(aWriter, specificResource);
+            aJsonb.adapter(Target.class).toJson(aWriter, specificResource);
         } else if (aResource instanceof AbstractContentResource<?> content
                 && ContentResourceFactory.supports(content.getClass())) {
-            ContentResourceWriter.write(aWriter, content);
+            ContentResourceWriter.write(aJsonb, aWriter, content);
         } else {
             throw new IllegalArgumentException(UNSUPPORTED + aResource.getClass().getSimpleName());
         }
@@ -103,8 +104,8 @@ final class ContentResources {
      * @return The specific resource
      * @throws IllegalArgumentException If the tree isn't a specific resource
      */
-    private static SpecificResource specificResourceFromTree(final JsonTree aNode) {
-        final Target target = JsonTrees.bind(ContentResourceFactory.JSONB, Target.class, aNode);
+    private static SpecificResource specificResourceFromTree(final Jsonb aJsonb, final JsonTree aNode) {
+        final Target target = JsonTrees.bind(aJsonb, Target.class, aNode);
 
         if (target instanceof final SpecificResource specificResource) {
             return specificResource;

@@ -1,22 +1,20 @@
 package info.freelibrary.iiif.presentation.v3.jsonb;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-
-
-import io.avaje.json.JsonAdapter;
-import io.avaje.json.JsonReader;
-import io.avaje.json.JsonReader.Token;
-import io.avaje.json.JsonWriter;
-import io.avaje.jsonb.Jsonb;
-
 import info.freelibrary.iiif.presentation.v3.ResourceTypes;
 import info.freelibrary.iiif.presentation.v3.annotation.SpecificResource;
 import info.freelibrary.iiif.presentation.v3.annotation.Target;
 import info.freelibrary.iiif.presentation.v3.properties.PartOf;
 import info.freelibrary.iiif.presentation.v3.properties.selectors.Selector;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
+import io.avaje.json.JsonAdapter;
+import io.avaje.json.JsonReader;
+import io.avaje.json.JsonReader.Token;
+import io.avaje.json.JsonWriter;
+import io.avaje.jsonb.Jsonb;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
 /**
  * A JSONB adapter for annotation targets.
@@ -29,6 +27,9 @@ public final class TargetAdapter implements JsonAdapter<Target> {
     /** The adapter for selectors. */
     private final JsonAdapter<Selector> mySelectorAdapter;
 
+    /** The avaje JSON configuration. */
+    private final Jsonb myJsonb;
+
     /**
      * Creates a target adapter.
      *
@@ -37,6 +38,7 @@ public final class TargetAdapter implements JsonAdapter<Target> {
     public TargetAdapter(final Jsonb aJsonb) {
         myPartOfAdapter = aJsonb.adapter(PartOf.class);
         mySelectorAdapter = aJsonb.adapter(Selector.class);
+        myJsonb = aJsonb;
     }
 
     @Override
@@ -172,7 +174,7 @@ public final class TargetAdapter implements JsonAdapter<Target> {
         aWriter.name(JsonKeys.TYPE);
         aWriter.value(ResourceTypes.SPECIFIC_RESOURCE);
         aWriter.name(JsonKeys.SOURCE);
-        ContentResources.write(aWriter, aResource.getSource());
+        ContentResources.write(myJsonb, aWriter, aResource.getSource());
         aResource.getSelector().ifPresent(selector -> {
             aWriter.name(JsonKeys.SELECTOR);
             mySelectorAdapter.toJson(aWriter, selector);
@@ -286,7 +288,7 @@ public final class TargetAdapter implements JsonAdapter<Target> {
                 throw new IllegalArgumentException("A SpecificResource target requires a source");
             }
 
-            final SpecificResource specificResource = new SpecificResource(TargetSources.read(mySource));
+            final SpecificResource specificResource = new SpecificResource(TargetSources.read(myJsonb, mySource));
 
             if (mySelector != null) {
                 specificResource.setSelector(mySelector);

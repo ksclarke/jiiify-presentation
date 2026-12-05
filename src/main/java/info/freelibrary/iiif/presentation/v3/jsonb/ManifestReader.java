@@ -56,7 +56,7 @@ final class ManifestReader {
      * @return The manifest
      * @throws IllegalArgumentException If the manifest has no ID or no label
      */
-    Manifest read(final JsonTree aNode) {
+    Manifest read(final Jsonb aJsonb, final JsonTree aNode) {
         final Manifest manifest = new Manifest(checkedID(aNode), label(aNode));
 
         applyContexts(manifest, aNode.get(JsonKeys.CONTEXT));
@@ -64,8 +64,8 @@ final class ManifestReader {
         applyStart(manifest, aNode.get(JsonKeys.START));
         applyNavigation(manifest, aNode);
         applyCanvases(manifest, aNode);
-        ContentLinks.applyLabelAndLinks(manifest, aNode, ManifestBehavior::fromLabel);
-        ContentBridged.applyProviders(manifest, aNode);
+        ContentLinks.applyLabelAndLinks(aJsonb, manifest, aNode, ManifestBehavior::fromLabel);
+        ContentBridged.applyProviders(aJsonb, manifest, aNode);
         applyStructures(manifest, aNode.get(STRUCTURES));
         applyServices(manifest, aNode.get(SERVICES));
         applyAnnotations(manifest, aNode.get(JsonKeys.ANNOTATIONS));
@@ -223,7 +223,7 @@ final class ManifestReader {
         }
 
         if (!services.isEmpty()) {
-            aManifest.setServiceDefinitions(services);
+            aManifest.setServices(services);
         }
     }
 

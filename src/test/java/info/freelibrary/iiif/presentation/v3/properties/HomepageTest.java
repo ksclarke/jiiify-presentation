@@ -1,32 +1,31 @@
 
 package info.freelibrary.iiif.presentation.v3.properties;
 
-import static info.freelibrary.iiif.presentation.v3.utils.TestUtils.format;
 import static info.freelibrary.iiif.presentation.v3.utils.TestUtils.toJson;
 import static org.junit.Assert.assertEquals;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import info.freelibrary.iiif.presentation.v3.Manifest;
+import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
+import info.freelibrary.iiif.presentation.v3.utils.JSON;
+import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
+import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
+import info.freelibrary.json.Json;
+import info.freelibrary.json.JsonArray;
+import info.freelibrary.json.JsonObject;
+import info.freelibrary.json.JsonReader;
+import info.freelibrary.json.PrettyWriter;
+import info.freelibrary.util.StringUtils;
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.rules.TestName;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.util.Arrays;
 import java.util.List;
-
-import info.freelibrary.json.Json;
-import info.freelibrary.json.JsonArray;
-import info.freelibrary.json.JsonObject;
-import info.freelibrary.json.JsonReader;
-import info.freelibrary.json.PrettyWriter;
-import org.junit.Before;
-import org.junit.Test;
-
-import com.fasterxml.jackson.core.type.TypeReference;
-
-import info.freelibrary.util.StringUtils;
-
-import info.freelibrary.iiif.presentation.v3.Manifest;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
-import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
 
 /**
  * A homepage test.
@@ -62,6 +61,10 @@ public class HomepageTest {
 
     /** A test ID. */
     private static final String TEST_URI_2 = "https://example.com/info2/";
+
+    /** A test name. */
+    @Rule
+    public final TestName myTestName = new TestName();
 
     /** The test manifest. */
     private Manifest myManifest;
@@ -192,9 +195,10 @@ public class HomepageTest {
     @Test
     public final void testToFromString() throws IOException {
         final String expected = getTestFixture();
-        final String found = JSON.readValue(expected, Homepage.class).toString();
+        final Homepage homepage = IIIFJsonb.standard().type(Homepage.class).fromJson(expected);
+        final String found = IIIFJsonb.standard().type(Homepage.class).toJson(homepage);
 
-        assertEquals(expected, found);
+        TestUtils.assertEquals(myTestName, expected, found);
     }
 
     /**
@@ -226,10 +230,10 @@ public class HomepageTest {
      * @throws IOException If there is trouble reading the homepage file or serializing the constructed homepage(s)
      */
     private void checkSerialization(final File aExpected) throws IOException {
-        final String expected = format(StringUtils.read(aExpected));
-        final String found = format(toJson(JsonKeys.HOMEPAGE, myManifest.getHomepages(), true));
+        final String expected = StringUtils.read(aExpected);
+        final String found = toJson(JsonKeys.HOMEPAGE, myManifest.getHomepages(), true);
 
-        assertEquals(expected, found);
+        TestUtils.assertEquals(myTestName, expected, found);
     }
 
     /**

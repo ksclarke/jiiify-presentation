@@ -1,21 +1,10 @@
 
 package info.freelibrary.iiif.presentation.v3.content;
 
-import static info.freelibrary.iiif.presentation.v3.utils.TestUtils.format;
-import static info.freelibrary.util.Constants.EMPTY;
+import static info.freelibrary.util.Constants.*;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
-
-import java.io.File;
-import java.io.IOException;
-import java.util.List;
-import java.util.UUID;
-
-import org.junit.Before;
-import org.junit.Test;
-
-import info.freelibrary.util.StringUtils;
 
 import info.freelibrary.iiif.presentation.v3.Manifest;
 import info.freelibrary.iiif.presentation.v3.properties.Behavior;
@@ -24,6 +13,17 @@ import info.freelibrary.iiif.presentation.v3.properties.behaviors.CanvasBehavior
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.InvalidBehaviorException;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.ResourceBehavior;
 import info.freelibrary.iiif.presentation.v3.utils.JSON;
+import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
+import info.freelibrary.util.StringUtils;
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.rules.TestName;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.List;
+import java.util.UUID;
 
 /**
  * Tests video content.
@@ -32,6 +32,10 @@ public class VideoContentTest {
 
     /** A ID prefix for testing. */
     private static final String HTTPS = "https://";
+
+    /** A test name for the running test. */
+    @Rule
+    public TestName myTestName = new TestName();
 
     /** The test ID. */
     private String myID;
@@ -51,14 +55,14 @@ public class VideoContentTest {
      */
     @Test
     public final void testFixture0003() throws IOException {
-        final String expected = format(StringUtils.read(new File("src/test/resources/fixtures/0003-mvm-video.json")));
+        final String expected = StringUtils.read(new File("src/test/resources/fixtures/0003-mvm-video.json"));
         final String found = JSON.readValue(expected, Manifest.class).toString();
 
-        assertEquals(expected, format(found));
+        TestUtils.assertEquals(myTestName, expected, found);
     }
 
     /**
-     * Tests {@link NavigableResource#equals(Object) NavigableResource}.
+     * Tests {@link info.freelibrary.iiif.presentation.v3.NavigableResource#equals(Object) NavigableResource}.
      */
     @Test
     public final void testNavigableResourceEqualsHashCode() {
@@ -70,7 +74,7 @@ public class VideoContentTest {
     }
 
     /**
-     * Tests {@link NavigableResource#equals(Object) NavigableResource}.
+     * Tests {@link info.freelibrary.iiif.presentation.v3.NavigableResource#equals(Object) NavigableResource}.
      */
     @Test
     public final void testNavigableResourceEqualsHashCodeNot() {
@@ -81,7 +85,7 @@ public class VideoContentTest {
     }
 
     /**
-     * Tests {@link NavigableResource#equals(Object) NavigableResource}.
+     * Tests {@link info.freelibrary.iiif.presentation.v3.NavigableResource#equals(Object) NavigableResource}.
      */
     @Test
     public final void testNavigableResourceEqualsNull() {
@@ -90,7 +94,7 @@ public class VideoContentTest {
     }
 
     /**
-     * Tests {@link NavigableResource#equals(Object) NavigableResource}.
+     * Tests {@link info.freelibrary.iiif.presentation.v3.NavigableResource#equals(Object) NavigableResource}.
      */
     @Test
     public final void testNavigableResourceEqualsSame() {
@@ -102,7 +106,7 @@ public class VideoContentTest {
     }
 
     /**
-     * Tests {@link NavigableResource#equals(Object) NavigableResource}.
+     * Tests {@link info.freelibrary.iiif.presentation.v3.NavigableResource#equals(Object) NavigableResource}.
      */
     @Test
     public final void testNavigableResourceEqualsSameNot() {
@@ -113,7 +117,7 @@ public class VideoContentTest {
     }
 
     /**
-     * Tests {@link NavigableResource#equals(Object) NavigableResource}.
+     * Tests {@link info.freelibrary.iiif.presentation.v3.NavigableResource#equals(Object) NavigableResource}.
      */
     @Test
     public final void testNavigableResourceEqualsSameObject() {
@@ -122,7 +126,7 @@ public class VideoContentTest {
     }
 
     /**
-     * Tests {@link NavigableResource#equals(Object) NavigableResource}.
+     * Tests {@link info.freelibrary.iiif.presentation.v3.NavigableResource#equals(Object) NavigableResource}.
      */
     @Test
     @SuppressWarnings("unlikely-arg-type")

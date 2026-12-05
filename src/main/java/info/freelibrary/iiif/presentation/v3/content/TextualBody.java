@@ -1,7 +1,7 @@
 
 package info.freelibrary.iiif.presentation.v3.content;
 
-import static info.freelibrary.util.Constants.EMPTY;
+import static info.freelibrary.util.Constants.*;
 
 import com.fasterxml.jackson.annotation.JsonGetter;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -9,20 +9,18 @@ import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.annotation.JsonSetter;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import info.freelibrary.iiif.presentation.v3.ResourceTypes;
 import info.freelibrary.iiif.presentation.v3.annotation.Purpose;
 import info.freelibrary.iiif.presentation.v3.id.SkolemIriFactory;
 import info.freelibrary.iiif.presentation.v3.id.UriUtils;
+import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.properties.MediaType;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.iiif.presentation.v3.utils.json.MediaTypeDeserializer;
 import info.freelibrary.iiif.presentation.v3.utils.json.MediaTypeKeySerializer;
 import info.freelibrary.iiif.presentation.v3.utils.json.MediaTypeSerializer;
-import info.freelibrary.util.I18nRuntimeException;
 import info.freelibrary.util.warnings.PMD;
 
 import java.util.Locale;
@@ -243,11 +241,7 @@ public class TextualBody implements ContentResource {
      */
     @Override
     public String toString() {
-        try {
-            return JSON.getWriter(TextualBody.class).writeValueAsString(this);
-        } catch (final JsonProcessingException details) {
-            throw new I18nRuntimeException(details);
-        }
+        return IIIFJsonb.standard().toJsonPretty(this);
     }
 
     /**

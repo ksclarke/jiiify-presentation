@@ -2,7 +2,6 @@
 package info.freelibrary.iiif.presentation.v3.annotation;
 
 import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import info.freelibrary.iiif.presentation.v3.Annotation;
@@ -11,6 +10,7 @@ import info.freelibrary.iiif.presentation.v3.ContextList;
 import info.freelibrary.iiif.presentation.v3.Manifest;
 import info.freelibrary.iiif.presentation.v3.content.ContentResource;
 import info.freelibrary.iiif.presentation.v3.id.UriUtils;
+import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.properties.Label;
 import info.freelibrary.iiif.presentation.v3.properties.TimeMode;
 import info.freelibrary.iiif.presentation.v3.properties.selectors.MediaFragmentSelector;
@@ -18,7 +18,6 @@ import info.freelibrary.iiif.presentation.v3.utils.JSON;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.iiif.presentation.v3.utils.json.WebAnnotationDeserializer;
 import info.freelibrary.iiif.presentation.v3.utils.json.WebAnnotationSerializer;
-import info.freelibrary.util.I18nRuntimeException;
 import info.freelibrary.util.ListUtils;
 
 import java.net.URI;
@@ -415,12 +414,11 @@ public class WebAnnotation implements Annotation<WebAnnotation> {
      */
     @Override
     public String toString() {
-        try {
-            final boolean useURIs = Boolean.parseBoolean(System.getenv(JSON.URI_LINKS));
-            return JSON.getWriter(WebAnnotation.class).withAttribute(JSON.URI_LINKS, useURIs).writeValueAsString(this);
-        } catch (final JsonProcessingException details) {
-            throw new I18nRuntimeException(details);
+        if (Boolean.parseBoolean(System.getenv(JSON.URI_LINKS))) {
+            return IIIFJsonb.uriLinks().toJsonPretty(this);
         }
+
+        return IIIFJsonb.standard().toJsonPretty(this);
     }
 
     /**

@@ -1,9 +1,10 @@
 {
   "@context" : "http://iiif.io/api/presentation/3/context.json",
-  "id" : "6e8ee416-c864-4cbe-8af7-770ed674e9d9",
+  "id" : "https://6e8ee416-c864-4cbe-8af7-770ed674e9d9.com",
   "type" : "Collection",
+  "label" : { "en": ["The label"] },
   "accompanyingCanvas" : {
-    "id" : "49dc75e6-81a6-4e30-b820-9b6f43c3b8a5",
+    "id" : "https://49dc75e6-81a6-4e30-b820-9b6f43c3b8a5.com",
     "type" : "Canvas"
   }
 }

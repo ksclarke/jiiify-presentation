@@ -1,9 +1,5 @@
 package info.freelibrary.iiif.presentation.v3.jsonb;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-
 import info.freelibrary.iiif.presentation.v3.ResourceTypes;
 import info.freelibrary.iiif.presentation.v3.annotation.SpecificResource;
 import info.freelibrary.iiif.presentation.v3.content.CanvasContent;
@@ -17,6 +13,11 @@ import info.freelibrary.iiif.presentation.v3.content.TextContent;
 import info.freelibrary.iiif.presentation.v3.content.TextualBody;
 import info.freelibrary.iiif.presentation.v3.content.VideoContent;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
+import io.avaje.jsonb.Jsonb;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Reads annotation bodies from a tree, following the rules of the annotation deserializers.
@@ -48,7 +49,7 @@ final class AnnotationBodies {
      * @param aNode The body node, which may be {@code null}
      * @return The body resources, where {@code null} marks an {@code rdf:nil} entry
      */
-    static List<ContentResource<?>> read(final JsonTree aNode) {
+    static List<ContentResource<?>> read(final Jsonb aJsonb, final JsonTree aNode) {
         final List<ContentResource<?>> resources = new ArrayList<>();
 
         if (aNode == null) {
@@ -60,11 +61,11 @@ final class AnnotationBodies {
         } else if (aNode.isTextual()) {
             resources.add(new OtherContent(aNode.toString()));
         } else if (aNode.has(JsonKeys.ITEMS)) {
-            aNode.get(JsonKeys.ITEMS).forEach(item -> resources.add(readItem(item)));
+            aNode.get(JsonKeys.ITEMS).forEach(item -> resources.add(readItem(aJsonb, item)));
         } else if (aNode.isArray()) {
-            aNode.forEach(item -> resources.add(readItem(item)));
+            aNode.forEach(item -> resources.add(readItem(aJsonb, item)));
         } else if (aNode.isObject()) {
-            resources.add(readItem(aNode));
+            resources.add(readItem(aJsonb, aNode));
         }
 
         return resources;
@@ -92,12 +93,12 @@ final class AnnotationBodies {
      * @param aNode The item node
      * @return The resource, or {@code null} for {@code rdf:nil}
      */
-    private static ContentResource<?> readItem(final JsonTree aNode) {
+    private static ContentResource<?> readItem(final Jsonb aJsonb, final JsonTree aNode) {
         if (isNil(aNode)) {
             return null;
         }
 
-        return readResource(aNode.path(JsonKeys.TYPE).asText(), aNode);
+        return readResource(aJsonb, aNode.path(JsonKeys.TYPE).asText(), aNode);
     }
 
     /**
@@ -117,13 +118,13 @@ final class AnnotationBodies {
      * @param aNode The resource node
      * @return The content resource
      */
-    private static ContentResource<?> readResource(final String aType, final JsonTree aNode) {
+    private static ContentResource<?> readResource(final Jsonb aJsonb, final String aType, final JsonTree aNode) {
         final Class<?> type = CONTENT_CLASSES.get(aType);
 
         if (type == null) {
             return new OtherContent(aNode.toString());
         }
 
-        return ContentResources.fromTree(aNode, type);
+        return ContentResources.fromTree(aJsonb, aNode, type);
     }
 }

@@ -2,7 +2,7 @@
 package info.freelibrary.iiif.presentation.v3;
 
 import static info.freelibrary.iiif.presentation.v3.utils.TestUtils.format;
-import static info.freelibrary.util.Constants.SLASH;
+import static info.freelibrary.util.Constants.*;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
@@ -28,7 +28,9 @@ import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
 import info.freelibrary.util.Constants;
 import info.freelibrary.util.StringUtils;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TestName;
 
 import java.io.File;
 import java.io.IOException;
@@ -44,50 +46,32 @@ import java.util.stream.Stream;
  */
 public class ManifestTest extends AbstractTest {
 
-    /**
-     * An encoded test ID.
-     */
+    /** An encoded test ID. */
     private static final String ENCODED_MANIFEST_THUMBNAIL_ARK = "ark:%2F21198%2Fz1d79t3q";
 
-    /**
-     * A test height.
-     */
+    /** A test height. */
     private static final int HEIGHT = 8176;
 
-    /**
-     * A constant for the HTTPS protocol.
-     */
+    /** A constant for the HTTPS protocol. */
     private static final String HTTPS = "https://";
 
-    /**
-     * A test manifest ID.
-     */
+    /** A test manifest ID. */
     private static final String MANIFEST_ID = "ark:%2F21198%2Fz1960050";
 
-    /**
-     * A fake IIIF server.
-     */
+    /** A fake IIIF server. */
     private static final String MANIFEST_SERVER = "https://sinai-images.library.ucla.edu/iiif/";
 
-    /**
-     * A test thumbnail path.
-     */
+    /** A test thumbnail path. */
     private static final String MANIFEST_THUMBNAIL_PATH = "/0,1022,6132,6132/150,150/0/default.jpg";
 
-    /**
-     * A test manifest thumbnail URI.
-     */
+    /** A test manifest thumbnail URI. */
     private static final String MANIFEST_THUMBNAIL_URI =
             MANIFEST_SERVER + ENCODED_MANIFEST_THUMBNAIL_ARK + MANIFEST_THUMBNAIL_PATH;
 
-    /**
-     * A test manifest URI.
-     */
+    /** A test manifest URI. */
     private static final String MANIFEST_URI = MANIFEST_SERVER + MANIFEST_ID + "/manifest";
 
-    /**
-     * A test list of metadata pairs.
-     */
+    /** A test list of metadata pairs. */
     private static final List<String[]> METADATA_PAIRS = Stream.of( //
             new String[] { "Title", "Georgian NF Fragment 68a" }, //
             new String[] { "Extent", "1 f" }, //
@@ -128,25 +112,21 @@ public class ManifestTest extends AbstractTest {
             new String[] { "GeoNF-frg68a_001v_K-64-002_KTK_sharpie_WBUVUVP-MB780IR", "ark:%2F21198%2Fz1vx0z84" },
             new String[] { "GeoNF-frg68a_001v_K-64-002_KTK_txratio_TX940IR-MB940IR", "ark:%2F21198%2Fz1mg8563" });
 
-    /**
-     * A test fixture.
-     */
+    /** A test fixture. */
     private static final String SINAI_JSON = new File(TestUtils.TEST_DIR, "z1960050.json").getAbsolutePath();
 
-    /**
-     * A test width.
-     */
+    /** A test width. */
     private static final int WIDTH = 6132;
 
-    /**
-     * The test manifest.
-     */
-    private Manifest myManifest;
+    /** A minter to use in testing. */
+    private final Minter myMinter = MinterFactory.getMinter(HTTPS + UUID.randomUUID());
 
-    /**
-     * A minter to use in testing.
-     */
-    private final Minter myMinter = MinterFactory.getMinter(HTTPS + UUID.randomUUID().toString());
+    /** A test name for the running test. */
+    @Rule
+    public TestName myTestName = new TestName();
+
+    /** The test manifest. */
+    private Manifest myManifest;
 
     /**
      * Sets up the manifest testing environment.
@@ -335,7 +315,7 @@ public class ManifestTest extends AbstractTest {
         final String expected = format(StringUtils.read(new File(SINAI_JSON)));
         final String found = JSON.readValue(expected, Manifest.class).toString();
 
-        assertEquals(expected, format(found));
+        TestUtils.assertEquals(myTestName, expected, format(found));
     }
 
     /**
@@ -492,7 +472,9 @@ public class ManifestTest extends AbstractTest {
      */
     @Test
     public void testToString() throws IOException {
-        assertEquals(format(StringUtils.read(new File(SINAI_JSON))), format(myManifest.toString()));
-    }
+        final String expected = format(StringUtils.read(new File(SINAI_JSON)));
+        final String actual = format(myManifest.toString());
 
+        TestUtils.assertEquals(myTestName, expected, actual);
+    }
 }

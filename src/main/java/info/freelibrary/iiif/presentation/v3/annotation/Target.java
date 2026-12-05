@@ -1,7 +1,6 @@
 
 package info.freelibrary.iiif.presentation.v3.annotation;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import info.freelibrary.iiif.presentation.v3.CanvasResource;
@@ -9,12 +8,12 @@ import info.freelibrary.iiif.presentation.v3.Manifest;
 import info.freelibrary.iiif.presentation.v3.Range;
 import info.freelibrary.iiif.presentation.v3.Resource;
 import info.freelibrary.iiif.presentation.v3.ResourceTypes;
+import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.properties.PartOf;
 import info.freelibrary.iiif.presentation.v3.utils.JSON;
 import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
 import info.freelibrary.iiif.presentation.v3.utils.json.AnnotationTargetDeserializer;
 import info.freelibrary.iiif.presentation.v3.utils.json.AnnotationTargetSerializer;
-import info.freelibrary.util.I18nRuntimeException;
 import info.freelibrary.util.Logger;
 import info.freelibrary.util.LoggerFactory;
 
@@ -347,11 +346,10 @@ public sealed class Target permits SpecificResource {
      */
     @Override
     public String toString() {
-        try {
-            final boolean useURIs = Boolean.parseBoolean(System.getenv(JSON.URI_LINKS));
-            return JSON.getWriter(this.getClass()).withAttribute(JSON.URI_LINKS, useURIs).writeValueAsString(this);
-        } catch (final JsonProcessingException details) {
-            throw new I18nRuntimeException(details);
+        if (Boolean.parseBoolean(System.getenv(JSON.URI_LINKS))) {
+            return IIIFJsonb.uriLinks().toJsonPretty(this);
         }
+
+        return IIIFJsonb.standard().toJsonPretty(this);
     }
 }

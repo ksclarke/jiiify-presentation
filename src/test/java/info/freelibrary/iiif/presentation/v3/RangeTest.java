@@ -7,11 +7,13 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import info.freelibrary.iiif.presentation.v3.annotation.SpecificResource;
 import info.freelibrary.iiif.presentation.v3.id.Minter;
 import info.freelibrary.iiif.presentation.v3.id.MinterFactory;
+import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.properties.Label;
 import info.freelibrary.iiif.presentation.v3.properties.NavDate;
 import info.freelibrary.iiif.presentation.v3.properties.Start;
@@ -22,10 +24,13 @@ import info.freelibrary.iiif.presentation.v3.properties.behaviors.RangeBehavior;
 import info.freelibrary.iiif.presentation.v3.properties.selectors.AudioContentSelector;
 import info.freelibrary.iiif.presentation.v3.utils.JSON;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
+import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
 import info.freelibrary.util.Constants;
 import info.freelibrary.util.I18nRuntimeException;
 import info.freelibrary.util.StringUtils;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TestName;
 
 import java.io.File;
 import java.io.IOException;
@@ -40,39 +45,25 @@ import java.util.regex.Pattern;
  */
 public class RangeTest extends AbstractTest {
 
-    /**
-     * JSON representing a canvas item.
-     */
+    /** JSON representing a canvas item. */
     private static final String CANVAS_ITEM_JSON;
 
-    /**
-     * JSON representing a canvas' items.
-     */
+    /** JSON representing a canvas' items. */
     private static final String CANVAS_ITEMS_JSON;
 
-    /**
-     * An HTTPS protocol constant.
-     */
+    /** An HTTPS protocol constant. */
     private static final String HTTPS = "https://";
 
-    /**
-     * A test label.
-     */
+    /** A test label. */
     private static final String LABEL = "Test Label";
 
-    /**
-     * A range pattern for IDs.
-     */
+    /** A range pattern for IDs. */
     private static final String NOID_PATTERN = "/range-[a-z0-9]{4}";
 
-    /**
-     * JSON representing a range item.
-     */
+    /** JSON representing a range item. */
     private static final String RANGE_ITEM_JSON;
 
-    /**
-     * JSON representing a specific resource item.
-     */
+    /** JSON representing a specific resource item. */
     private static final String SPECIFIC_RESOURCE_ITEM_JSON;
 
     static {
@@ -91,6 +82,10 @@ public class RangeTest extends AbstractTest {
         }
     }
 
+    /** The name of the test being run. */
+    @Rule
+    public final TestName myTestName = new TestName();
+
     /**
      * Tests round-tripping test fixture 0024.
      *
@@ -101,7 +96,7 @@ public class RangeTest extends AbstractTest {
         final String expected = StringUtils.read(new File("src/test/resources/fixtures/0024-book-4-toc.json"));
         final String found = JSON.readValue(expected, Manifest.class).toString();
 
-        assertEquals(format(expected), format(found));
+        TestUtils.assertEquals(myTestName, expected, found);
     }
 
     /**
@@ -109,7 +104,10 @@ public class RangeTest extends AbstractTest {
      */
     @Test
     public void testFromStringCanvasArray() {
-        assertEquals(CANVAS_ITEMS_JSON, JSON.readValue(CANVAS_ITEMS_JSON, Range.class).toString());
+        final Range range = IIIFJsonb.standard().type(Range.class).fromJson(CANVAS_ITEMS_JSON);
+        final String found = IIIFJsonb.standard().type(Range.class).toJson(range);
+
+        TestUtils.assertEquals(myTestName, CANVAS_ITEMS_JSON, found);
     }
 
     /**
@@ -117,7 +115,10 @@ public class RangeTest extends AbstractTest {
      */
     @Test
     public void testFromStringCanvasRef() {
-        assertEquals(CANVAS_ITEM_JSON, JSON.readValue(CANVAS_ITEM_JSON, Range.class).toString());
+        final Range range = IIIFJsonb.standard().type(Range.class).fromJson(CANVAS_ITEM_JSON);
+        final String found = IIIFJsonb.standard().type(Range.class).toJson(range);
+
+        TestUtils.assertEquals(myTestName, CANVAS_ITEM_JSON, found);
     }
 
     /**
@@ -125,15 +126,21 @@ public class RangeTest extends AbstractTest {
      */
     @Test
     public void testFromStringRange() {
-        assertEquals(RANGE_ITEM_JSON, JSON.readValue(RANGE_ITEM_JSON, Range.class).toString());
+        final Range range = IIIFJsonb.standard().type(Range.class).fromJson(RANGE_ITEM_JSON);
+        final String found = IIIFJsonb.standard().type(Range.class).toJson(range);
+
+        TestUtils.assertEquals(myTestName, RANGE_ITEM_JSON, found);
     }
 
     /**
      * Tests reading using {@link JSON}.
      */
     @Test
-    public void testFromStringSpecificResource() {
-        assertEquals(SPECIFIC_RESOURCE_ITEM_JSON, JSON.readValue(SPECIFIC_RESOURCE_ITEM_JSON, Range.class).toString());
+    public void testFromStringSpecificResource() throws IOException {
+        final Range range = IIIFJsonb.standard().type(Range.class).fromJson(SPECIFIC_RESOURCE_ITEM_JSON);
+        final String found = IIIFJsonb.standard().type(Range.class).toJson(range);
+
+        TestUtils.assertEquals(myTestName, SPECIFIC_RESOURCE_ITEM_JSON, found);
     }
 
     /**
@@ -379,7 +386,8 @@ public class RangeTest extends AbstractTest {
      */
     @Test
     public void testToJSON() {
-        assertEquals(RANGE_ITEM_JSON, getRange().setItems(List.of(new Range.Item(getSubRange()))).toString());
+        final String found = getRange().setItems(List.of(new Range.Item(getSubRange()))).toString();
+        TestUtils.assertEquals(myTestName, RANGE_ITEM_JSON, found);
     }
 
     /**
@@ -387,7 +395,8 @@ public class RangeTest extends AbstractTest {
      */
     @Test
     public void testToString() {
-        assertEquals(RANGE_ITEM_JSON, getRange().setItems(List.of(new Range.Item(getSubRange()))).toString());
+        final String found = getRange().setItems(List.of(new Range.Item(getSubRange()))).toString();
+        TestUtils.assertEquals(myTestName, RANGE_ITEM_JSON, found);
     }
 
     /**

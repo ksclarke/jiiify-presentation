@@ -1,10 +1,6 @@
 package info.freelibrary.iiif.presentation.v3.jsonb;
 
-import java.net.URI;
-import java.util.List;
-
-import io.avaje.json.JsonWriter;
-import io.avaje.jsonb.Jsonb;
+import static info.freelibrary.iiif.presentation.v3.utils.JsonKeys.SERVICE;
 
 import info.freelibrary.iiif.presentation.v3.AccompanyingCanvas;
 import info.freelibrary.iiif.presentation.v3.AnnotationPage;
@@ -17,6 +13,11 @@ import info.freelibrary.iiif.presentation.v3.Service;
 import info.freelibrary.iiif.presentation.v3.annotation.WebAnnotation;
 import info.freelibrary.iiif.presentation.v3.properties.Start;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
+import io.avaje.json.JsonWriter;
+import io.avaje.jsonb.Jsonb;
+
+import java.net.URI;
+import java.util.List;
 
 /**
  * Writes a manifest in Jackson's field order, using only the public model API. Ranges and navigation place are still
@@ -54,8 +55,8 @@ final class ManifestWriter {
      * @param aWriter The JSON writer
      * @param aManifest The manifest
      */
-    void write(final JsonWriter aWriter, final Manifest aManifest) {
-        writeManifest(aWriter, aManifest, true);
+    void write(final Jsonb aJsonb, final JsonWriter aWriter, final Manifest aManifest) {
+        writeManifest(aJsonb, aWriter, aManifest, true);
     }
 
     /**
@@ -64,18 +65,19 @@ final class ManifestWriter {
      * @param aWriter The JSON writer
      * @param aManifest The manifest
      */
-    void writeEmbedded(final JsonWriter aWriter, final Manifest aManifest) {
-        writeManifest(aWriter, aManifest, false);
+    void writeEmbedded(final Jsonb aJsonb, final JsonWriter aWriter, final Manifest aManifest) {
+        writeManifest(aJsonb, aWriter, aManifest, false);
     }
 
     /**
      * Writes a manifest, optionally with its contexts.
      *
+     * @param aJsonb The JSON binding
      * @param aWriter The JSON writer
      * @param aManifest The manifest
      * @param aWithContext Whether to write the manifest's contexts
      */
-    private void writeManifest(final JsonWriter aWriter, final Manifest aManifest, final boolean aWithContext) {
+    private void writeManifest(final Jsonb aJsonb, final JsonWriter aWriter, final Manifest aManifest, final boolean aWithContext) {
         aWriter.beginObject();
 
         if (aWithContext) {
@@ -86,8 +88,8 @@ final class ManifestWriter {
         aWriter.value(aManifest.getID());
         aWriter.name(JsonKeys.TYPE);
         aWriter.value(ResourceTypes.MANIFEST);
-        ContentResourceWriter.writeLabelAndLinks(aWriter, aManifest);
-        ContentResourceWriter.writeProviders(aWriter, aManifest);
+        ContentResourceWriter.writeLabelAndLinks(aJsonb, aWriter, aManifest);
+        ContentResourceWriter.writeProviders(aJsonb, aWriter, aManifest);
         writeStart(aWriter, aManifest);
         writeDirection(aWriter, aManifest);
         writeNavigation(aWriter, aManifest);
@@ -222,6 +224,17 @@ final class ManifestWriter {
      * @param aManifest The manifest
      */
     private static void writeServices(final JsonWriter aWriter, final Manifest aManifest) {
+        if (!aManifest.getServices().isEmpty()) {
+            aWriter.name(SERVICE);
+            aWriter.beginArray();
+
+            for (final Service service : aManifest.getServices()) {
+                ServiceWriter.write(aWriter, service);
+            }
+
+            aWriter.endArray();
+        }
+
         if (!aManifest.getServiceDefinitions().isEmpty()) {
             aWriter.name(SERVICES);
             aWriter.beginArray();

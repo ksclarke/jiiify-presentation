@@ -8,6 +8,7 @@ import info.freelibrary.iiif.presentation.v3.content.AbstractContentResource;
 import info.freelibrary.iiif.presentation.v3.properties.Provider;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.util.warnings.JDK;
+import io.avaje.jsonb.Jsonb;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,15 +32,15 @@ final class ContentBridged {
      * @param aNode The resource tree
      */
     @SuppressWarnings({ JDK.UNCHECKED })
-    static void apply(final AbstractResource<?> aResource, final JsonTree aNode) {
+    static void apply(final Jsonb aJsonb, final AbstractResource<?> aResource, final JsonTree aNode) {
         final List<Service> services = new ArrayList<>();
         final List<AnnotationPage<WebAnnotation>> pages = new ArrayList<>();
 
-        applyProviders(aResource, aNode);
+        applyProviders(aJsonb, aResource, aNode);
         ContentResourceFactory.elements(aNode.get(JsonKeys.SERVICE)).forEach(item -> services.add(
                 ServiceAdapter.fromTree(item)));
         ContentResourceFactory.elements(aNode.get(JsonKeys.ANNOTATIONS)).forEach(item -> pages.add(
-                JsonTrees.bind(ContentResourceFactory.JSONB, AnnotationPage.class, item)));
+                JsonTrees.bind(aJsonb, AnnotationPage.class, item)));
 
         if (!services.isEmpty()) {
             aResource.setServices(services);
@@ -56,11 +57,11 @@ final class ContentBridged {
      * @param aResource The resource
      * @param aNode The resource tree
      */
-    static void applyProviders(final AbstractResource<?> aResource, final JsonTree aNode) {
+    static void applyProviders(final Jsonb aJsonb, final AbstractResource<?> aResource, final JsonTree aNode) {
         final List<Provider> providers = new ArrayList<>();
 
         ContentResourceFactory.elements(aNode.get(JsonKeys.PROVIDER)).forEach(item -> providers.add(
-                JsonTrees.bind(ContentResourceFactory.JSONB, Provider.class, item)));
+                JsonTrees.bind(aJsonb, Provider.class, item)));
 
         if (!providers.isEmpty()) {
             aResource.setProviders(providers);

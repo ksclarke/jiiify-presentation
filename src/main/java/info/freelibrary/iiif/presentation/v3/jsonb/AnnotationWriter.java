@@ -1,12 +1,5 @@
 package info.freelibrary.iiif.presentation.v3.jsonb;
 
-import java.net.URI;
-import java.util.List;
-
-import io.avaje.json.JsonAdapter;
-import io.avaje.json.JsonWriter;
-import io.avaje.jsonb.Jsonb;
-
 import info.freelibrary.iiif.presentation.v3.Annotation;
 import info.freelibrary.iiif.presentation.v3.ResourceTypes;
 import info.freelibrary.iiif.presentation.v3.annotation.ContentStateAnnotation;
@@ -21,6 +14,12 @@ import info.freelibrary.iiif.presentation.v3.properties.SeeAlso;
 import info.freelibrary.iiif.presentation.v3.properties.TextGranularity;
 import info.freelibrary.iiif.presentation.v3.properties.TimeMode;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
+import io.avaje.json.JsonAdapter;
+import io.avaje.json.JsonWriter;
+import io.avaje.jsonb.Jsonb;
+
+import java.net.URI;
+import java.util.List;
 
 /**
  * Writes annotations in the same field order as the Jackson annotation serializers.
@@ -54,7 +53,7 @@ final class AnnotationWriter {
         } else if (aAnnotation instanceof SupplementingAnnotation supplementing) {
             writeSupplementing(aWriter, supplementing, aJsonb, aTargetAdapter);
         } else if (aAnnotation instanceof WebAnnotation web) {
-            writeWeb(aWriter, web, aTargetAdapter);
+            writeWeb(aJsonb, aWriter, web, aTargetAdapter);
         }
 
         aWriter.endObject();
@@ -75,7 +74,7 @@ final class AnnotationWriter {
         writeTimeMode(aWriter, aPainting.getTimeMode().orElse(null));
         writeStylesheet(aWriter, aPainting.getStylesheet().orElse(null), aJsonb);
         writeLabel(aWriter, aPainting.getLabel().orElse(null));
-        writeBody(aWriter, aPainting.getBody(), aPainting.bodyHasChoice(), aPainting.getBodyID().orElse(null));
+        writeBody(aJsonb, aWriter, aPainting.getBody(), aPainting.bodyHasChoice(), aPainting.getBodyID().orElse(null));
 
         if (!aPainting.getSeeAlsoRefs().isEmpty()) {
             aWriter.name(JsonKeys.SEE_ALSO);
@@ -112,7 +111,7 @@ final class AnnotationWriter {
 
         writeMotivation(aWriter, aSupplementing.getMotivation().orElse(null));
         writeLabel(aWriter, aSupplementing.getLabel().orElse(null));
-        writeBody(aWriter, aSupplementing.getBody(), aSupplementing.bodyHasChoice(), null);
+        writeBody(aJsonb, aWriter, aSupplementing.getBody(), aSupplementing.bodyHasChoice(), null);
         writeTargets(aWriter, aSupplementing.getTargets(), aTargetAdapter);
         writeTimeMode(aWriter, aSupplementing.getTimeMode().orElse(null));
     }
@@ -124,7 +123,7 @@ final class AnnotationWriter {
      * @param aWeb The web annotation
      * @param aTargetAdapter The adapter for targets
      */
-    private static void writeWeb(final JsonWriter aWriter, final WebAnnotation aWeb,
+    private static void writeWeb(final Jsonb aJsonb, final JsonWriter aWriter, final WebAnnotation aWeb,
             final JsonAdapter<Target> aTargetAdapter) {
         if (aWeb instanceof ContentStateAnnotation contentState) {
             writeContexts(aWriter, contentState.getContexts());
@@ -134,7 +133,7 @@ final class AnnotationWriter {
         writeMotivation(aWriter, aWeb.getMotivation().orElse(null));
         writeWebStylesheet(aWriter, aWeb.getStylesheet().orElse(null));
         writeLabel(aWriter, aWeb.getLabel().orElse(null));
-        writeBody(aWriter, aWeb.getBody(), aWeb.bodyHasChoice(), null);
+        writeBody(aJsonb, aWriter, aWeb.getBody(), aWeb.bodyHasChoice(), null);
         writeTargets(aWriter, aWeb.getTargets(), aTargetAdapter);
         writeTimeMode(aWriter, aWeb.getTimeMode().orElse(null));
     }
@@ -248,7 +247,7 @@ final class AnnotationWriter {
      * @param aChoice Whether the resources form a Choice
      * @param aBodyID The Choice ID, which may be {@code null}
      */
-    private static void writeBody(final JsonWriter aWriter, final List<ContentResource<?>> aResources,
+    private static void writeBody(final Jsonb aJsonb, final JsonWriter aWriter, final List<ContentResource<?>> aResources,
             final boolean aChoice, final String aBodyID) {
         if (aResources.isEmpty()) {
             return;
@@ -257,7 +256,7 @@ final class AnnotationWriter {
         aWriter.name(JsonKeys.BODY);
 
         if (aResources.size() == SINGLE_VALUE) {
-            writeResource(aWriter, aResources.getFirst());
+            writeResource(aJsonb, aWriter, aResources.getFirst());
         } else if (aChoice) {
             aWriter.beginObject();
 
@@ -270,12 +269,12 @@ final class AnnotationWriter {
             aWriter.value(ResourceTypes.CHOICE);
             aWriter.name(JsonKeys.ITEMS);
             aWriter.beginArray();
-            writeResources(aWriter, aResources);
+            writeResources(aJsonb, aWriter, aResources);
             aWriter.endArray();
             aWriter.endObject();
         } else {
             aWriter.beginArray();
-            writeResources(aWriter, aResources);
+            writeResources(aJsonb, aWriter, aResources);
             aWriter.endArray();
         }
     }
@@ -286,9 +285,9 @@ final class AnnotationWriter {
      * @param aWriter The JSON writer
      * @param aResources The resources
      */
-    private static void writeResources(final JsonWriter aWriter, final List<ContentResource<?>> aResources) {
+    private static void writeResources(final Jsonb aJsonb, final JsonWriter aWriter, final List<ContentResource<?>> aResources) {
         for (final ContentResource<?> resource : aResources) {
-            writeResource(aWriter, resource);
+            writeResource(aJsonb, aWriter, resource);
         }
     }
 
@@ -298,11 +297,11 @@ final class AnnotationWriter {
      * @param aWriter The JSON writer
      * @param aResource The resource, which may be {@code null}
      */
-    private static void writeResource(final JsonWriter aWriter, final ContentResource<?> aResource) {
+    private static void writeResource(final Jsonb aJsonb, final JsonWriter aWriter, final ContentResource<?> aResource) {
         if (aResource == null) {
             aWriter.value(ResourceTypes.RDF_NIL);
         } else {
-            ContentResources.write(aWriter, aResource);
+            ContentResources.write(aJsonb, aWriter, aResource);
         }
     }
 

@@ -6,7 +6,7 @@ import static info.freelibrary.iiif.presentation.v3.properties.ViewingDirection.
 import static info.freelibrary.iiif.presentation.v3.properties.ViewingDirection.TOP_TO_BOTTOM;
 import static info.freelibrary.iiif.presentation.v3.properties.behaviors.ManifestBehavior.PAGED;
 import static info.freelibrary.iiif.presentation.v3.services.ImageService3.Profile.LEVEL_ONE;
-import static org.junit.Assert.assertEquals;
+import static info.freelibrary.iiif.presentation.v3.utils.TestUtils.assertEquals;
 
 import info.freelibrary.iiif.presentation.v3.AnnotationPage;
 import info.freelibrary.iiif.presentation.v3.Canvas;
@@ -31,7 +31,9 @@ import info.freelibrary.util.LoggerFactory;
 import info.freelibrary.util.StringUtils;
 import org.junit.After;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TestName;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -48,29 +50,20 @@ import java.util.List;
 @SuppressWarnings("MultipleStringLiterals")
 public class CookbooksTest extends AbstractCookbookTest {
 
-    /**
-     * A pattern for an expected JSON output.
-     */
+    /** A pattern for an expected JSON output. */
     private static final String EXPECTED = "src/test/resources/cookbook/{}.json";
 
-    /**
-     * The logger to use for the cookbook recipe examples.
-     */
+    /** The logger to use for the cookbook recipe examples. */
     private static final Logger LOGGER = LoggerFactory.getLogger(CookbooksTest.class, MessageCodes.BUNDLE);
 
-    /**
-     * A byte stream that redirects System.out to logging messages.
-     */
+    /** The name of the active test. */
+    @Rule
+    public TestName myTestName = new TestName();
+
+    /** The byte stream that redirects System.out to logging messages. */
     private ByteArrayOutputStream myByteStream;
 
-    /**
-     * The redirected System.out stream.
-     */
-    private PrintStream myLogStream;
-
-    /**
-     * The standard Java System.out stream.
-     */
+    /** The standard Java System.out stream. */
     private PrintStream myOutStream;
 
     /**
@@ -79,10 +72,10 @@ public class CookbooksTest extends AbstractCookbookTest {
      */
     @Before
     public final void setUp() {
-        myByteStream = new ByteArrayOutputStream();
-        myLogStream = new PrintStream(myByteStream, true, StandardCharsets.UTF_8);
+        final PrintStream logStream = new PrintStream(initByteStream(), true, StandardCharsets.UTF_8);
+
         myOutStream = System.out;
-        System.setOut(myLogStream);
+        System.setOut(logStream);
     }
 
     /**
@@ -113,7 +106,7 @@ public class CookbooksTest extends AbstractCookbookTest {
         System.out.println(manifest.toString());
 
         // Don't include this in the example; it's just a sanity check
-        assertEquals(getExpected("0001-mvm-image/manifest"), normalizeIDs(manifest.toString()));
+        assertEquals(myTestName, getExpected("0001-mvm-image/manifest"), normalizeIDs(manifest.toString()));
     }
 
     /**
@@ -139,7 +132,7 @@ public class CookbooksTest extends AbstractCookbookTest {
         System.out.println(manifest);
 
         // Don't include this in the example; it's just a sanity check
-        assertEquals(getExpected("0001-mvm-image/manifest"), normalizeIDs(manifest.toString()));
+        assertEquals(myTestName, getExpected("0001-mvm-image/manifest"), normalizeIDs(manifest.toString()));
     }
 
     /**
@@ -159,7 +152,7 @@ public class CookbooksTest extends AbstractCookbookTest {
         System.out.println(manifest);
 
         // Don't include this in the example; it's just a sanity check
-        assertEquals(getExpected("0002-mvm-audio/manifest"), normalizeIDs(manifest.toString()));
+        assertEquals(myTestName, getExpected("0002-mvm-audio/manifest"), normalizeIDs(manifest.toString()));
     }
 
     /**
@@ -185,7 +178,7 @@ public class CookbooksTest extends AbstractCookbookTest {
         System.out.println(manifest);
 
         // Don't include this in the example; it's just a sanity check
-        assertEquals(getExpected("0002-mvm-audio/manifest"), normalizeIDs(manifest.toString()));
+        assertEquals(myTestName, getExpected("0002-mvm-audio/manifest"), normalizeIDs(manifest.toString()));
     }
 
     /**
@@ -206,7 +199,7 @@ public class CookbooksTest extends AbstractCookbookTest {
         System.out.println(manifest);
 
         // Don't include this in the example; it's just a sanity check
-        assertEquals(getExpected("0003-mvm-video/manifest"), normalizeIDs(manifest.toString()));
+        assertEquals(myTestName, getExpected("0003-mvm-video/manifest"), normalizeIDs(manifest.toString()));
     }
 
     /**
@@ -232,7 +225,7 @@ public class CookbooksTest extends AbstractCookbookTest {
         System.out.println(manifest);
 
         // Don't include this in the example; it's just a sanity check
-        assertEquals(getExpected("0003-mvm-video/manifest"), normalizeIDs(manifest.toString()));
+        assertEquals(myTestName, getExpected("0003-mvm-video/manifest"), normalizeIDs(manifest.toString()));
     }
 
     /**
@@ -252,7 +245,7 @@ public class CookbooksTest extends AbstractCookbookTest {
         System.out.println(manifest);
 
         // Don't include this in the example; it's just a sanity check
-        assertEquals(getExpected("0004-canvas-size/manifest"), normalizeIDs(manifest.toString()));
+        assertEquals(myTestName, getExpected("0004-canvas-size/manifest"), normalizeIDs(manifest.toString()));
     }
 
     /**
@@ -278,7 +271,7 @@ public class CookbooksTest extends AbstractCookbookTest {
         System.out.println(manifest);
 
         // Don't include this in the example; it's just a sanity check
-        assertEquals(getExpected("0004-canvas-size/manifest"), normalizeIDs(manifest.toString()));
+        assertEquals(myTestName, getExpected("0004-canvas-size/manifest"), normalizeIDs(manifest.toString()));
     }
 
     /**
@@ -304,7 +297,7 @@ public class CookbooksTest extends AbstractCookbookTest {
         System.out.println(manifest);
 
         // Don't include this in the example; it's just a sanity check
-        assertEquals(getExpected("0005-image-service/manifest"), normalizeIDs(manifest.toString()));
+        assertEquals(myTestName, getExpected("0005-image-service/manifest"), normalizeIDs(manifest.toString()));
     }
 
     /**
@@ -334,7 +327,7 @@ public class CookbooksTest extends AbstractCookbookTest {
         System.out.println(manifest);
 
         // Don't include this in the example; it's just a sanity check
-        assertEquals(getExpected("0005-image-service/manifest"), normalizeIDs(manifest.toString()));
+        assertEquals(myTestName, getExpected("0005-image-service/manifest"), normalizeIDs(manifest.toString()));
     }
 
     /**
@@ -379,7 +372,7 @@ public class CookbooksTest extends AbstractCookbookTest {
         System.out.println(manifest);
 
         // Don't include this in the example; it's just a sanity check
-        assertEquals(getExpected("0006-text-language/manifest"), normalizeIDs(manifest.toString()));
+        assertEquals(myTestName, getExpected("0006-text-language/manifest"), normalizeIDs(manifest.toString()));
     }
 
     /**
@@ -424,7 +417,7 @@ public class CookbooksTest extends AbstractCookbookTest {
         System.out.println(manifest);
 
         // Don't include this in the example; it's just a sanity check
-        assertEquals(getExpected("0006-text-language/manifest"), normalizeIDs(manifest.toString()));
+        assertEquals(myTestName, getExpected("0006-text-language/manifest"), normalizeIDs(manifest.toString()));
     }
 
     /**
@@ -473,7 +466,7 @@ public class CookbooksTest extends AbstractCookbookTest {
         System.out.println(manifest);
 
         // Don't include this in the example; it's just a sanity check
-        assertEquals(getExpected("0006-text-language/manifest"), normalizeIDs(manifest.toString()));
+        assertEquals(myTestName, getExpected("0006-text-language/manifest"), normalizeIDs(manifest.toString()));
     }
 
     /**
@@ -506,7 +499,7 @@ public class CookbooksTest extends AbstractCookbookTest {
         System.out.println(manifest);
 
         // Don't include this in the example; it's just a sanity check
-        assertEquals(getExpected("0007-string-formats/manifest"), normalizeIDs(manifest.toString()));
+        assertEquals(myTestName, getExpected("0007-string-formats/manifest"), normalizeIDs(manifest.toString()));
     }
 
     /**
@@ -543,7 +536,7 @@ public class CookbooksTest extends AbstractCookbookTest {
         System.out.println(manifest);
 
         // Don't include this in the example; it's just a sanity check
-        assertEquals(getExpected("0007-string-formats/manifest"), normalizeIDs(manifest.toString()));
+        assertEquals(myTestName, getExpected("0007-string-formats/manifest"), normalizeIDs(manifest.toString()));
     }
 
     /**
@@ -574,7 +567,7 @@ public class CookbooksTest extends AbstractCookbookTest {
         System.out.println(manifest);
 
         // Don't include this in the example; it's just a sanity check
-        assertEquals(getExpected("0008-rights/manifest"), normalizeIDs(manifest.toString()));
+        assertEquals(myTestName, getExpected("0008-rights/manifest"), normalizeIDs(manifest.toString()));
     }
 
     /**
@@ -609,7 +602,7 @@ public class CookbooksTest extends AbstractCookbookTest {
         System.out.println(manifest);
 
         // Don't include this in the example; it's just a sanity check
-        assertEquals(getExpected("0008-rights/manifest"), normalizeIDs(manifest.toString()));
+        assertEquals(myTestName, getExpected("0008-rights/manifest"), normalizeIDs(manifest.toString()));
     }
 
     /**
@@ -679,7 +672,7 @@ public class CookbooksTest extends AbstractCookbookTest {
         System.out.println(manifest);
 
         // Don't include this in the example; it's just a sanity check
-        assertEquals(getExpected("0009-book-1/manifest"), normalizeIDs(manifest.toString()));
+        assertEquals(myTestName, getExpected("0009-book-1/manifest"), normalizeIDs(manifest.toString()));
     }
 
     /**
@@ -733,7 +726,7 @@ public class CookbooksTest extends AbstractCookbookTest {
         System.out.println(manifest);
 
         // Don't include this in the example; it's just a sanity check
-        assertEquals(getExpected("0009-book-1/manifest"), normalizeIDs(manifest.toString()));
+        assertEquals(myTestName, getExpected("0009-book-1/manifest"), normalizeIDs(manifest.toString()));
     }
 
     /**
@@ -793,7 +786,7 @@ public class CookbooksTest extends AbstractCookbookTest {
         System.out.println(manifest);
 
         // Don't include this in the example; it's just a sanity check
-        assertEquals(getExpected("0009-book-1/manifest"), normalizeIDs(manifest.toString()));
+        assertEquals(myTestName, getExpected("0009-book-1/manifest"), normalizeIDs(manifest.toString()));
     }
 
     /**
@@ -850,7 +843,8 @@ public class CookbooksTest extends AbstractCookbookTest {
         System.out.println(manifest);
 
         // Don't include this in the example; it's just a sanity check
-        assertEquals(getExpected("0010-book-2-viewing-direction/manifest-rtl"), normalizeIDs(manifest.toString()));
+        assertEquals(myTestName, getExpected("0010-book-2-viewing-direction/manifest-rtl"),
+          normalizeIDs(manifest.toString()));
     }
 
     /**
@@ -902,7 +896,8 @@ public class CookbooksTest extends AbstractCookbookTest {
         System.out.println(manifest);
 
         // Don't include this in the example; it's just a sanity check
-        assertEquals(getExpected("0010-book-2-viewing-direction/manifest-ttb"), normalizeIDs(manifest.toString()));
+        assertEquals(myTestName, getExpected("0010-book-2-viewing-direction/manifest-ttb"),
+          normalizeIDs(manifest.toString()));
     }
 
     /**
@@ -975,7 +970,8 @@ public class CookbooksTest extends AbstractCookbookTest {
         System.out.println(manifest);
 
         // Don't include this in the example; it's just a sanity check
-        assertEquals(getExpected("0010-book-2-viewing-direction/manifest-rtl"), normalizeIDs(manifest.toString()));
+        assertEquals(myTestName, getExpected("0010-book-2-viewing-direction/manifest-rtl"),
+          normalizeIDs(manifest.toString()));
     }
 
     /**
@@ -1038,7 +1034,8 @@ public class CookbooksTest extends AbstractCookbookTest {
         System.out.println(manifest);
 
         // Don't include this in the example; it's just a sanity check
-        assertEquals(getExpected("0010-book-2-viewing-direction/manifest-ttb"), normalizeIDs(manifest.toString()));
+        assertEquals(myTestName, getExpected("0010-book-2-viewing-direction/manifest-ttb"),
+          normalizeIDs(manifest.toString()));
     }
 
     /**
@@ -1104,7 +1101,8 @@ public class CookbooksTest extends AbstractCookbookTest {
         System.out.println(manifest);
 
         // Don't include this in the example; it's just a sanity check
-        assertEquals(getExpected("0010-book-2-viewing-direction/manifest-rtl"), normalizeIDs(manifest.toString()));
+        assertEquals(myTestName, getExpected("0010-book-2-viewing-direction/manifest-rtl"),
+          normalizeIDs(manifest.toString()));
     }
 
     /**
@@ -1165,7 +1163,8 @@ public class CookbooksTest extends AbstractCookbookTest {
         System.out.println(manifest);
 
         // Don't include this in the example; it's just a sanity check
-        assertEquals(getExpected("0010-book-2-viewing-direction/manifest-ttb"), normalizeIDs(manifest.toString()));
+        assertEquals(myTestName, getExpected("0010-book-2-viewing-direction/manifest-ttb"),
+          normalizeIDs(manifest.toString()));
     }
 
     /**
@@ -1181,4 +1180,12 @@ public class CookbooksTest extends AbstractCookbookTest {
         return normalizeIDs(StringUtils.read(expectedFile, StandardCharsets.UTF_8));
     }
 
+    /**
+     * Initializes the test's output byte stream.
+     *
+     * @return The byte stream
+     */
+    private ByteArrayOutputStream initByteStream() {
+        return myByteStream = new ByteArrayOutputStream();
+    }
 }

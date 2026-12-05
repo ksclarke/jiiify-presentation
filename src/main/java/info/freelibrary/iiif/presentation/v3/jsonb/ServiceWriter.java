@@ -1,10 +1,5 @@
 package info.freelibrary.iiif.presentation.v3.jsonb;
 
-import java.util.List;
-import java.util.Optional;
-
-import io.avaje.json.JsonWriter;
-
 import info.freelibrary.iiif.presentation.v3.Service;
 import info.freelibrary.iiif.presentation.v3.services.ImageService;
 import info.freelibrary.iiif.presentation.v3.services.ImageService2;
@@ -14,6 +9,10 @@ import info.freelibrary.iiif.presentation.v3.services.image.Quality;
 import info.freelibrary.iiif.presentation.v3.services.image.Size;
 import info.freelibrary.iiif.presentation.v3.services.image.Tile;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
+import io.avaje.json.JsonWriter;
+
+import java.util.List;
+import java.util.Optional;
 
 /**
  * Writes services in Jackson's field order. Image services are written natively; other services go through Jackson.
@@ -24,6 +23,7 @@ final class ServiceWriter {
      * Prevents instantiation of this utility class.
      */
     private ServiceWriter() {
+        // This is intentionally left empty
     }
 
     /**

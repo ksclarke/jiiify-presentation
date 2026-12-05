@@ -1,10 +1,5 @@
 package info.freelibrary.iiif.presentation.v3.jsonb;
 
-import java.net.URI;
-import java.util.List;
-
-import io.avaje.json.JsonWriter;
-
 import info.freelibrary.iiif.presentation.v3.AccompanyingCanvas;
 import info.freelibrary.iiif.presentation.v3.AnnotationPage;
 import info.freelibrary.iiif.presentation.v3.Collection;
@@ -15,8 +10,11 @@ import info.freelibrary.iiif.presentation.v3.annotation.WebAnnotation;
 import info.freelibrary.iiif.presentation.v3.content.ContentResource;
 import info.freelibrary.iiif.presentation.v3.properties.Label;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
-
+import io.avaje.json.JsonWriter;
 import io.avaje.jsonb.Jsonb;
+
+import java.net.URI;
+import java.util.List;
 
 /**
  * Writes a collection in Jackson's field order, using only the public model API. Navigation place is still written by
@@ -83,8 +81,8 @@ final class CollectionWriter {
         aWriter.value(aCollection.getID());
         aWriter.name(JsonKeys.TYPE);
         aWriter.value(ResourceTypes.COLLECTION);
-        ContentResourceWriter.writeLabelAndLinks(aWriter, aCollection);
-        ContentResourceWriter.writeProviders(aWriter, aCollection);
+        ContentResourceWriter.writeLabelAndLinks(myJsonb, aWriter, aCollection);
+        ContentResourceWriter.writeProviders(myJsonb, aWriter, aCollection);
         writeDirection(aWriter, aCollection);
         writeNavigation(aWriter, aCollection);
         writeCanvases(aWriter, aCollection);
@@ -206,7 +204,7 @@ final class CollectionWriter {
             myJsonb.adapter(Label.class).toJson(aWriter, label);
         });
 
-        writeThumbnails(aWriter, aItem.getThumbnails());
+        writeThumbnails(myJsonb, aWriter, aItem.getThumbnails());
 
         aItem.getNavDate().ifPresent(navDate -> {
             aWriter.name(JsonKeys.NAV_DATE);
@@ -227,13 +225,14 @@ final class CollectionWriter {
      * @param aWriter The JSON writer
      * @param aThumbnails The thumbnails
      */
-    private static void writeThumbnails(final JsonWriter aWriter, final List<ContentResource<?>> aThumbnails) {
+    private static void writeThumbnails(final Jsonb aJsonb, final JsonWriter aWriter,
+      final List<ContentResource<?>> aThumbnails) {
         if (!aThumbnails.isEmpty()) {
             aWriter.name(JsonKeys.THUMBNAIL);
             aWriter.beginArray();
 
             for (final ContentResource<?> thumbnail : aThumbnails) {
-                ContentResources.write(aWriter, thumbnail);
+                ContentResources.write(aJsonb, aWriter, thumbnail);
             }
 
             aWriter.endArray();

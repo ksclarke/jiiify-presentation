@@ -1,11 +1,14 @@
 
 package info.freelibrary.iiif.presentation.v3;
 
+import static com.github.stefanbirkner.systemlambda.SystemLambda.tapSystemOut;
 import static info.freelibrary.iiif.presentation.v3.ContextList.PRESENTATION_CONTEXT_URI;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
+
+import org.junit.Test;
 
 import java.net.URI;
 import java.util.ArrayList;
@@ -15,8 +18,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
-
-import org.junit.Test;
 
 /**
  * Tests of {@link ContextList}.
@@ -155,11 +156,14 @@ public class ContextListTest extends AbstractTest {
      * Tests {@link ContextList#add(int, URI)}.
      */
     @Test
-    public final void testAddPresURI() {
+    public final void testAddPresURI() throws Exception {
         final ContextList contexts = new ContextList();
+        final String log = tapSystemOut(() -> {
+            assertEquals(1, contexts.size());
+            contexts.add(0, ContextList.PRESENTATION_CONTEXT_URI);
+        });
 
-        assertEquals(1, contexts.size());
-        contexts.add(0, ContextList.PRESENTATION_CONTEXT_URI);
+        assertTrue(log.contains("The default context URI cannot be set or added"));
         assertEquals(1, contexts.size());
         assertEquals(ContextList.PRESENTATION_CONTEXT_URI, contexts.get(0));
     }

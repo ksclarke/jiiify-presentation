@@ -13,6 +13,7 @@ import info.freelibrary.iiif.presentation.v3.annotation.PaintingAnnotation;
 import info.freelibrary.iiif.presentation.v3.annotation.SupplementingAnnotation;
 import info.freelibrary.iiif.presentation.v3.utils.JSON;
 
+import info.freelibrary.iiif.presentation.v3.utils.json.JsonParsingException;
 import org.junit.Test;
 
 /**
@@ -139,7 +140,7 @@ public class AnnotationAdapterTest {
         try {
             IIIFJsonb.standard().type(Annotation.class).fromJson(json);
             fail("An annotation with an unknown motivation should be rejected");
-        } catch (final IllegalArgumentException details) {
+        } catch (final JsonParsingException details) {
             assertEquals("An annotation requires a known motivation", details.getMessage());
         }
     }

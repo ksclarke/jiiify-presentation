@@ -1,16 +1,5 @@
 package info.freelibrary.iiif.presentation.v3.jsonb;
 
-import java.time.ZonedDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.Function;
-
-
-import io.avaje.json.JsonAdapter;
-import io.avaje.json.JsonReader;
-import io.avaje.json.JsonWriter;
-import io.avaje.jsonb.Jsonb;
-
 import info.freelibrary.iiif.presentation.v3.AbstractCanvas;
 import info.freelibrary.iiif.presentation.v3.AccompanyingCanvas;
 import info.freelibrary.iiif.presentation.v3.AnnotationPage;
@@ -23,6 +12,15 @@ import info.freelibrary.iiif.presentation.v3.properties.NavDate;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.CanvasBehavior;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.util.warnings.JDK;
+import io.avaje.json.JsonAdapter;
+import io.avaje.json.JsonReader;
+import io.avaje.json.JsonWriter;
+import io.avaje.jsonb.Jsonb;
+
+import java.time.ZonedDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Function;
 
 /**
  * An avaje adapter for canvases, using only the public model API. The canvas is read as a tree, and its annotation
@@ -66,7 +64,7 @@ public final class CanvasAdapter<T extends AbstractCanvas<T>> implements JsonAda
         applyNavigation(canvas, node);
         applyPages(canvas, node);
         applyCanvasOnly(canvas, node);
-        ContentResourceFactory.applyShared(canvas, node, CanvasBehavior::fromLabel);
+        ContentResourceFactory.applyShared(myJsonb, canvas, node, CanvasBehavior::fromLabel);
 
         return canvas;
     }
@@ -80,7 +78,7 @@ public final class CanvasAdapter<T extends AbstractCanvas<T>> implements JsonAda
      */
     @Override
     public void toJson(final JsonWriter aWriter, final T aCanvas) {
-        writeCanvas(aWriter, aCanvas, true);
+        writeCanvas(aWriter, aCanvas,  aCanvas instanceof Canvas || !aCanvas.getPaintingPages().isEmpty());
     }
 
     /**
@@ -112,7 +110,7 @@ public final class CanvasAdapter<T extends AbstractCanvas<T>> implements JsonAda
                 () -> new IllegalArgumentException("Canvas has no type: " + aCanvas.getID())));
 
         writeDimensions(aWriter, aCanvas);
-        ContentResourceWriter.writeShared(aWriter, aCanvas);
+        ContentResourceWriter.writeShared(myJsonb, aWriter, aCanvas);
         writeNavigation(aWriter, aCanvas);
         writeCanvasOnly(aWriter, aCanvas);
 

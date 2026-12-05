@@ -7,14 +7,13 @@ import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.annotation.JsonSetter;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import info.freelibrary.iiif.presentation.v3.id.UriUtils;
+import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.utils.JSON;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
-import info.freelibrary.iiif.presentation.v3.utils.json.JsonParsingException;
 import info.freelibrary.iiif.presentation.v3.utils.json.MediaTypeDeserializer;
 import info.freelibrary.iiif.presentation.v3.utils.json.MediaTypeKeySerializer;
 import info.freelibrary.iiif.presentation.v3.utils.json.MediaTypeSerializer;
@@ -282,12 +281,11 @@ abstract class AbstractLinkProperty<T extends AbstractLinkProperty<T>> implement
      */
     @Override
     public String toString() {
-        try {
-            final boolean useURIs = Boolean.parseBoolean(System.getenv(JSON.URI_LINKS));
-            return JSON.getWriter(getClass()).withAttribute(JSON.URI_LINKS, useURIs).writeValueAsString(this);
-        } catch (final JsonProcessingException details) {
-            throw new JsonParsingException(details);
+        if (Boolean.parseBoolean(System.getenv(JSON.URI_LINKS))) {
+            return IIIFJsonb.uriLinks().toJsonPretty(this);
         }
+
+        return IIIFJsonb.standard().toJsonPretty(this);
     }
 
     /**

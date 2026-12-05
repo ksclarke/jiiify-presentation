@@ -1,18 +1,18 @@
 package info.freelibrary.iiif.presentation.v3.jsonb;
 
 
-import io.avaje.json.JsonAdapter;
-import io.avaje.json.JsonReader;
-import io.avaje.json.JsonWriter;
-import io.avaje.jsonb.Jsonb;
-
 import info.freelibrary.iiif.presentation.v3.content.ContentResource;
 import info.freelibrary.iiif.presentation.v3.content.DatasetContent;
 import info.freelibrary.iiif.presentation.v3.content.ImageContent;
 import info.freelibrary.iiif.presentation.v3.content.ModelContent;
 import info.freelibrary.iiif.presentation.v3.content.SoundContent;
 import info.freelibrary.iiif.presentation.v3.content.TextContent;
+import info.freelibrary.iiif.presentation.v3.content.TextualBody;
 import info.freelibrary.iiif.presentation.v3.content.VideoContent;
+import io.avaje.json.JsonAdapter;
+import io.avaje.json.JsonReader;
+import io.avaje.json.JsonWriter;
+import io.avaje.jsonb.Jsonb;
 
 /**
  * A JSONB adapter for the content resources that have a native binding, such as images, videos and text.
@@ -24,12 +24,16 @@ public final class ContentResourceAdapter<T extends ContentResource<?>> implemen
     /** The content class this adapter binds. */
     private final Class<T> myType;
 
+    /** The JSON builder that created this adapter, carrying the reference-link setting. */
+    private final Jsonb myJsonb;
+
     /**
      * Creates a content resource adapter for one content class.
      *
      * @param aType The content class, which must be supported by the content factory
      */
-    public ContentResourceAdapter(final Class<T> aType) {
+    public ContentResourceAdapter(final Jsonb aJsonb, final Class<T> aType) {
+        myJsonb = aJsonb;
         myType = aType;
     }
 
@@ -40,19 +44,19 @@ public final class ContentResourceAdapter<T extends ContentResource<?>> implemen
      * @return The builder
      */
     static Jsonb.Builder register(final Jsonb.Builder aBuilder) {
-        return aBuilder.add(ImageContent.class, jsonb -> new ContentResourceAdapter<>(ImageContent.class))
-                .add(VideoContent.class, jsonb -> new ContentResourceAdapter<>(VideoContent.class))
-                .add(SoundContent.class, jsonb -> new ContentResourceAdapter<>(SoundContent.class))
-                .add(TextContent.class, jsonb -> new ContentResourceAdapter<>(TextContent.class))
-                .add(DatasetContent.class, jsonb -> new ContentResourceAdapter<>(DatasetContent.class))
-                .add(ModelContent.class, jsonb -> new ContentResourceAdapter<>(ModelContent.class));
+        return aBuilder.add(ImageContent.class, jsonb -> new ContentResourceAdapter<>(jsonb, ImageContent.class))
+          .add(VideoContent.class, jsonb -> new ContentResourceAdapter<>(jsonb, VideoContent.class))
+          .add(SoundContent.class, jsonb -> new ContentResourceAdapter<>(jsonb, SoundContent.class))
+          .add(TextContent.class, jsonb -> new ContentResourceAdapter<>(jsonb, TextContent.class))
+          .add(DatasetContent.class, jsonb -> new ContentResourceAdapter<>(jsonb, DatasetContent.class))
+          .add(ModelContent.class, jsonb -> new ContentResourceAdapter<>(jsonb, ModelContent.class))
+          .add(TextualBody.class, jsonb -> new ContentResourceAdapter<>(jsonb, TextualBody.class));
     }
 
     @Override
     public T fromJson(final JsonReader aReader) {
         final JsonTree node = JsonTrees.read(aReader);
-
-        return myType.cast(ContentResources.fromTree(node, myType));
+        return myType.cast(ContentResources.fromTree(myJsonb, node, myType));
     }
 
     @Override
@@ -60,7 +64,7 @@ public final class ContentResourceAdapter<T extends ContentResource<?>> implemen
         if (aResource == null) {
             aWriter.nullValue();
         } else {
-            ContentResources.write(aWriter, aResource);
+            ContentResources.write(myJsonb, aWriter, aResource);
         }
     }
 }

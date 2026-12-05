@@ -1,9 +1,10 @@
 {
   "@context" : "http://iiif.io/api/presentation/3/context.json",
-  "id" : "70222204-b134-4434-ae4d-88e593bf5712",
+  "id" : "https://70222204-b134-4434-ae4d-88e593bf5712.com",
   "type" : "Manifest",
+  "label" : { "en" : [ "The label" ] },
   "placeholderCanvas" : {
-    "id" : "a7398622-0eb4-49f3-9ad2-7f56c4dc640b",
+    "id" : "https://a7398622-0eb4-49f3-9ad2-7f56c4dc640b.com",
     "type" : "Canvas"
   }
 }

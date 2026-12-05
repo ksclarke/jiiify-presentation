@@ -1,22 +1,19 @@
 package info.freelibrary.iiif.presentation.v3.jsonb;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-
-
-import io.avaje.json.JsonAdapter;
-import io.avaje.json.JsonReader;
-
-import io.avaje.json.JsonWriter;
-import io.avaje.jsonb.Jsonb;
-
 import info.freelibrary.iiif.presentation.v3.Annotation;
 import info.freelibrary.iiif.presentation.v3.AnnotationPage;
 import info.freelibrary.iiif.presentation.v3.ContextList;
 import info.freelibrary.iiif.presentation.v3.ResourceTypes;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.util.warnings.JDK;
+import io.avaje.json.JsonAdapter;
+import io.avaje.json.JsonReader;
+import io.avaje.json.JsonWriter;
+import io.avaje.jsonb.Jsonb;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
 /**
  * An avaje adapter for annotation pages. Items and the next and previous pages are streamed; the remaining fields are
@@ -30,6 +27,9 @@ public final class AnnotationPageAdapter implements JsonAdapter<AnnotationPage<?
     /** Whether the next and previous pages are written as URI strings. */
     private final boolean myUseURIs;
 
+    /** The Jsonb instance that supplies the nested adapters */
+    private final Jsonb myJsonb;
+
     /**
      * Creates an annotation page adapter.
      *
@@ -39,6 +39,7 @@ public final class AnnotationPageAdapter implements JsonAdapter<AnnotationPage<?
     public AnnotationPageAdapter(final Jsonb aJsonb, final boolean aUseURIs) {
         myAnnotationAdapter = new AnnotationAdapter(aJsonb);
         myUseURIs = aUseURIs;
+        myJsonb = aJsonb;
     }
 
     /**
@@ -57,7 +58,7 @@ public final class AnnotationPageAdapter implements JsonAdapter<AnnotationPage<?
         AnnotationPage<?> previous = null;
 
         for (final JsonTree element : ContentResourceFactory.elements(node.get(JsonKeys.ITEMS))) {
-            items.add(JsonTrees.bind(ContentResourceFactory.JSONB, Annotation.class, element));
+            items.add(JsonTrees.bind(myJsonb, Annotation.class, element));
         }
 
         if (node.has(JsonKeys.NEXT)) {
@@ -75,7 +76,7 @@ public final class AnnotationPageAdapter implements JsonAdapter<AnnotationPage<?
             }
         });
 
-        return build(shared, items, next, previous);
+        return build(myJsonb, shared, items, next, previous);
     }
 
     /**
@@ -100,7 +101,7 @@ public final class AnnotationPageAdapter implements JsonAdapter<AnnotationPage<?
         aWriter.value(aPage.getType().orElseThrow(
                 () -> new IllegalArgumentException("Annotation page has no type: " + aPage.getID())));
 
-        ContentResourceWriter.writeShared(aWriter, aPage);
+        ContentResourceWriter.writeShared(myJsonb, aWriter, aPage);
 
         if (!aPage.getAnnotations().isEmpty()) {
             aWriter.name(JsonKeys.ITEMS);
@@ -130,7 +131,7 @@ public final class AnnotationPageAdapter implements JsonAdapter<AnnotationPage<?
      * @throws IllegalArgumentException If the page has no ID or is not an annotation page
      */
     @SuppressWarnings({ JDK.UNCHECKED })
-    private static AnnotationPage<?> build(final JsonTree aShared, final List<Annotation<?>> aItems,
+    private static AnnotationPage<?> build(final Jsonb aJsonb, final JsonTree aShared, final List<Annotation<?>> aItems,
             final AnnotationPage<?> aNext, final AnnotationPage<?> aPrevious) {
         final AnnotationPage<?> page = new AnnotationPage<>(checkedID(aShared));
 
@@ -150,7 +151,7 @@ public final class AnnotationPageAdapter implements JsonAdapter<AnnotationPage<?
             page.setPrevPage(aPrevious);
         }
 
-        ContentResourceFactory.applyShared(page, aShared);
+        ContentResourceFactory.applyShared(aJsonb, page, aShared);
 
         return page;
     }
@@ -205,11 +206,11 @@ public final class AnnotationPageAdapter implements JsonAdapter<AnnotationPage<?
         final AnnotationPage<?> page;
 
         if (aNode.isObject()) {
-            page = JsonTrees.bind(ContentResourceFactory.JSONB, AnnotationPage.class, aNode);
+            page = JsonTrees.bind(myJsonb, AnnotationPage.class, aNode);
         } else if (aNode.isNull()) {
             page = null;
         } else {
-            page = new AnnotationPage(aNode.asText());
+            page = new AnnotationPage<>(aNode.asText());
         }
 
         return page;

@@ -1,8 +1,10 @@
 
 package info.freelibrary.iiif.presentation.v3.properties.behaviors;
 
+import static com.github.stefanbirkner.systemlambda.SystemLambda.tapSystemOut;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertTrue;
 
 import info.freelibrary.iiif.presentation.v3.properties.Behavior;
 import org.junit.Before;
@@ -59,8 +61,12 @@ public class BehaviorListTest {
      * Test method for {@link BehaviorList#add(Behavior)}.
      */
     @Test
-    public final void testAddBehaviorWithDuplicate() {
-        myBehaviorList.add(ManifestBehavior.REPEAT);
+    public final void testAddBehaviorWithDuplicate() throws Exception {
+        final String log = tapSystemOut(() -> {
+            myBehaviorList.add(ManifestBehavior.REPEAT);
+        });
+
+        assertTrue(log.contains("Ignoring addition of a duplicate behavior"));
         assertEquals(2, myBehaviorList.size());
     }
 

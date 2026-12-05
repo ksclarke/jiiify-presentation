@@ -6,23 +6,24 @@ import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
-import java.io.File;
-import java.io.IOException;
-import java.util.Optional;
-
-import org.junit.Before;
-import org.junit.Test;
-
-import info.freelibrary.util.I18nRuntimeException;
-import info.freelibrary.util.StringUtils;
-
 import info.freelibrary.iiif.presentation.v3.AbstractTest;
 import info.freelibrary.iiif.presentation.v3.ResourceTypes;
+import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.properties.MediaType;
 import info.freelibrary.iiif.presentation.v3.properties.selectors.AudioContentSelector;
 import info.freelibrary.iiif.presentation.v3.properties.selectors.Selector;
 import info.freelibrary.iiif.presentation.v3.utils.JSON;
 import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
+import info.freelibrary.util.I18nRuntimeException;
+import info.freelibrary.util.StringUtils;
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.rules.TestName;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.Optional;
 
 /**
  * Tests a SpecificResource.
@@ -42,6 +43,10 @@ public class SpecificResourceTest extends AbstractTest {
             throw new I18nRuntimeException(details);
         }
     }
+
+    /** The test name. */
+    @Rule
+    public TestName myTestName = new TestName();
 
     /** The test ID. */
     private String myID;
@@ -75,8 +80,9 @@ public class SpecificResourceTest extends AbstractTest {
      */
     @Test
     public final void testEquals() {
-        final String json = TestUtils.format(StringUtils.format(EXPECTED, myID, myOtherID));
-        final SpecificResource specificResource = JSON.readValue(json, SpecificResource.class);
+        final String json = StringUtils.format(EXPECTED, myID, myOtherID);
+        final SpecificResource specificResource =
+          (SpecificResource) IIIFJsonb.standard().type(Target.class).fromJson(json);
 
         assertEquals(specificResource, specificResource);
     }
@@ -86,9 +92,11 @@ public class SpecificResourceTest extends AbstractTest {
      */
     @Test
     public final void testEqualsID() {
-        final String json = TestUtils.format(StringUtils.format(EXPECTED, myID, myOtherID));
-        final SpecificResource specificResource1 = JSON.readValue(json, SpecificResource.class);
-        final SpecificResource specificResource2 = JSON.readValue(json, SpecificResource.class);
+        final String json = StringUtils.format(EXPECTED, myID, myOtherID);
+        final SpecificResource specificResource1 =
+          (SpecificResource) IIIFJsonb.standard().type(Target.class).fromJson(json);
+        final SpecificResource specificResource2 =
+          (SpecificResource) IIIFJsonb.standard().type(Target.class).fromJson(json);
 
         assertNotEquals(specificResource1.setID(myOtherID), specificResource2);
     }
@@ -98,8 +106,9 @@ public class SpecificResourceTest extends AbstractTest {
      */
     @Test
     public final void testEqualsSecondNull() {
-        final String json = TestUtils.format(StringUtils.format(EXPECTED, myID, myOtherID));
-        final SpecificResource specificResource = JSON.readValue(json, SpecificResource.class);
+        final String json = StringUtils.format(EXPECTED, myID, myOtherID);
+        final SpecificResource specificResource =
+          (SpecificResource) IIIFJsonb.standard().type(Target.class).fromJson(json);
 
         assertNotEquals(specificResource, null);
     }
@@ -109,8 +118,9 @@ public class SpecificResourceTest extends AbstractTest {
      */
     @Test
     public final void testEqualsString() {
-        final String json = TestUtils.format(StringUtils.format(EXPECTED, myID, myOtherID));
-        final SpecificResource specificResource = JSON.readValue(json, SpecificResource.class);
+        final String json = StringUtils.format(EXPECTED, myID, myOtherID);
+        final SpecificResource specificResource =
+          (SpecificResource) IIIFJsonb.standard().type(Target.class).fromJson(json);
 
         assertNotEquals(specificResource, json);
     }
@@ -120,8 +130,12 @@ public class SpecificResourceTest extends AbstractTest {
      */
     @Test
     public final void testFromString() {
-        final String json = TestUtils.format(StringUtils.format(EXPECTED, myID, myOtherID));
-        assertEquals(json, JSON.readValue(json, SpecificResource.class).toString());
+        final String expected = StringUtils.format(EXPECTED, myID, myOtherID);
+        final SpecificResource specificResource =
+          (SpecificResource) IIIFJsonb.standard().type(Target.class).fromJson(expected);
+        final String found = IIIFJsonb.standard().type(Target.class).toJson(specificResource);
+
+        TestUtils.assertEquals(myTestName, expected, found);
     }
 
     /**
@@ -129,8 +143,9 @@ public class SpecificResourceTest extends AbstractTest {
      */
     @Test
     public final void testGetFormatEmpty() {
-        final String json = TestUtils.format(StringUtils.format(EXPECTED, myID, myOtherID));
-        final SpecificResource specificResource = JSON.readValue(json, SpecificResource.class);
+        final String json = StringUtils.format(EXPECTED, myID, myOtherID);
+        final SpecificResource specificResource =
+          (SpecificResource) IIIFJsonb.standard().type(Target.class).fromJson(json);
         final Optional<MediaType> format = specificResource.getFormat();
 
         assertTrue(format.isEmpty());
@@ -141,8 +156,9 @@ public class SpecificResourceTest extends AbstractTest {
      */
     @Test
     public final void testGetSelector() {
-        final String json = TestUtils.format(StringUtils.format(EXPECTED, myID, myOtherID));
-        final SpecificResource specificResource = JSON.readValue(json, SpecificResource.class);
+        final String json = StringUtils.format(EXPECTED, myID, myOtherID);
+        final SpecificResource specificResource =
+          (SpecificResource) IIIFJsonb.standard().type(Target.class).fromJson(json);
 
         assertTrue(specificResource.getSelector().isPresent());
         assertEquals(SELECTOR, specificResource.getSelector().get());
@@ -185,8 +201,9 @@ public class SpecificResourceTest extends AbstractTest {
      */
     @Test
     public final void testSetID() {
-        final String json = TestUtils.format(StringUtils.format(EXPECTED, myID, myOtherID));
-        final SpecificResource specificResource = JSON.readValue(json, SpecificResource.class);
+        final String json = StringUtils.format(EXPECTED, myID, myOtherID);
+        final SpecificResource specificResource =
+          (SpecificResource) IIIFJsonb.standard().type(Target.class).fromJson(json);
 
         specificResource.setID(myID);
         assertEquals(myID, specificResource.getID());

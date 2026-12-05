@@ -9,9 +9,11 @@ import info.freelibrary.iiif.presentation.v3.Annotation;
 import info.freelibrary.iiif.presentation.v3.AnnotationPage;
 import info.freelibrary.iiif.presentation.v3.Collection;
 import info.freelibrary.iiif.presentation.v3.Manifest;
+import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.utils.JSON;
 import info.freelibrary.util.StringUtils;
 import info.freelibrary.util.warnings.Sonar;
+import io.avaje.jsonb.JsonType;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TestName;
@@ -1096,7 +1098,8 @@ public class RoundTripTest extends AbstractCookbookTest {
         // This recipe uses URI annotation page links instead of JSON objects
         withEnvironmentVariable(JSON.URI_LINKS, Boolean.TRUE.toString()).execute(() -> {
             final String expected = getExpected("0309-annotation-collection/manifest");
-            final String found = JSON.readValue(expected, Manifest.class).toString();
+            final JsonType<Manifest> manifestType = IIIFJsonb.uriLinks().type(Manifest.class);
+            final String found = manifestType.toJson(manifestType.fromJson(expected));
 
             assertEquals(myTestName, expected, found);
             return null;

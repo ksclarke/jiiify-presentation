@@ -1,13 +1,5 @@
 package info.freelibrary.iiif.presentation.v3.jsonb;
 
-import java.util.Optional;
-
-
-import io.avaje.json.JsonAdapter;
-import io.avaje.json.JsonReader;
-import io.avaje.json.JsonWriter;
-import io.avaje.jsonb.Jsonb;
-
 import info.freelibrary.iiif.presentation.v3.AnnotationCollection;
 import info.freelibrary.iiif.presentation.v3.AnnotationPage;
 import info.freelibrary.iiif.presentation.v3.ResourceTypes;
@@ -17,6 +9,12 @@ import info.freelibrary.iiif.presentation.v3.properties.ViewingDirection;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.ResourceBehavior;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.util.warnings.JDK;
+import io.avaje.json.JsonAdapter;
+import io.avaje.json.JsonReader;
+import io.avaje.json.JsonWriter;
+import io.avaje.jsonb.Jsonb;
+
+import java.util.Optional;
 
 /**
  * An avaje adapter for annotation collections, using only the public model API. The collection is read as a tree and
@@ -56,8 +54,8 @@ public final class AnnotationCollectionAdapter implements JsonAdapter<Annotation
         aWriter.value(aCollection.getID());
         aWriter.name(JsonKeys.TYPE);
         aWriter.value(ResourceTypes.ANNOTATION_COLLECTION);
-        ContentResourceWriter.writeLabelAndLinks(aWriter, aCollection);
-        ContentResourceWriter.writeProviders(aWriter, aCollection);
+        ContentResourceWriter.writeLabelAndLinks(myJsonb, aWriter, aCollection);
+        ContentResourceWriter.writeProviders(myJsonb, aWriter, aCollection);
         writePage(aWriter, JsonKeys.FIRST, aCollection.<WebAnnotation>getFirstPage());
         writePage(aWriter, JsonKeys.LAST, aCollection.<WebAnnotation>getLastPage());
 
@@ -84,8 +82,8 @@ public final class AnnotationCollectionAdapter implements JsonAdapter<Annotation
     private AnnotationCollection read(final JsonTree aNode) {
         final AnnotationCollection collection = new AnnotationCollection(checkedID(aNode), label(aNode));
 
-        ContentLinks.applyLabelAndLinks(collection, aNode, ResourceBehavior::fromLabel);
-        ContentBridged.applyProviders(collection, aNode);
+        ContentLinks.applyLabelAndLinks(myJsonb, collection, aNode, ResourceBehavior::fromLabel);
+        ContentBridged.applyProviders(myJsonb, collection, aNode);
 
         if (ContentResourceFactory.has(aNode.get(JsonKeys.TOTAL))) {
             collection.setTotal(aNode.get(JsonKeys.TOTAL).asInt());

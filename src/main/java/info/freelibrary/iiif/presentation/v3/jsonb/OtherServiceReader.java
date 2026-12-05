@@ -1,9 +1,5 @@
 package info.freelibrary.iiif.presentation.v3.jsonb;
 
-import java.util.Optional;
-import java.util.function.Consumer;
-
-
 import info.freelibrary.iiif.presentation.v3.Service;
 import info.freelibrary.iiif.presentation.v3.services.AuthCookieService;
 import info.freelibrary.iiif.presentation.v3.services.AuthTokenService1;
@@ -18,6 +14,9 @@ import info.freelibrary.iiif.presentation.v3.services.OtherService3;
 import info.freelibrary.iiif.presentation.v3.services.PhysicalDimsService;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.util.StringUtils;
+
+import java.util.Optional;
+import java.util.function.Consumer;
 
 /**
  * Builds the services other than image services from their trees, following the Jackson service deserializer. The
@@ -35,6 +34,7 @@ final class OtherServiceReader {
      * Prevents instantiation of this utility class.
      */
     private OtherServiceReader() {
+        // This is intentionally left empty
     }
 
     /**

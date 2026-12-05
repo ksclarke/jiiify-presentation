@@ -1,15 +1,5 @@
 package info.freelibrary.iiif.presentation.v3.jsonb;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.function.Function;
-
-
-import io.avaje.json.JsonAdapter;
-import io.avaje.json.JsonReader;
-import io.avaje.json.JsonWriter;
-
 import info.freelibrary.iiif.presentation.v3.Service;
 import info.freelibrary.iiif.presentation.v3.services.ImageService;
 import info.freelibrary.iiif.presentation.v3.services.ImageService2;
@@ -20,10 +10,17 @@ import info.freelibrary.iiif.presentation.v3.services.image.Quality;
 import info.freelibrary.iiif.presentation.v3.services.image.Size;
 import info.freelibrary.iiif.presentation.v3.services.image.Tile;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
+import io.avaje.json.JsonAdapter;
+import io.avaje.json.JsonReader;
+import io.avaje.json.JsonWriter;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Function;
 
 /**
- * A JSONB adapter for services. Image services are built natively through the public model API; other services are
- * delegated to Jackson for now.
+ * A JSONB adapter for services.
  */
 public final class ServiceAdapter implements JsonAdapter<Service> {
 
@@ -85,7 +82,6 @@ public final class ServiceAdapter implements JsonAdapter<Service> {
      */
     private static boolean isImageService(final JsonTree aNode) {
         final String label = profileLabel(aNode);
-
         return label != null && ImageService.Profile.fromLabel(label).isPresent();
     }
 

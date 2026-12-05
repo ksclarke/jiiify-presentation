@@ -2,27 +2,15 @@
 package info.freelibrary.iiif.presentation.v3;
 
 import static info.freelibrary.iiif.presentation.v3.utils.TestUtils.assertOptEquals;
-import static info.freelibrary.iiif.presentation.v3.utils.TestUtils.format;
-import static info.freelibrary.util.Constants.EMPTY;
+import static info.freelibrary.util.Constants.*;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 
-import java.io.File;
-import java.io.IOException;
-import java.time.ZonedDateTime;
-import java.util.Arrays;
-import java.util.List;
-import java.util.UUID;
-
-import org.junit.Before;
-import org.junit.Test;
-
-import info.freelibrary.util.StringUtils;
-
 import info.freelibrary.iiif.presentation.v3.Collection.Item;
 import info.freelibrary.iiif.presentation.v3.content.ImageContent;
 import info.freelibrary.iiif.presentation.v3.exts.geo.NavPlace;
+import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.properties.Label;
 import info.freelibrary.iiif.presentation.v3.properties.NavDate;
 import info.freelibrary.iiif.presentation.v3.properties.ViewingDirection;
@@ -30,9 +18,20 @@ import info.freelibrary.iiif.presentation.v3.properties.behaviors.CollectionBeha
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.InvalidBehaviorException;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.ManifestBehavior;
 import info.freelibrary.iiif.presentation.v3.services.GeoJsonService;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
 import info.freelibrary.iiif.presentation.v3.utils.json.JsonParsingException;
+import info.freelibrary.util.StringUtils;
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.rules.TestName;
+
+import java.io.File;
+import java.io.IOException;
+import java.time.ZonedDateTime;
+import java.util.Arrays;
+import java.util.List;
+import java.util.UUID;
 
 /**
  * Tests a collection.
@@ -44,6 +43,10 @@ public class CollectionTest {
 
     /** The test fixture. */
     private static final File TEST_FILE1 = new File(TestUtils.TEST_DIR, "collection1.json");
+
+    /** The name of the running test. */
+    @Rule
+    public TestName myTestName = new TestName();
 
     /** The test ID. */
     private String myID;
@@ -193,10 +196,10 @@ public class CollectionTest {
      */
     @Test
     public void testFromJSON() throws IOException {
-        final String expected = format(StringUtils.read(TEST_FILE1));
-        final String found = format(JSON.readValue(expected, Collection.class).toString());
+        final String expected = StringUtils.read(TEST_FILE1);
+        final String found = IIIFJsonb.standard().type(Collection.class).fromJson(expected).toString();
 
-        assertEquals(expected, found);
+        TestUtils.assertEquals(myTestName, expected, found);
     }
 
     /**
@@ -205,7 +208,9 @@ public class CollectionTest {
     @Test(expected = JsonParsingException.class)
     public void testFromManifest() throws IOException {
         final String expected = StringUtils.read(new File(TestUtils.TEST_DIR, "z1960050.json"));
-        JSON.readValue(expected, Collection.class);
+        IIIFJsonb.standard().type(Canvas.class).fromJson(expected);
+
+        //JSON.readValue(expected, Collection.class);
     }
 
     /**
@@ -329,7 +334,7 @@ public class CollectionTest {
         collection.setItems(items);
         collection.setThumbnails(new ImageContent(thumbnailID));
 
-        assertEquals(format(StringUtils.read(TEST_FILE1)), collection.toString());
+        TestUtils.assertEquals(myTestName, StringUtils.read(TEST_FILE1), collection.toString());
     }
 
 }

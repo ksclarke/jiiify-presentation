@@ -1,29 +1,31 @@
 
 package info.freelibrary.iiif.presentation.v3.examples;
 
+import static info.freelibrary.iiif.presentation.v3.utils.TestUtils.assertEquals;
 import static info.freelibrary.iiif.presentation.v3.utils.TestUtils.format;
-import static org.junit.Assert.assertEquals;
-
-import java.io.File;
-import java.io.IOException;
-
-import org.junit.Test;
-
-import info.freelibrary.util.StringUtils;
 
 import info.freelibrary.iiif.presentation.v3.Manifest;
 import info.freelibrary.iiif.presentation.v3.cookbooks.AbstractCookbookTest;
 import info.freelibrary.iiif.presentation.v3.utils.JSON;
+import info.freelibrary.util.StringUtils;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.rules.TestName;
+
+import java.io.File;
+import java.io.IOException;
 
 /**
  * Tests built around examples/snippets in the v3 presentation specification.
  */
 public class SpecSnippetsTest extends AbstractCookbookTest {
 
-    /**
-     * A pattern from which to pull manifest from the test resources directory.
-     */
+    /** A pattern from which to pull manifest from the test resources directory. */
     private static final String MANIFEST_PATTERN = "src/test/resources/examples/{}.json";
+
+    /** The active test's name. */
+    @Rule
+    public TestName myTestName = new TestName();
 
     /**
      * Tests the example manifest from the specification (cf.
@@ -36,7 +38,7 @@ public class SpecSnippetsTest extends AbstractCookbookTest {
         final String expected = getExpected("spec-example");
         final String found = JSON.readValue(expected, Manifest.class).toString();
 
-        assertEquals(format(expected), format(found));
+        assertEquals(myTestName, format(expected), format(found));
     }
 
     /**

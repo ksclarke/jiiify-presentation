@@ -34,44 +34,28 @@ import java.util.Optional;
 @SuppressWarnings(PMD.TOO_MANY_METHODS)
 public class Manifest extends NavigableResource<Manifest> {
 
-    /**
-     * The manifest's accompanying canvas.
-     */
+    /** The manifest's accompanying canvas. */
     private AccompanyingCanvas myAccompanyingCanvas;
 
-    /**
-     * The manifest's annotations.
-     */
+    /** The manifest's annotations. */
     private List<AnnotationPage<WebAnnotation>> myAnnotations;
 
-    /**
-     * The manifest's canvases.
-     */
+    /** The manifest's canvases. */
     private List<Canvas> myCanvases;
 
-    /**
-     * The manifest's placeholder canvas.
-     */
+    /** The manifest's placeholder canvas. */
     private PlaceholderCanvas myPlaceholderCanvas;
 
-    /**
-     * The manifest's ranges.
-     */
+    /** The manifest's ranges. */
     private List<Range> myRanges;
 
-    /**
-     * The manifest's service definitions.
-     */
+    /** The manifest's service definitions. */
     private List<Service> myServiceDefinitions;
 
-    /**
-     * The manifest's start.
-     */
+    /** The manifest's start. */
     private Start myStart;
 
-    /**
-     * The manifest's viewing direction.
-     */
+    /** The manifest's viewing direction. */
     private ViewingDirection myViewingDirection;
 
     /**
@@ -149,7 +133,7 @@ public class Manifest extends NavigableResource<Manifest> {
                 Objects.equals(myPlaceholderCanvas, other.myPlaceholderCanvas) &&
                 ListUtils.equals(myCanvases, other.myCanvases) &&
                 ListUtils.equals(myAnnotations, other.myAnnotations) && ListUtils.equals(myRanges, other.myRanges) &&
-                ListUtils.equals(myServiceDefinitions, myServiceDefinitions) &&
+                ListUtils.equals(myServiceDefinitions, other.myServiceDefinitions) &&
                 Objects.equals(myStart, other.myStart) &&
                 Objects.equals(myViewingDirection, other.myViewingDirection) && super.equals(other);
     }

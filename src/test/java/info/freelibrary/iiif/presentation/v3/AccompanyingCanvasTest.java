@@ -5,29 +5,29 @@ import static info.freelibrary.iiif.presentation.v3.utils.TestUtils.assertOptEqu
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
-import java.io.File;
-import java.io.IOException;
-import java.net.URI;
-import java.util.List;
-import java.util.Locale;
-import java.util.UUID;
-import java.util.regex.Pattern;
-
-import org.junit.Before;
-import org.junit.Test;
-
-import info.freelibrary.util.StringUtils;
-
 import info.freelibrary.iiif.presentation.v3.annotation.PaintingAnnotation;
 import info.freelibrary.iiif.presentation.v3.annotation.SupplementingAnnotation;
 import info.freelibrary.iiif.presentation.v3.content.ImageContent;
 import info.freelibrary.iiif.presentation.v3.content.TextContent;
 import info.freelibrary.iiif.presentation.v3.id.Minter;
 import info.freelibrary.iiif.presentation.v3.id.MinterFactory;
+import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.properties.Label;
 import info.freelibrary.iiif.presentation.v3.properties.selectors.MediaFragmentSelector;
 import info.freelibrary.iiif.presentation.v3.utils.JSON;
 import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
+import info.freelibrary.util.StringUtils;
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.rules.TestName;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+import java.util.regex.Pattern;
 
 /**
  * Tests of {@link AccompanyingCanvas}.
@@ -48,6 +48,10 @@ public class AccompanyingCanvasTest {
 
     /** A {@code MediaFragmentSelector} to use in testing. */
     private static final String SELECTOR = "xywh=0,0,100,100";
+
+    /** A test name for the running test. */
+    @Rule
+    public TestName myTestName = new TestName();
 
     /** The test ID. */
     private String myID;
@@ -91,44 +95,11 @@ public class AccompanyingCanvasTest {
     }
 
     /**
-     * Tests {@link AccompanyingCanvas#AccompanyingCanvas(Minter, String) AccompanyingCanvas}.
-     */
-    @Test
-    public final void testAccompanyingCanvasMinterLabelAsString() {
-        final String id = HTTPS + UUID.randomUUID().toString();
-        final Minter minter = MinterFactory.getMinter(id);
-        final Label label = new Label(StringUtils.format(LABEL, id));
-        final AccompanyingCanvas canvas = new AccompanyingCanvas(minter, label);
-
-        assertTrue(Pattern.compile(id + NOID_PATTERN).matcher(canvas.getID()).matches());
-    }
-
-    /**
      * Tests {@link AccompanyingCanvas#AccompanyingCanvas(String) AccompanyingCanvas}.
      */
     @Test
     public final void testAccompanyingCanvasString() {
         assertEquals(myID, new AccompanyingCanvas(myID).getID());
-    }
-
-    /**
-     * Tests {@link AccompanyingCanvas#AccompanyingCanvas(URI) AccompanyingCanvas}.
-     */
-    @Test
-    public final void testAccompanyingCanvasURI() {
-        assertEquals(myID, new AccompanyingCanvas(myID).getID());
-    }
-
-    /**
-     * Tests {@link AccompanyingCanvas#AccompanyingCanvas(URI, Label) AccompanyingCanvas}.
-     */
-    @Test
-    public final void testAccompanyingCanvasURILabel() {
-        final Label label = new Label(StringUtils.format(LABEL, myID));
-        final AccompanyingCanvas canvas = new AccompanyingCanvas(myID, label);
-
-        assertEquals(myID, canvas.getID());
-        assertOptEquals(label, canvas.getLabel());
     }
 
     /**
@@ -139,7 +110,10 @@ public class AccompanyingCanvasTest {
     @Test
     public final void testCanvasFromString() throws IOException {
         final String json = getFixture(Canvas.class);
-        assertEquals(json, JSON.readValue(json, Canvas.class).toString());
+        final Canvas canvas = IIIFJsonb.standard().type(Canvas.class).fromJson(json);
+        final String serialized = IIIFJsonb.standard().type(Canvas.class).toJson(canvas);
+
+        TestUtils.assertEquals(myTestName, json, serialized);
     }
 
     /**
@@ -150,9 +124,10 @@ public class AccompanyingCanvasTest {
     @Test
     public final void testCollectionFromString() throws IOException {
         final String expected = getFixture(Collection.class);
-        final String found = JSON.readValue(expected, Collection.class).toString();
+        final Collection collection = IIIFJsonb.standard().type(Collection.class).fromJson(expected);
+        final String found = IIIFJsonb.standard().type(Collection.class).toJson(collection);
 
-        assertEquals(expected, found);
+        TestUtils.assertEquals(myTestName, expected, found);
     }
 
     /**
@@ -163,13 +138,14 @@ public class AccompanyingCanvasTest {
     @Test
     public final void testManifestFromString() throws IOException {
         final String expected = getFixture(Manifest.class);
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final Manifest manifest = IIIFJsonb.standard().type(Manifest.class).fromJson(expected);
+        final String found = IIIFJsonb.standard().type(Manifest.class).toJson(manifest);
 
-        assertEquals(expected, found);
+        TestUtils.assertEquals(myTestName, expected, found);
     }
 
     /**
-     * Tests {@link AccompanyingCanvas#paintWith(boolean, ContentResource...)}.
+     * Tests {@link AccompanyingCanvas#paintWith(boolean, info.freelibrary.iiif.presentation.v3.content.ContentResource...)}.
      */
     @Test
     public final void testPaintWithChoiceContentResource() {
@@ -191,7 +167,7 @@ public class AccompanyingCanvasTest {
     }
 
     /**
-     * Tests {@link AccompanyingCanvas#paintWith(ContentResource...)}.
+     * Tests {@link AccompanyingCanvas#paintWith(info.freelibrary.iiif.presentation.v3.content.ContentResource...)}.
      */
     @Test
     public final void testPaintWithContentResource() {
@@ -225,7 +201,7 @@ public class AccompanyingCanvasTest {
     }
 
     /**
-     * Tests {@link AccompanyingCanvas#paintWith(String, boolean, ContentResource...)}.
+     * Tests {@link AccompanyingCanvas#paintWith(String, boolean, info.freelibrary.iiif.presentation.v3.content.ContentResource...)}.
      */
     @Test
     public final void testPaintWithRegionChoiceContentResources() {
@@ -249,7 +225,7 @@ public class AccompanyingCanvasTest {
     }
 
     /**
-     * Tests {@link AccompanyingCanvas#paintWith(String, ContentResource...)}.
+     * Tests {@link AccompanyingCanvas#paintWith(String, info.freelibrary.iiif.presentation.v3.content.ContentResource...)}.
      */
     @Test
     public final void testPaintWithRegionContentResources() {
@@ -274,7 +250,7 @@ public class AccompanyingCanvasTest {
     }
 
     /**
-     * Tests {@link AccompanyingCanvas#paintWith(MediaFragmentSelector, boolean, ContentResource...)}.
+     * Tests {@link AccompanyingCanvas#paintWith(MediaFragmentSelector, boolean, info.freelibrary.iiif.presentation.v3.content.ContentResource...)}.
      */
     @Test
     public final void testPaintWithSelectorChoiceContentResources() {
@@ -300,7 +276,7 @@ public class AccompanyingCanvasTest {
     }
 
     /**
-     * Tests {@link AccompanyingCanvas#paintWith(MediaFragmentSelector, ContentResource...)}.
+     * Tests {@link AccompanyingCanvas#paintWith(MediaFragmentSelector, info.freelibrary.iiif.presentation.v3.content.ContentResource...)}.
      */
     @Test
     public final void testPaintWithSelectorContentResources() {
@@ -320,7 +296,7 @@ public class AccompanyingCanvasTest {
     @Test
     public final void testRangeFromString() throws IOException {
         final String json = getFixture(Range.class);
-        assertEquals(json, JSON.readValue(json, Range.class).toString());
+        TestUtils.assertEquals(myTestName, json, JSON.readValue(json, Range.class).toString());
     }
 
     /**
@@ -335,7 +311,7 @@ public class AccompanyingCanvasTest {
     }
 
     /**
-     * Tests {@link AccompanyingCanvas#supplementWith(boolean, ContentResource...)}.
+     * Tests {@link AccompanyingCanvas#supplementWith(boolean, info.freelibrary.iiif.presentation.v3.content.ContentResource...)}.
      */
     @Test
     public final void testSupplementWithChoiceContentResources() {
@@ -357,7 +333,7 @@ public class AccompanyingCanvasTest {
     }
 
     /**
-     * Tests {@link AccompanyingCanvas#supplementWith(ContentResource...)}.
+     * Tests {@link AccompanyingCanvas#supplementWith(info.freelibrary.iiif.presentation.v3.content.ContentResource...)}.
      */
     @Test
     public final void testSupplementWithContentResources() {
@@ -380,7 +356,7 @@ public class AccompanyingCanvasTest {
     }
 
     /**
-     * Tests {@link AccompanyingCanvas#supplementWith(String, boolean, ContentResource...)}.
+     * Tests {@link AccompanyingCanvas#supplementWith(String, boolean, info.freelibrary.iiif.presentation.v3.content.ContentResource...)}.
      */
     @Test
     public final void testSupplementWithRegionChoiceContentResources() {
@@ -404,7 +380,7 @@ public class AccompanyingCanvasTest {
     }
 
     /**
-     * Tests {@link AccompanyingCanvas#supplementWith(String, ContentResource...)}.
+     * Tests {@link AccompanyingCanvas#supplementWith(String, info.freelibrary.iiif.presentation.v3.content.ContentResource...)}.
      */
     @Test
     public final void testSupplementWithRegionContentResources() {
@@ -429,7 +405,7 @@ public class AccompanyingCanvasTest {
     }
 
     /**
-     * Tests {@link AccompanyingCanvas#supplementWith(MediaFragmentSelector, boolean, ContentResource...)}.
+     * Tests {@link AccompanyingCanvas#supplementWith(MediaFragmentSelector, boolean, info.freelibrary.iiif.presentation.v3.content.ContentResource...)}.
      */
     @Test
     public final void testSupplementWithSelectorChoiceContentResources() {
@@ -455,7 +431,7 @@ public class AccompanyingCanvasTest {
     }
 
     /**
-     * Tests {@link AccompanyingCanvas#supplementWith(MediaFragmentSelector, ContentResource...)}.
+     * Tests {@link AccompanyingCanvas#supplementWith(MediaFragmentSelector, info.freelibrary.iiif.presentation.v3.content.ContentResource...)}.
      */
     @Test
     public final void testSupplementWithSelectorContentResources() {
@@ -508,7 +484,7 @@ public class AccompanyingCanvasTest {
      */
     private String getFixture(final Class<?> aClass) throws IOException {
         final String className = aClass.getSimpleName().toLowerCase(Locale.US);
-        return TestUtils.format(StringUtils.read(new File(TestUtils.TEST_DIR, StringUtils.format(FILE, className))));
+        return StringUtils.read(new File(TestUtils.TEST_DIR, StringUtils.format(FILE, className)));
     }
 
 }

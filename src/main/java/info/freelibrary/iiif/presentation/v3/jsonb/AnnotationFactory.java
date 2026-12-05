@@ -1,14 +1,5 @@
 package info.freelibrary.iiif.presentation.v3.jsonb;
 
-import java.net.URI;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-
-
-import io.avaje.jsonb.Jsonb;
-
 import info.freelibrary.iiif.presentation.v3.Annotation;
 import info.freelibrary.iiif.presentation.v3.annotation.ContentStateAnnotation;
 import info.freelibrary.iiif.presentation.v3.annotation.PaintingAnnotation;
@@ -20,6 +11,14 @@ import info.freelibrary.iiif.presentation.v3.properties.SeeAlso;
 import info.freelibrary.iiif.presentation.v3.properties.TextGranularity;
 import info.freelibrary.iiif.presentation.v3.properties.TimeMode;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
+import info.freelibrary.iiif.presentation.v3.utils.json.JsonParsingException;
+import io.avaje.jsonb.Jsonb;
+
+import java.net.URI;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * Chooses the annotation class from its motivation and applies the annotation's shared properties.
@@ -38,7 +37,7 @@ final class AnnotationFactory {
      *
      * @param aMotivation A motivation node, either a string or an array of strings, which may be {@code null}
      * @return The annotation's purpose
-     * @throws IllegalArgumentException If no known motivation is present
+     * @throws JsonParsingException If no known motivation is present
      */
     static Purpose purposeOf(final JsonTree aMotivation) {
         final List<JsonTree> labels = new ArrayList<>();
@@ -59,7 +58,7 @@ final class AnnotationFactory {
             }
         }
 
-        throw new IllegalArgumentException("An annotation requires a known motivation");
+        throw new JsonParsingException("An annotation requires a known motivation");
     }
 
 
@@ -75,7 +74,7 @@ final class AnnotationFactory {
         final JsonTree label = aNodes.get(JsonKeys.LABEL);
         final JsonTree timeMode = aNodes.get(JsonKeys.TIMEMODE);
 
-        aAnnotation.setBody(AnnotationBodies.read(body));
+        aAnnotation.setBody(AnnotationBodies.read(aJsonb, body));
         aAnnotation.setChoice(AnnotationBodies.isChoice(body));
 
         if (timeMode != null && timeMode.isValueNode()) {

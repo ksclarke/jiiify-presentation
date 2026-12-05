@@ -1,13 +1,11 @@
 package info.freelibrary.iiif.presentation.v3.jsonb;
 
+import info.freelibrary.iiif.presentation.v3.AnnotationCollection;
+import info.freelibrary.iiif.presentation.v3.Collection;
 import io.avaje.json.JsonAdapter;
 import io.avaje.json.JsonReader;
 import io.avaje.json.JsonWriter;
 import io.avaje.jsonb.Jsonb;
-
-
-import info.freelibrary.iiif.presentation.v3.AnnotationCollection;
-import info.freelibrary.iiif.presentation.v3.Collection;
 
 /**
  * An avaje adapter for collections, using only the public model API. The collection is read as a tree by
@@ -39,15 +37,13 @@ public final class CollectionAdapter implements JsonAdapter<Collection> {
      * @return The builder
      */
     static Jsonb.Builder register(final Jsonb.Builder aBuilder, final boolean aUseURIs) {
-        return aBuilder.add(Collection.class, jsonb -> new CollectionAdapter(jsonb))
+        return aBuilder.add(Collection.class, CollectionAdapter::new)
                 .add(AnnotationCollection.class, jsonb -> new AnnotationCollectionAdapter(jsonb, aUseURIs));
     }
 
     @Override
     public Collection fromJson(final JsonReader aReader) {
-        final JsonTree node = JsonTrees.read(aReader);
-
-        return myReader.read(node);
+        return myReader.read(JsonTrees.read(aReader));
     }
 
     @Override

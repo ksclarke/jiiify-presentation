@@ -5,20 +5,20 @@ import static info.freelibrary.iiif.presentation.v3.utils.TestUtils.format;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
+import info.freelibrary.iiif.presentation.v3.Collection;
+import info.freelibrary.iiif.presentation.v3.Manifest;
+import info.freelibrary.iiif.presentation.v3.ResourceTypes;
+import info.freelibrary.util.Logger;
+import info.freelibrary.util.LoggerFactory;
+import info.freelibrary.util.StringUtils;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.rules.TestName;
+
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
-
-import info.freelibrary.iiif.presentation.v3.ResourceTypes;
-import info.freelibrary.util.Logger;
-import info.freelibrary.util.LoggerFactory;
-import org.junit.Test;
-
-import info.freelibrary.util.StringUtils;
-
-import info.freelibrary.iiif.presentation.v3.Collection;
-import info.freelibrary.iiif.presentation.v3.Manifest;
 
 /**
  * Tests of the Manifestor.
@@ -39,6 +39,10 @@ public class ManifestorTest {
 
     /** A location to use as a temporary directory. */
     private static final File TMP_DIR = new File(System.getProperty("java.io.tmpdir"));
+
+    /** A test name for the running test. */
+    @Rule
+    public TestName myTestName = new TestName();
 
     /**
      * Tests reading a collection file.
@@ -128,7 +132,7 @@ public class ManifestorTest {
         final Manifest manifest = JSON.readValue(json, Manifest.class);
 
         new Manifestor().write(manifest, tmpJsonFile);
-        assertEquals(format(json), format(StringUtils.read(tmpJsonFile)));
+        TestUtils.assertEquals(myTestName, format(json), format(StringUtils.read(tmpJsonFile)));
     }
 
     /**
@@ -141,7 +145,7 @@ public class ManifestorTest {
         final Manifest manifest = JSON.readValue(json, Manifest.class);
 
         new Manifestor().write(manifest, tmpJsonFile, StandardCharsets.UTF_8);
-        assertEquals(format(json), format(StringUtils.read(tmpJsonFile)));
+        TestUtils.assertEquals(myTestName, format(json), format(StringUtils.read(tmpJsonFile)));
     }
 
     /**
@@ -203,6 +207,7 @@ public class ManifestorTest {
      * @throws IOException If there is trouble reading the manifest fixture
      */
     private void testManifest(final Manifest aManifest) throws IOException {
-        assertEquals(format(StringUtils.read(MANIFEST, StandardCharsets.UTF_8)), format(aManifest.toString()));
+        TestUtils.assertEquals(myTestName, format(StringUtils.read(MANIFEST, StandardCharsets.UTF_8)),
+          format(aManifest.toString()));
     }
 }

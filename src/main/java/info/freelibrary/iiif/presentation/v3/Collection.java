@@ -10,12 +10,12 @@ import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.annotation.JsonSetter;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import info.freelibrary.iiif.presentation.v3.annotation.WebAnnotation;
 import info.freelibrary.iiif.presentation.v3.content.ContentResource;
 import info.freelibrary.iiif.presentation.v3.exts.geo.NavPlace;
 import info.freelibrary.iiif.presentation.v3.id.UriUtils;
+import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.properties.Behavior;
 import info.freelibrary.iiif.presentation.v3.properties.Label;
 import info.freelibrary.iiif.presentation.v3.properties.NavDate;
@@ -25,7 +25,6 @@ import info.freelibrary.iiif.presentation.v3.properties.behaviors.CollectionBeha
 import info.freelibrary.iiif.presentation.v3.utils.JSON;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.iiif.presentation.v3.utils.json.ContentResourceDeserializer;
-import info.freelibrary.util.I18nRuntimeException;
 import info.freelibrary.util.Labeled;
 import info.freelibrary.util.ListUtils;
 import info.freelibrary.util.warnings.Eclipse;
@@ -703,12 +702,11 @@ public class Collection extends NavigableResource<Collection> {
          */
         @Override
         public String toString() {
-            try {
-                final boolean useURIs = Boolean.parseBoolean(System.getenv(JSON.URI_LINKS));
-                return JSON.getWriter(this.getClass()).withAttribute(JSON.URI_LINKS, useURIs).writeValueAsString(this);
-            } catch (final JsonProcessingException details) {
-                throw new I18nRuntimeException(details);
+            if (Boolean.parseBoolean(System.getenv(JSON.URI_LINKS))) {
+                return IIIFJsonb.uriLinks().toJsonPretty(this);
             }
+
+            return IIIFJsonb.standard().toJsonPretty(this);
         }
 
         /**

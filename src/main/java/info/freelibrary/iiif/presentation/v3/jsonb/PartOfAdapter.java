@@ -1,14 +1,5 @@
 package info.freelibrary.iiif.presentation.v3.jsonb;
 
-import java.util.Map;
-import java.util.Optional;
-
-import io.avaje.json.JsonAdapter;
-import io.avaje.json.JsonReader;
-import io.avaje.json.JsonReader.Token;
-import io.avaje.json.JsonWriter;
-import io.avaje.jsonb.Jsonb;
-
 import info.freelibrary.iiif.presentation.v3.AccompanyingCanvas;
 import info.freelibrary.iiif.presentation.v3.AnnotationCollection;
 import info.freelibrary.iiif.presentation.v3.AnnotationPage;
@@ -23,6 +14,14 @@ import info.freelibrary.iiif.presentation.v3.ResourceTypes;
 import info.freelibrary.iiif.presentation.v3.properties.PartOf;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.util.warnings.JDK;
+import io.avaje.json.JsonAdapter;
+import io.avaje.json.JsonReader;
+import io.avaje.json.JsonReader.Token;
+import io.avaje.json.JsonWriter;
+import io.avaje.jsonb.Jsonb;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * A JSONB adapter for reference and embedded {@code partOf} values. Embedded resources are written without their
@@ -88,7 +87,7 @@ public final class PartOfAdapter implements JsonAdapter<PartOf> {
         final Optional<String> type = aPartOf.getType();
 
         if (embeddedResource.isPresent()) {
-            writeEmbedded(aWriter, embeddedResource.get());
+            writeEmbedded(myJsonb, aWriter, embeddedResource.get());
         } else if (type.isEmpty() || type.get().isEmpty()) {
             if (aPartOf.isObject()) {
                 throw new IllegalArgumentException("An object-form partOf requires a type");
@@ -179,9 +178,9 @@ public final class PartOfAdapter implements JsonAdapter<PartOf> {
      * @param aResource The embedded resource
      * @throws IllegalArgumentException If the resource type has no native adapter
      */
-    private void writeEmbedded(final JsonWriter aWriter, final Resource<?> aResource) {
+    private void writeEmbedded(final Jsonb aJsonb, final JsonWriter aWriter, final Resource<?> aResource) {
         if (aResource instanceof final Manifest manifest) {
-            myManifestWriter.writeEmbedded(aWriter, manifest);
+            myManifestWriter.writeEmbedded(aJsonb, aWriter, manifest);
         } else if (aResource instanceof final Collection collection) {
             myCollectionWriter.writeEmbedded(aWriter, collection);
         } else if (aResource instanceof final CanvasResource<?> canvas) {

@@ -1,10 +1,5 @@
 package info.freelibrary.iiif.presentation.v3.jsonb;
 
-import java.util.List;
-
-import io.avaje.json.JsonAdapter;
-import io.avaje.json.JsonWriter;
-
 import info.freelibrary.iiif.presentation.v3.AbstractResource;
 import info.freelibrary.iiif.presentation.v3.AnnotationPage;
 import info.freelibrary.iiif.presentation.v3.Service;
@@ -26,6 +21,11 @@ import info.freelibrary.iiif.presentation.v3.properties.SeeAlso;
 import info.freelibrary.iiif.presentation.v3.properties.Summary;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.util.warnings.JDK;
+import io.avaje.json.JsonAdapter;
+import io.avaje.json.JsonWriter;
+import io.avaje.jsonb.Jsonb;
+
+import java.util.List;
 
 /**
  * Writes the image, video, sound, text, dataset and model content resources natively.
@@ -45,7 +45,7 @@ final class ContentResourceWriter {
      * @param aWriter The JSON writer
      * @param aResource The content resource
      */
-    static void write(final JsonWriter aWriter, final AbstractContentResource<?> aResource) {
+    static void write(final Jsonb aJsonb, final JsonWriter aWriter, final AbstractContentResource<?> aResource) {
         if (aResource instanceof TextContent text && aResource.equals(new TextContent(text.getID()))) {
             aWriter.value(text.getID());
             return;
@@ -55,12 +55,12 @@ final class ContentResourceWriter {
         aWriter.name(JsonKeys.ID);
         aWriter.value(aResource.getID());
         aWriter.name(JsonKeys.TYPE);
-        aWriter.value(aResource.getType().orElseThrow(
-                () -> new IllegalArgumentException("Content resource has no type: " + aResource.getID())));
+        aWriter.value(aResource.getType()
+          .orElseThrow(() -> new IllegalArgumentException("Content resource has no type: " + aResource.getID())));
 
-        writeShared(aWriter, aResource);
+        writeShared(aJsonb, aWriter, aResource);
         writeContent(aWriter, aResource);
-        writeAnnotations(aWriter, aResource);
+        writeAnnotations(aJsonb, aWriter, aResource);
 
         aWriter.endObject();
     }
@@ -71,9 +71,9 @@ final class ContentResourceWriter {
      * @param aWriter The JSON writer
      * @param aResource The resource
      */
-    static void writeShared(final JsonWriter aWriter, final AbstractResource<?> aResource) {
-        writeLabelAndLinks(aWriter, aResource);
-        writeBridged(aWriter, aResource);
+    static void writeShared(final Jsonb aJsonb, final JsonWriter aWriter, final AbstractResource<?> aResource) {
+        writeLabelAndLinks(aJsonb, aWriter, aResource);
+        writeBridged(aJsonb, aWriter, aResource);
     }
 
     /**
@@ -83,9 +83,9 @@ final class ContentResourceWriter {
      * @param aWriter The JSON writer
      * @param aResource The resource
      */
-    static void writeLabelAndLinks(final JsonWriter aWriter, final AbstractResource<?> aResource) {
-        writeLabelAndText(aWriter, aResource);
-        writeLinks(aWriter, aResource);
+    static void writeLabelAndLinks(final Jsonb aJsonb, final JsonWriter aWriter, final AbstractResource<?> aResource) {
+        writeLabelAndText(aJsonb, aWriter, aResource);
+        writeLinks(aJsonb, aWriter, aResource);
     }
 
     /**
@@ -94,9 +94,8 @@ final class ContentResourceWriter {
      * @param aWriter The JSON writer
      * @param aResource The resource
      */
-    static void writeProviders(final JsonWriter aWriter, final AbstractResource<?> aResource) {
-        writeList(aWriter, JsonKeys.PROVIDER, aResource.getProviders(),
-                ContentResourceFactory.JSONB.adapter(Provider.class));
+    static void writeProviders(final Jsonb aJsonb, final JsonWriter aWriter, final AbstractResource<?> aResource) {
+        writeList(aWriter, JsonKeys.PROVIDER, aResource.getProviders(), aJsonb.adapter(Provider.class));
     }
 
     /**
@@ -105,14 +104,16 @@ final class ContentResourceWriter {
      * @param aWriter The JSON writer
      * @param aResource The resource
      */
-    private static void writeLabelAndText(final JsonWriter aWriter, final AbstractResource<?> aResource) {
-        aResource.getLabel().ifPresent(label -> writeValue(aWriter, JsonKeys.LABEL, label,
-                ContentResourceFactory.JSONB.adapter(Label.class)));
-        aResource.getSummary().ifPresent(summary -> writeValue(aWriter, JsonKeys.SUMMARY, summary,
-                ContentResourceFactory.JSONB.adapter(Summary.class)));
+    private static void writeLabelAndText(final Jsonb aJsonb, final JsonWriter aWriter,
+      final AbstractResource<?> aResource) {
+        aResource.getLabel().ifPresent(
+          label -> writeValue(aWriter, JsonKeys.LABEL, label, aJsonb.adapter(Label.class)));
+        aResource.getSummary().ifPresent(
+          summary -> writeValue(aWriter, JsonKeys.SUMMARY, summary, aJsonb.adapter(Summary.class)));
         aResource.getRights().ifPresent(rights -> writeString(aWriter, JsonKeys.RIGHTS, rights));
-        aResource.getRequiredStatement().ifPresent(statement -> writeValue(aWriter, JsonKeys.REQUIRED_STATEMENT,
-                statement, ContentResourceFactory.JSONB.adapter(RequiredStatement.class)));
+        aResource.getRequiredStatement().ifPresent(
+          statement -> writeValue(aWriter, JsonKeys.REQUIRED_STATEMENT, statement,
+            aJsonb.adapter(RequiredStatement.class)));
 
         if (!aResource.getBehaviors().isEmpty()) {
             aWriter.name(JsonKeys.BEHAVIOR);
@@ -132,24 +133,19 @@ final class ContentResourceWriter {
      * @param aWriter The JSON writer
      * @param aResource The resource
      */
-    private static void writeLinks(final JsonWriter aWriter, final AbstractResource<?> aResource) {
-        writeList(aWriter, JsonKeys.HOMEPAGE, aResource.getHomepages(),
-                ContentResourceFactory.JSONB.adapter(Homepage.class));
-        writeList(aWriter, JsonKeys.SEE_ALSO, aResource.getSeeAlsoRefs(),
-                ContentResourceFactory.JSONB.adapter(SeeAlso.class));
-        writeList(aWriter, JsonKeys.RENDERING, aResource.getRenderings(),
-                ContentResourceFactory.JSONB.adapter(Rendering.class));
-        writeList(aWriter, JsonKeys.PART_OF, aResource.getPartOfs(),
-                ContentResourceFactory.JSONB.adapter(PartOf.class));
-        writeList(aWriter, JsonKeys.METADATA, aResource.getMetadata(),
-                ContentResourceFactory.JSONB.adapter(Metadata.class));
+    private static void writeLinks(final Jsonb aJsonb, final JsonWriter aWriter, final AbstractResource<?> aResource) {
+        writeList(aWriter, JsonKeys.HOMEPAGE, aResource.getHomepages(), aJsonb.adapter(Homepage.class));
+        writeList(aWriter, JsonKeys.SEE_ALSO, aResource.getSeeAlsoRefs(), aJsonb.adapter(SeeAlso.class));
+        writeList(aWriter, JsonKeys.RENDERING, aResource.getRenderings(), aJsonb.adapter(Rendering.class));
+        writeList(aWriter, JsonKeys.PART_OF, aResource.getPartOfs(), aJsonb.adapter(PartOf.class));
+        writeList(aWriter, JsonKeys.METADATA, aResource.getMetadata(), aJsonb.adapter(Metadata.class));
 
         if (!aResource.getThumbnails().isEmpty()) {
             aWriter.name(JsonKeys.THUMBNAIL);
             aWriter.beginArray();
 
             for (final ContentResource<?> thumbnail : aResource.getThumbnails()) {
-                ContentResources.write(aWriter, thumbnail);
+                ContentResources.write(aJsonb, aWriter, thumbnail);
             }
 
             aWriter.endArray();
@@ -228,12 +224,10 @@ final class ContentResourceWriter {
      * @param aWriter The JSON writer
      * @param aResource The resource
      */
-    private static void writeBridged(final JsonWriter aWriter, final AbstractResource<?> aResource) {
-        writeList(aWriter, JsonKeys.PROVIDER, aResource.getProviders(),
-                ContentResourceFactory.JSONB.adapter(Provider.class));
-
-        writeList(aWriter, JsonKeys.SERVICE, aResource.getServices(),
-                ContentResourceFactory.JSONB.adapter(Service.class));
+    private static void writeBridged(final Jsonb aJsonb, final JsonWriter aWriter,
+      final AbstractResource<?> aResource) {
+        writeList(aWriter, JsonKeys.PROVIDER, aResource.getProviders(), aJsonb.adapter(Provider.class));
+        writeList(aWriter, JsonKeys.SERVICE, aResource.getServices(), aJsonb.adapter(Service.class));
     }
 
     /**
@@ -242,10 +236,11 @@ final class ContentResourceWriter {
      * @param aWriter The JSON writer
      * @param aResource The resource
      */
-    @SuppressWarnings({ JDK.UNCHECKED })
-    private static void writeAnnotations(final JsonWriter aWriter, final AbstractResource<?> aResource) {
+    @SuppressWarnings({JDK.UNCHECKED})
+    private static void writeAnnotations(final Jsonb aJsonb, final JsonWriter aWriter,
+      final AbstractResource<?> aResource) {
         if (aResource instanceof AbstractContentResource<?> content && !content.getAnnotations().isEmpty()) {
-            final JsonAdapter<AnnotationPage> adapter = ContentResourceFactory.JSONB.adapter(AnnotationPage.class);
+            final JsonAdapter<AnnotationPage> adapter = aJsonb.adapter(AnnotationPage.class);
 
             aWriter.name(JsonKeys.ANNOTATIONS);
             aWriter.beginArray();
@@ -268,7 +263,7 @@ final class ContentResourceWriter {
      * @param aAdapter The adapter for each value
      */
     private static <T> void writeList(final JsonWriter aWriter, final String aName, final List<T> aValues,
-            final JsonAdapter<T> aAdapter) {
+      final JsonAdapter<T> aAdapter) {
         if (!aValues.isEmpty()) {
             aWriter.name(aName);
             aWriter.beginArray();
@@ -287,7 +282,7 @@ final class ContentResourceWriter {
      * @param aAdapter The adapter for the value
      */
     private static <T> void writeValue(final JsonWriter aWriter, final String aName, final T aValue,
-            final JsonAdapter<T> aAdapter) {
+      final JsonAdapter<T> aAdapter) {
         aWriter.name(aName);
         aAdapter.toJson(aWriter, aValue);
     }

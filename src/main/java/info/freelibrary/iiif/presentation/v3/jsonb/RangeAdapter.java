@@ -1,10 +1,5 @@
 package info.freelibrary.iiif.presentation.v3.jsonb;
 
-import java.time.ZonedDateTime;
-import java.util.ArrayList;
-import java.util.List;
-
-
 import info.freelibrary.iiif.presentation.v3.AccompanyingCanvas;
 import info.freelibrary.iiif.presentation.v3.Canvas;
 import info.freelibrary.iiif.presentation.v3.PlaceholderCanvas;
@@ -19,15 +14,18 @@ import info.freelibrary.iiif.presentation.v3.properties.Start;
 import info.freelibrary.iiif.presentation.v3.properties.ViewingDirection;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.RangeBehavior;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
-
 import io.avaje.json.JsonAdapter;
 import io.avaje.json.JsonReader;
 import io.avaje.json.JsonWriter;
 import io.avaje.jsonb.Jsonb;
 
+import java.time.ZonedDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
 /**
- * An avaje adapter for a range (a manifest's structure), using only the public model API. A range is read as a tree,
- * as the manifest and canvas adapters are, and its items are dispatched on their type.
+ * An avaje adapter for a range (a manifest's structure), using only the public model API. A range is read as a tree, as
+ * the manifest and canvas adapters are, and its items are dispatched on their type.
  */
 public final class RangeAdapter implements JsonAdapter<Range> {
 
@@ -57,6 +55,98 @@ public final class RangeAdapter implements JsonAdapter<Range> {
     }
 
     /**
+     * Sets the viewing direction of a range, if it has one.
+     *
+     * @param aRange The range
+     * @param aNode The viewing direction node, which may be {@code null}
+     */
+    private static void applyDirection(final Range aRange, final JsonTree aNode) {
+        if (ContentResourceFactory.has(aNode)) {
+            ViewingDirection.fromLabel(aNode.asText()).ifPresent(aRange::setViewingDirection);
+        }
+    }
+
+    /**
+     * Sets the supplementary annotations of a range, if it has them.
+     *
+     * @param aRange The range
+     * @param aNode The supplementary node, which may be {@code null}
+     */
+    private static void applySupplementary(final Range aRange, final JsonTree aNode) {
+        if (ContentResourceFactory.has(aNode)) {
+            aRange.setSupplementaryAnnotations(new SupplementaryAnnotations(aNode.get(JsonKeys.ID).asText()));
+        }
+    }
+
+    /**
+     * Sets the navigation date and place of a range, if it has them.
+     *
+     * @param aRange The range
+     * @param aNode The range tree
+     */
+    private static void applyNavigation(final Range aRange, final JsonTree aNode) {
+        final JsonTree navDate = aNode.get(JsonKeys.NAV_DATE);
+        final JsonTree navPlace = aNode.get(NAV_PLACE);
+
+        if (ContentResourceFactory.has(navDate)) {
+            aRange.setNavDate(new NavDate(ZonedDateTime.parse(navDate.asText())));
+        }
+
+        if (ContentResourceFactory.has(navPlace)) {
+            aRange.setNavPlace(NavPlaceAdapter.fromTree(navPlace));
+        }
+    }
+
+    /**
+     * Writes the viewing direction of a range, if it has one.
+     *
+     * @param aWriter The JSON writer
+     * @param aRange The range
+     */
+    private static void writeDirection(final JsonWriter aWriter, final Range aRange) {
+        aRange.getViewingDirection().ifPresent(direction -> {
+            aWriter.name(JsonKeys.VIEWING_DIRECTION);
+            aWriter.value(direction.label());
+        });
+    }
+
+    /**
+     * Writes the supplementary annotations of a range, if it has them.
+     *
+     * @param aWriter The JSON writer
+     * @param aRange The range
+     */
+    private static void writeSupplementary(final JsonWriter aWriter, final Range aRange) {
+        aRange.getSupplementaryAnnotations().ifPresent(supplementary -> {
+            aWriter.name(SUPPLEMENTARY);
+            aWriter.beginObject();
+            aWriter.name(JsonKeys.ID);
+            aWriter.value(supplementary.getID());
+            aWriter.name(JsonKeys.TYPE);
+            aWriter.value(ResourceTypes.ANNOTATION_COLLECTION);
+            aWriter.endObject();
+        });
+    }
+
+    /**
+     * Writes the navigation date and place of a range, if it has them.
+     *
+     * @param aWriter The JSON writer
+     * @param aRange The range
+     */
+    private static void writeNavigation(final JsonWriter aWriter, final Range aRange) {
+        aRange.getNavDate().ifPresent(navDate -> {
+            aWriter.name(JsonKeys.NAV_DATE);
+            aWriter.value(navDate.getString());
+        });
+
+        aRange.getNavPlace().ifPresent(navPlace -> {
+            aWriter.name(NAV_PLACE);
+            NavPlaceAdapter.write(aWriter, navPlace);
+        });
+    }
+
+    /**
      * Reads a range from the stream.
      *
      * @param aReader The JSON reader
@@ -81,8 +171,8 @@ public final class RangeAdapter implements JsonAdapter<Range> {
         aWriter.value(aRange.getID());
         aWriter.name(JsonKeys.TYPE);
         aWriter.value(ResourceTypes.RANGE);
-        ContentResourceWriter.writeLabelAndLinks(aWriter, aRange);
-        ContentResourceWriter.writeProviders(aWriter, aRange);
+        ContentResourceWriter.writeLabelAndLinks(myJsonb, aWriter, aRange);
+        ContentResourceWriter.writeProviders(myJsonb, aWriter, aRange);
         writeStart(aWriter, aRange);
         writeDirection(aWriter, aRange);
         writeItems(aWriter, aRange);
@@ -106,11 +196,11 @@ public final class RangeAdapter implements JsonAdapter<Range> {
 
         final String id = aNode.get(JsonKeys.ID).asText();
         final Range range = ContentResourceFactory.has(aNode.get(JsonKeys.LABEL))
-                ? new Range(id, JsonTrees.bind(myJsonb, Label.class, aNode.get(JsonKeys.LABEL)))
-                : new Range(id);
+          ? new Range(id, JsonTrees.bind(myJsonb, Label.class, aNode.get(JsonKeys.LABEL)))
+          : new Range(id);
 
-        ContentLinks.applyLabelAndLinks(range, aNode, RangeBehavior::fromLabel);
-        ContentBridged.applyProviders(range, aNode);
+        ContentLinks.applyLabelAndLinks(myJsonb, range, aNode, RangeBehavior::fromLabel);
+        ContentBridged.applyProviders(myJsonb, range, aNode);
         applyStart(range, aNode.get(JsonKeys.START));
         applyDirection(range, aNode.get(JsonKeys.VIEWING_DIRECTION));
         applyItems(range, aNode.get(ITEMS));
@@ -130,18 +220,6 @@ public final class RangeAdapter implements JsonAdapter<Range> {
     private void applyStart(final Range aRange, final JsonTree aNode) {
         if (ContentResourceFactory.has(aNode)) {
             aRange.setStart(JsonTrees.bind(myJsonb, Start.class, aNode));
-        }
-    }
-
-    /**
-     * Sets the viewing direction of a range, if it has one.
-     *
-     * @param aRange The range
-     * @param aNode The viewing direction node, which may be {@code null}
-     */
-    private static void applyDirection(final Range aRange, final JsonTree aNode) {
-        if (ContentResourceFactory.has(aNode)) {
-            ViewingDirection.fromLabel(aNode.asText()).ifPresent(aRange::setViewingDirection);
         }
     }
 
@@ -177,22 +255,10 @@ public final class RangeAdapter implements JsonAdapter<Range> {
         return switch (type) {
             case ResourceTypes.RANGE -> new Range.Item(fromTree(aNode));
             case ResourceTypes.CANVAS -> new Range.Item(JsonTrees.bind(myJsonb, Canvas.class, aNode), true);
-            case ResourceTypes.SPECIFIC_RESOURCE ->
-                new Range.Item((SpecificResource) JsonTrees.bind(myJsonb, Target.class, aNode));
+            case ResourceTypes.SPECIFIC_RESOURCE -> new Range.Item(
+              (SpecificResource) JsonTrees.bind(myJsonb, Target.class, aNode));
             default -> throw new IllegalArgumentException("Unknown range item type: " + type);
         };
-    }
-
-    /**
-     * Sets the supplementary annotations of a range, if it has them.
-     *
-     * @param aRange The range
-     * @param aNode The supplementary node, which may be {@code null}
-     */
-    private static void applySupplementary(final Range aRange, final JsonTree aNode) {
-        if (ContentResourceFactory.has(aNode)) {
-            aRange.setSupplementaryAnnotations(new SupplementaryAnnotations(aNode.get(JsonKeys.ID).asText()));
-        }
     }
 
     /**
@@ -204,31 +270,12 @@ public final class RangeAdapter implements JsonAdapter<Range> {
     private void applyCanvases(final Range aRange, final JsonTree aNode) {
         if (ContentResourceFactory.has(aNode.get(JsonKeys.PLACEHOLDER_CANVAS))) {
             aRange.setPlaceholderCanvas(JsonTrees.bind(myJsonb, PlaceholderCanvas.class,
-                    aNode.get(JsonKeys.PLACEHOLDER_CANVAS)));
+              aNode.get(JsonKeys.PLACEHOLDER_CANVAS)));
         }
 
         if (ContentResourceFactory.has(aNode.get(JsonKeys.ACCOMPANYING_CANVAS))) {
             aRange.setAccompanyingCanvas(JsonTrees.bind(myJsonb, AccompanyingCanvas.class,
-                    aNode.get(JsonKeys.ACCOMPANYING_CANVAS)));
-        }
-    }
-
-    /**
-     * Sets the navigation date and place of a range, if it has them.
-     *
-     * @param aRange The range
-     * @param aNode The range tree
-     */
-    private static void applyNavigation(final Range aRange, final JsonTree aNode) {
-        final JsonTree navDate = aNode.get(JsonKeys.NAV_DATE);
-        final JsonTree navPlace = aNode.get(NAV_PLACE);
-
-        if (ContentResourceFactory.has(navDate)) {
-            aRange.setNavDate(new NavDate(ZonedDateTime.parse(navDate.asText())));
-        }
-
-        if (ContentResourceFactory.has(navPlace)) {
-            aRange.setNavPlace(NavPlaceAdapter.fromTree(navPlace));
+              aNode.get(JsonKeys.ACCOMPANYING_CANVAS)));
         }
     }
 
@@ -242,19 +289,6 @@ public final class RangeAdapter implements JsonAdapter<Range> {
         aRange.getStart().ifPresent(start -> {
             aWriter.name(JsonKeys.START);
             myJsonb.adapter(Start.class).toJson(aWriter, start);
-        });
-    }
-
-    /**
-     * Writes the viewing direction of a range, if it has one.
-     *
-     * @param aWriter The JSON writer
-     * @param aRange The range
-     */
-    private static void writeDirection(final JsonWriter aWriter, final Range aRange) {
-        aRange.getViewingDirection().ifPresent(direction -> {
-            aWriter.name(JsonKeys.VIEWING_DIRECTION);
-            aWriter.value(direction.label());
         });
     }
 
@@ -296,24 +330,6 @@ public final class RangeAdapter implements JsonAdapter<Range> {
     }
 
     /**
-     * Writes the supplementary annotations of a range, if it has them.
-     *
-     * @param aWriter The JSON writer
-     * @param aRange The range
-     */
-    private static void writeSupplementary(final JsonWriter aWriter, final Range aRange) {
-        aRange.getSupplementaryAnnotations().ifPresent(supplementary -> {
-            aWriter.name(SUPPLEMENTARY);
-            aWriter.beginObject();
-            aWriter.name(JsonKeys.ID);
-            aWriter.value(supplementary.getID());
-            aWriter.name(JsonKeys.TYPE);
-            aWriter.value(ResourceTypes.ANNOTATION_COLLECTION);
-            aWriter.endObject();
-        });
-    }
-
-    /**
      * Writes the placeholder and accompanying canvases of a range, if it has them.
      *
      * @param aWriter The JSON writer
@@ -328,24 +344,6 @@ public final class RangeAdapter implements JsonAdapter<Range> {
         aRange.getAccompanyingCanvas().ifPresent(canvas -> {
             aWriter.name(JsonKeys.ACCOMPANYING_CANVAS);
             myJsonb.adapter(AccompanyingCanvas.class).toJson(aWriter, canvas);
-        });
-    }
-
-    /**
-     * Writes the navigation date and place of a range, if it has them.
-     *
-     * @param aWriter The JSON writer
-     * @param aRange The range
-     */
-    private static void writeNavigation(final JsonWriter aWriter, final Range aRange) {
-        aRange.getNavDate().ifPresent(navDate -> {
-            aWriter.name(JsonKeys.NAV_DATE);
-            aWriter.value(navDate.getString());
-        });
-
-        aRange.getNavPlace().ifPresent(navPlace -> {
-            aWriter.name(NAV_PLACE);
-            NavPlaceAdapter.write(aWriter, navPlace);
         });
     }
 }

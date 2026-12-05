@@ -5,18 +5,16 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
+import info.freelibrary.iiif.presentation.v3.ResourceTypes;
+import info.freelibrary.iiif.presentation.v3.properties.PartOf;
+import info.freelibrary.util.Constants;
+import org.junit.Test;
+
 import java.util.Optional;
 import java.util.UUID;
 
-import org.junit.Test;
-
-import info.freelibrary.util.Constants;
-
-import info.freelibrary.iiif.presentation.v3.ResourceTypes;
-import info.freelibrary.iiif.presentation.v3.properties.PartOf;
-
 /**
- * Tests of {@link _Target}.
+ * Tests of {@link Target}.
  */
 public class TargetTest {
 
@@ -28,7 +26,7 @@ public class TargetTest {
      */
     @Test
     public final void testTargetConstructorStringBoolean() {
-        final String id = HTTPS + UUID.randomUUID().toString();
+        final String id = HTTPS + UUID.randomUUID();
         assertEquals(id, new Target(id).getID());
     }
 
@@ -37,7 +35,7 @@ public class TargetTest {
      */
     @Test
     public final void testTargetConstructorStringBooleanPartOf() {
-        final String id = HTTPS + UUID.randomUUID().toString();
+        final String id = HTTPS + UUID.randomUUID();
         final PartOf partOf = new PartOf(id, ResourceTypes.MANIFEST);
         final Target target = new Target(id, ResourceTypes.CANVAS, partOf);
 
@@ -46,7 +44,7 @@ public class TargetTest {
     }
 
     /**
-     * Tests {@link _Target#equals(Object) Target}.
+     * Tests {@link Target#equals(Object) Target}.
      */
     @Test
     public final void testTargetEqualsHashCode() {
@@ -58,27 +56,27 @@ public class TargetTest {
     }
 
     /**
-     * Tests {@link _Target#equals(Object) Target}.
+     * Tests {@link Target#equals(Object) Target}.
      */
     @Test
     public final void testTargetEqualsHashCodeNot() {
-        final Target test1 = new Target(HTTPS + UUID.randomUUID().toString());
-        final Target test2 = new Target(HTTPS + UUID.randomUUID().toString());
+        final Target test1 = new Target(HTTPS + UUID.randomUUID());
+        final Target test2 = new Target(HTTPS + UUID.randomUUID());
 
         assertNotEquals(test1.hashCode(), test2.hashCode());
     }
 
     /**
-     * Tests {@link _Target#equals(Object) Target}.
+     * Tests {@link Target#equals(Object) Target}.
      */
     @Test
     public final void testTargetEqualsNull() {
-        final Target test = new Target(HTTPS + UUID.randomUUID().toString());
+        final Target test = new Target(HTTPS + UUID.randomUUID());
         assertNotEquals(test, null);
     }
 
     /**
-     * Tests {@link _Target#equals(Object) Target}.
+     * Tests {@link Target#equals(Object) Target}.
      */
     @Test
     public final void testTargetEqualsSame() {
@@ -87,32 +85,32 @@ public class TargetTest {
     }
 
     /**
-     * Tests {@link _Target#equals(Object) Target}.
+     * Tests {@link Target#equals(Object) Target}.
      */
     @Test
     public final void testTargetEqualsSameNot() {
-        final Target test1 = new Target(HTTPS + UUID.randomUUID().toString());
-        final Target test2 = new Target(HTTPS + UUID.randomUUID().toString());
+        final Target test1 = new Target(HTTPS + UUID.randomUUID());
+        final Target test2 = new Target(HTTPS + UUID.randomUUID());
 
         assertNotEquals(test1, test2);
     }
 
     /**
-     * Tests {@link _Target#equals(Object) Target}.
+     * Tests {@link Target#equals(Object) Target}.
      */
     @Test
     public final void testTargetEqualsSameObject() {
-        final Target test = new Target(HTTPS + UUID.randomUUID().toString());
+        final Target test = new Target(HTTPS + UUID.randomUUID());
         assertEquals(test, test);
     }
 
     /**
-     * Tests {@link _Target#equals(Object) Target}.
+     * Tests {@link Target#equals(Object) Target}.
      */
     @Test
     @SuppressWarnings("unlikely-arg-type")
     public final void testTargetEqualsString() {
-        final Target test = new Target(HTTPS + UUID.randomUUID().toString());
+        final Target test = new Target(HTTPS + UUID.randomUUID());
         assertNotEquals(test, new String(Constants.EMPTY));
     }
 
@@ -121,18 +119,18 @@ public class TargetTest {
      */
     @Test
     public final void testTargetSetID() {
-        final String id = HTTPS + UUID.randomUUID().toString();
-        final Target target = new Target(HTTPS + UUID.randomUUID().toString());
+        final String id = HTTPS + UUID.randomUUID();
+        final Target target = new Target(HTTPS + UUID.randomUUID());
 
         assertEquals(id, target.setID(id).getID());
     }
 
     /**
-     * Tests setting the type of a {@code Target}.
+     * Tests setting the type of {@code Target}.
      */
     @Test
     public final void testTargetSetType() {
-        final Target target = new Target(HTTPS + UUID.randomUUID().toString()).setType(ResourceTypes.MANIFEST);
+        final Target target = new Target(HTTPS + UUID.randomUUID()).setType(ResourceTypes.MANIFEST);
         final Optional<String> type = target.getType();
 
         assertTrue(type.isPresent());

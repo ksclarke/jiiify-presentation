@@ -1,20 +1,17 @@
 
 package info.freelibrary.iiif.presentation.v3.utils.json;
 
-import java.util.Locale;
-
+import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
 import info.freelibrary.util.I18nRuntimeException;
 
-import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
+import java.util.Locale;
 
 /**
  * A runtime exception thrown when JSON input couldn't be read or written.
  */
 public class JsonParsingException extends I18nRuntimeException {
 
-    /**
-     * The <code>serialVersionUID</code> for JsonParsingException.
-     */
+    /** The <code>serialVersionUID</code> for JsonParsingException. */
     private static final long serialVersionUID = -8713614879200236247L;
 
     /**
