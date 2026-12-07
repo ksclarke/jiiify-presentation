@@ -1,11 +1,20 @@
 
 package info.freelibrary.iiif.presentation.v3.properties;
 
-import static info.freelibrary.iiif.presentation.v3.utils.TestUtils.format;
-import static info.freelibrary.util.Constants.EMPTY;
-import static info.freelibrary.util.Constants.SLASH;
+import static info.freelibrary.util.Constants.*;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
+
+import info.freelibrary.iiif.presentation.v3.AbstractTest;
+import info.freelibrary.iiif.presentation.v3.ResourceTypes;
+import info.freelibrary.iiif.presentation.v3.content.ImageContent;
+import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
+import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
+import info.freelibrary.util.StringUtils;
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.rules.TestName;
 
 import java.io.File;
 import java.io.IOException;
@@ -14,16 +23,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
-import org.junit.Before;
-import org.junit.Test;
-
-import info.freelibrary.util.StringUtils;
-
-import info.freelibrary.iiif.presentation.v3.AbstractTest;
-import info.freelibrary.iiif.presentation.v3.ResourceTypes;
-import info.freelibrary.iiif.presentation.v3.content.ImageContent;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
-
 /**
  * Tests for the provider property.
  */
@@ -31,6 +30,10 @@ public class ProviderTest extends AbstractTest {
 
     /** Test fixture used by tests. */
     private static final File TEST_FIXTURE = new File("src/test/resources/json/provider.json");
+
+    /** The active test's name. */
+    @Rule
+    public final TestName myTestName = new TestName();
 
     /** A test homepage. */
     private Homepage myHomepage;
@@ -94,8 +97,11 @@ public class ProviderTest extends AbstractTest {
      */
     @Test
     public final void testFromToString() throws IOException {
-        final String testFixture = format(StringUtils.read(TEST_FIXTURE));
-        assertEquals(testFixture, JSON.readValue(testFixture, Provider.class).toString());
+        final String expected = StringUtils.read(TEST_FIXTURE);
+        final Provider provider = IIIFJsonb.standard().type(Provider.class).fromJson(expected);
+        final String found = IIIFJsonb.standard().type(Provider.class).toJson(provider);
+
+        TestUtils.assertEquals(myTestName, expected, found);
     }
 
     /**

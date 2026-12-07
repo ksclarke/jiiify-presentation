@@ -1,15 +1,14 @@
 
 package info.freelibrary.iiif.presentation.v3.properties;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import info.freelibrary.iiif.presentation.v3.Resource;
+import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.utils.JSON;
 import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
 import info.freelibrary.iiif.presentation.v3.utils.json.PartOfDeserializer;
 import info.freelibrary.iiif.presentation.v3.utils.json.PartOfSerializer;
-import info.freelibrary.util.I18nRuntimeException;
 import info.freelibrary.util.Logger;
 import info.freelibrary.util.LoggerFactory;
 import info.freelibrary.util.warnings.JDK;
@@ -210,11 +209,10 @@ public class PartOf {
      */
     @Override
     public String toString() {
-        try {
-            final boolean useURIs = Boolean.parseBoolean(System.getenv(JSON.URI_LINKS));
-            return JSON.getWriter(this.getClass()).withAttribute(JSON.URI_LINKS, useURIs).writeValueAsString(this);
-        } catch (final JsonProcessingException details) {
-            throw new I18nRuntimeException(details);
+        if (Boolean.parseBoolean(System.getenv(JSON.URI_LINKS))) {
+            return IIIFJsonb.uriLinks().toJsonPretty(this);
         }
+
+        return IIIFJsonb.standard().toJsonPretty(this);
     }
 }

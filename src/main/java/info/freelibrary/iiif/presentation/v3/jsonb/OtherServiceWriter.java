@@ -1,10 +1,5 @@
 package info.freelibrary.iiif.presentation.v3.jsonb;
 
-import java.util.List;
-import java.util.Optional;
-
-import io.avaje.json.JsonWriter;
-
 import info.freelibrary.iiif.presentation.v3.Service;
 import info.freelibrary.iiif.presentation.v3.services.AuthTokenService1;
 import info.freelibrary.iiif.presentation.v3.services.ClickthroughCookieService1;
@@ -16,6 +11,10 @@ import info.freelibrary.iiif.presentation.v3.services.OtherService2;
 import info.freelibrary.iiif.presentation.v3.services.OtherService3;
 import info.freelibrary.iiif.presentation.v3.services.PhysicalDimsService;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
+import io.avaje.json.JsonWriter;
+
+import java.util.List;
+import java.util.Optional;
 
 /**
  * Writes the services other than image services. Each concrete public service class supplies its own public getters,
@@ -27,6 +26,7 @@ final class OtherServiceWriter {
      * Prevents instantiation of this utility class.
      */
     private OtherServiceWriter() {
+        // This is intentionally left empty
     }
 
     /**
@@ -93,11 +93,15 @@ final class OtherServiceWriter {
             writeCookieHeader(aWriter, external.getContext(), external.getID(), external.getType(),
                     external.getProfile());
             writeCookieFailure(aWriter, external.getFailureHeader(), external.getFailureDescription());
+
+            ServiceWriter.writeServices(aWriter, external.getServices());
         } else {
             final KioskCookieService1 kiosk = (KioskCookieService1) aService;
 
             writeCookieHeader(aWriter, kiosk.getContext(), kiosk.getID(), kiosk.getType(), kiosk.getProfile());
             writeCookieFailure(aWriter, kiosk.getFailureHeader(), kiosk.getFailureDescription());
+
+            ServiceWriter.writeServices(aWriter, kiosk.getServices());
         }
 
         aWriter.endObject();

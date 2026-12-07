@@ -9,6 +9,7 @@ import info.freelibrary.iiif.presentation.v3.Service;
 import info.freelibrary.iiif.presentation.v3.annotation.PaintingAnnotation.Stylesheet;
 import info.freelibrary.iiif.presentation.v3.annotation.Target;
 import info.freelibrary.iiif.presentation.v3.properties.Homepage;
+import info.freelibrary.iiif.presentation.v3.properties.I18n;
 import info.freelibrary.iiif.presentation.v3.properties.Label;
 import info.freelibrary.iiif.presentation.v3.properties.MediaType;
 import info.freelibrary.iiif.presentation.v3.properties.Metadata;
@@ -24,6 +25,8 @@ import info.freelibrary.iiif.presentation.v3.properties.selectors.Selector;
 import io.avaje.json.stream.BufferRecycleStrategy;
 import io.avaje.jsonb.Jsonb;
 import io.avaje.jsonb.Types;
+
+import java.util.List;
 
 /**
  * Creates avaje-jsonb configurations for the spike.
@@ -80,6 +83,9 @@ public final class IIIFJsonb {
           .add(AccompanyingCanvas.class, jsonb -> new CanvasAdapter<>(jsonb, AccompanyingCanvas::new))
           .add(MediaType.class, MediaTypeAdapter::new)
           .add(Types.listOf(String.class), LenientStringListAdapter::new)
+          .add(I18n.class, jsonb -> new I18nAdapter<>(i18ns ->
+            i18ns.isEmpty() ? null : i18ns.getFirst(), i18n -> i18n != null ? List.of(i18n) : null)
+          )
           .add(Label.class, jsonb -> new I18nAdapter<>(Label::new, Label::getI18ns))
           .add(Summary.class, jsonb -> new I18nAdapter<>(Summary::new, Summary::getI18ns))
           .add(Value.class, jsonb -> new I18nAdapter<>(Value::new, Value::getI18ns))

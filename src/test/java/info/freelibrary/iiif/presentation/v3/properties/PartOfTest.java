@@ -1,12 +1,29 @@
 
 package info.freelibrary.iiif.presentation.v3.properties;
 
-import static info.freelibrary.iiif.presentation.v3.utils.TestUtils.format;
 import static info.freelibrary.iiif.presentation.v3.utils.TestUtils.toJson;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import info.freelibrary.iiif.presentation.v3.Manifest;
+import info.freelibrary.iiif.presentation.v3.ResourceTypes;
+import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
+import info.freelibrary.iiif.presentation.v3.utils.JSON;
+import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
+import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
+import info.freelibrary.json.Json;
+import info.freelibrary.json.JsonArray;
+import info.freelibrary.json.JsonObject;
+import info.freelibrary.json.JsonReader;
+import info.freelibrary.json.PrettyWriter;
+import info.freelibrary.util.StringUtils;
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.rules.TestName;
 
 import java.io.File;
 import java.io.IOException;
@@ -14,24 +31,6 @@ import java.io.StringWriter;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-
-import info.freelibrary.json.Json;
-import info.freelibrary.json.JsonArray;
-import info.freelibrary.json.JsonObject;
-import info.freelibrary.json.JsonReader;
-import info.freelibrary.json.PrettyWriter;
-import org.junit.Before;
-import org.junit.Test;
-
-import com.fasterxml.jackson.core.type.TypeReference;
-
-import info.freelibrary.util.StringUtils;
-
-import info.freelibrary.iiif.presentation.v3.Manifest;
-import info.freelibrary.iiif.presentation.v3.ResourceTypes;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
-import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
 
 /**
  * A partOf test.
@@ -55,6 +54,10 @@ public class PartOfTest {
 
     /** A test URI. */
     private static final String TEST_URI_2 = "https://example.org/iiif/2";
+
+    /** The test name. */
+    @Rule
+    public final TestName myTestName = new TestName();
 
     /** A test manifest. */
     private Manifest myManifest;
@@ -188,9 +191,6 @@ public class PartOfTest {
 
     /**
      * Tests a partOf URI ID constructor and partOf (de)serialization.
-     *
-     * @throws IOException If there is trouble reading or deserializing the partOf file or serializing the constructed
-     *         partOf
      */
     @Test
     public final void testPartOfURIString() {
@@ -252,8 +252,11 @@ public class PartOfTest {
      */
     @Test
     public final void testToFromString() throws IOException {
-        final String json = getTestFixture();
-        assertEquals(json, JSON.readValue(json, PartOf.class).toString());
+        final String expected = getTestFixture();
+        final PartOf partOf = IIIFJsonb.standard().type(PartOf.class).fromJson(expected);
+        final String found = IIIFJsonb.standard().type(PartOf.class).toJson(partOf);
+
+        TestUtils.assertEquals(myTestName, expected, found);
     }
 
     /**
@@ -284,10 +287,10 @@ public class PartOfTest {
      * @throws IOException If there is trouble reading the partOf file or serializing the constructed partOf(s)
      */
     private void checkSerialization(final File aExpected) throws IOException {
-        final String expected = format(StringUtils.read(aExpected));
-        final String found = format(toJson(JsonKeys.PART_OF, myManifest.getPartOfs(), true));
+        final String expected = StringUtils.read(aExpected);
+        final String found = toJson(JsonKeys.PART_OF, myManifest.getPartOfs(), true);
 
-        assertEquals(expected, found);
+        TestUtils.assertEquals(myTestName, expected, found);
     }
 
     /**

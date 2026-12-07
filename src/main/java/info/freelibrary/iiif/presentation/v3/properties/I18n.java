@@ -3,10 +3,8 @@ package info.freelibrary.iiif.presentation.v3.properties;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonValue;
-import com.fasterxml.jackson.core.JsonProcessingException;
+import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.utils.I18nUtils;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
-import info.freelibrary.iiif.presentation.v3.utils.json.JsonParsingException;
 import info.freelibrary.util.warnings.PMD;
 
 import java.util.ArrayList;
@@ -317,11 +315,7 @@ public class I18n implements Iterable<String> {
 
     @Override
     public String toString() {
-        try {
-            return JSON.getWriter(getClass()).writeValueAsString(this);
-        } catch (final JsonProcessingException details) {
-            throw new JsonParsingException(details);
-        }
+        return IIIFJsonb.standard().toJsonPretty(this);
     }
 
     /**

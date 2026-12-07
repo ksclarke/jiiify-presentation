@@ -1,6 +1,7 @@
 package info.freelibrary.iiif.presentation.v3.jsonb;
 
 import info.freelibrary.iiif.presentation.v3.Annotation;
+import info.freelibrary.iiif.presentation.v3.Service;
 import info.freelibrary.iiif.presentation.v3.annotation.SpecificResource;
 import info.freelibrary.iiif.presentation.v3.annotation.Target;
 import io.avaje.json.JsonAdapter;
@@ -35,6 +36,11 @@ final class SubtypeAdapterFactory implements AdapterFactory {
         // Annotation itself has its own registration; this check also keeps the factory from looking itself up
         if (type != Annotation.class && Annotation.class.isAssignableFrom(type)) {
             return new SubtypeAdapter<>(type, aJsonb.adapter(Annotation.class));
+        }
+
+        // Service itself has its own registration; this covers all concrete Service implementations
+        if (type != Service.class && Service.class.isAssignableFrom(type)) {
+            return new SubtypeAdapter<>(type, aJsonb.adapter(Service.class));
         }
 
         // Only SpecificResource is matched by name; other Target subclasses (e.g. Canvas) have their own adapters

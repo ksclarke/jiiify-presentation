@@ -2,34 +2,35 @@
 package info.freelibrary.iiif.presentation.v3.services;
 
 import static info.freelibrary.iiif.presentation.v3.utils.TestUtils.assertOptEquals;
-import static info.freelibrary.iiif.presentation.v3.utils.TestUtils.format;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+import info.freelibrary.iiif.presentation.v3.Service;
+import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
+import info.freelibrary.util.StringUtils;
+import org.junit.Assert;
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.rules.TestName;
+
 import java.io.File;
 import java.io.IOException;
-import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
-
-import info.freelibrary.util.StringUtils;
-
-import info.freelibrary.iiif.presentation.v3.Service;
 
 /**
  * Tests {@link KioskCookieService1}.
  */
 public class KioskCookieService1Test {
 
-    /**
-     * A unique ID used in testing.
-     */
+    /** A unique ID used in testing. */
     private static String myID;
+
+    /** The active test name. */
+    @Rule
+    public final TestName myTestName = new TestName();
 
     /**
      * Sets up the testing environment.
@@ -113,7 +114,7 @@ public class KioskCookieService1Test {
     }
 
     /**
-     * Test method for {@link KioskCookieService1#KioskCookieService1(String, Service[])}.
+     * Test method for {@link KioskCookieService1#KioskCookieService1(String)}.
      */
     @Test
     public final void testKioskCookieService1StringServiceOfQArray() {
@@ -121,14 +122,6 @@ public class KioskCookieService1Test {
         final KioskCookieService1 cookieService = new KioskCookieService1(myID).setServices(tokenService);
 
         assertEquals(1, cookieService.getServices().size());
-    }
-
-    /**
-     * Test method for {@link KioskCookieService1#KioskCookieService1(URI)}.
-     */
-    @Test
-    public final void testKioskCookieService1URI() {
-        assertOptEquals(myID, new KioskCookieService1(myID).getID());
     }
 
     /**
@@ -214,11 +207,12 @@ public class KioskCookieService1Test {
         final String json = StringUtils.read(new File("src/test/resources/json/kiosk-cookie-service.json"));
         final KioskCookieService1 cookieService = new KioskCookieService1(myID);
         final AuthTokenService1 tokenService = new AuthTokenService1(myID);
+        final String expected = StringUtils.format(json, myID, myID);
 
         cookieService.setFailureHeader("Failure Header");
         cookieService.setFailureDescription("Failure description");
 
-        assertEquals(format(StringUtils.format(json, myID, myID)), cookieService.setServices(tokenService).toString());
+        TestUtils.assertEquals(myTestName, expected, cookieService.setServices(tokenService).toString());
     }
 
 }

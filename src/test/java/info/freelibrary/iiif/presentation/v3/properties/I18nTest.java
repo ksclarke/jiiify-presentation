@@ -4,21 +4,21 @@ package info.freelibrary.iiif.presentation.v3.properties;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
+import com.thedeanda.lorem.LoremIpsum;
+import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
+import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
+import info.freelibrary.util.Logger;
+import info.freelibrary.util.LoggerFactory;
+import info.freelibrary.util.StringUtils;
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.rules.TestName;
+
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Spliterator;
-
-import org.junit.Before;
-import org.junit.Test;
-
-import com.thedeanda.lorem.LoremIpsum;
-
-import info.freelibrary.util.Logger;
-import info.freelibrary.util.LoggerFactory;
-import info.freelibrary.util.StringUtils;
-
-import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
 
 /**
  * Tests internationalizations.
@@ -33,6 +33,10 @@ public class I18nTest {
 
     /** Undefined value constant. */
     private static final String UNDEFINED = "und";
+
+    /** The active test's name. **/
+    @Rule
+    public final TestName myTestName = new TestName();
 
     /** Sample test data. */
     private LoremIpsum myLorem;
@@ -252,6 +256,6 @@ public class I18nTest {
               ]
             }""";
 
-        assertEquals(expected, i18n.toString());
+        TestUtils.assertEquals(myTestName, expected, i18n.toString());
     }
 }

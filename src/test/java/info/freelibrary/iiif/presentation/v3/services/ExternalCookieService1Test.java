@@ -2,23 +2,23 @@
 package info.freelibrary.iiif.presentation.v3.services;
 
 import static info.freelibrary.iiif.presentation.v3.utils.TestUtils.assertOptEquals;
-import static info.freelibrary.iiif.presentation.v3.utils.TestUtils.format;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
+
+import info.freelibrary.iiif.presentation.v3.Service;
+import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
+import info.freelibrary.util.StringUtils;
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.rules.TestName;
 
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-
-import org.junit.Before;
-import org.junit.Test;
-
-import info.freelibrary.util.StringUtils;
-
-import info.freelibrary.iiif.presentation.v3.Service;
 
 /**
  * Tests of {@link ExternalCookieService1}.
@@ -29,6 +29,10 @@ public class ExternalCookieService1Test {
      * A unique ID used in testing.
      */
     private static String myID;
+
+    /** The active test's name. */
+    @Rule
+    public final TestName myTestName = new TestName();
 
     /**
      * Sets up the testing environment.
@@ -173,7 +177,7 @@ public class ExternalCookieService1Test {
         final AuthTokenService1 tokenService = new AuthTokenService1(myID);
         final ExternalCookieService1 cookieService = new ExternalCookieService1().setServices(tokenService);
 
-        assertEquals(format(StringUtils.format(json, myID)), cookieService.toString());
+        TestUtils.assertEquals(myTestName, StringUtils.format(json, myID), cookieService.toString());
     }
 
 }
