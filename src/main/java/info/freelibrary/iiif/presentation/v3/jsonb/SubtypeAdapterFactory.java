@@ -4,6 +4,8 @@ import info.freelibrary.iiif.presentation.v3.Annotation;
 import info.freelibrary.iiif.presentation.v3.Service;
 import info.freelibrary.iiif.presentation.v3.annotation.SpecificResource;
 import info.freelibrary.iiif.presentation.v3.annotation.Target;
+import info.freelibrary.iiif.presentation.v3.exts.geo.Geometry;
+import info.freelibrary.iiif.presentation.v3.properties.selectors.Selector;
 import io.avaje.json.JsonAdapter;
 import io.avaje.json.JsonReader;
 import io.avaje.json.JsonWriter;
@@ -21,7 +23,8 @@ import java.lang.reflect.Type;
 final class SubtypeAdapterFactory implements AdapterFactory {
 
     /**
-     * Creates an adapter for annotation subclasses and specific resources, delegating to their supertype adapters.
+     * Creates an adapter for annotation, service, selector and geometry subclasses and specific resources, delegating to
+     * their supertype adapters.
      *
      * @param aType The requested type
      * @param aJsonb The Jsonb instance that supplies the delegate adapters
@@ -41,6 +44,16 @@ final class SubtypeAdapterFactory implements AdapterFactory {
         // Service itself has its own registration; this covers all concrete Service implementations
         if (type != Service.class && Service.class.isAssignableFrom(type)) {
             return new SubtypeAdapter<>(type, aJsonb.adapter(Service.class));
+        }
+
+        // Selector itself has its own registration; this covers all concrete selectors
+        if (type != Selector.class && Selector.class.isAssignableFrom(type)) {
+            return new SubtypeAdapter<>(type, aJsonb.adapter(Selector.class));
+        }
+
+        // Geometry itself has its own registration; this covers the concrete navPlace geometries
+        if (type != Geometry.class && Geometry.class.isAssignableFrom(type)) {
+            return new SubtypeAdapter<>(type, aJsonb.adapter(Geometry.class));
         }
 
         // Only SpecificResource is matched by name; other Target subclasses (e.g. Canvas) have their own adapters

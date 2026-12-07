@@ -146,7 +146,7 @@ final class ServiceWriter {
      * @param aWriter The JSON writer
      * @param aTile The tile
      */
-    private static void writeTile(final JsonWriter aWriter, final Tile aTile) {
+    static void writeTile(final JsonWriter aWriter, final Tile aTile) {
         aWriter.beginObject();
         writeDimensions(aWriter, aTile.getHeight(), aTile.getWidth());
 
@@ -175,14 +175,21 @@ final class ServiceWriter {
             aWriter.name(ImageAPI.SIZES);
             aWriter.beginArray();
 
-            for (final Size size : aSizes) {
-                aWriter.beginObject();
-                writeDimensions(aWriter, size.getHeight(), size.getWidth());
-                aWriter.endObject();
-            }
-
+            aSizes.forEach(size -> writeSize(aWriter, size));
             aWriter.endArray();
         }
+    }
+
+    /**
+     * Writes a single size, in height and width order.
+     *
+     * @param aWriter The JSON writer
+     * @param aSize The size
+     */
+    static void writeSize(final JsonWriter aWriter, final Size aSize) {
+        aWriter.beginObject();
+        writeDimensions(aWriter, aSize.getHeight(), aSize.getWidth());
+        aWriter.endObject();
     }
 
     /**

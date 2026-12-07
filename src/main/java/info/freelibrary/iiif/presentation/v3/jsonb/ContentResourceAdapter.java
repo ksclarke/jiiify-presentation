@@ -1,6 +1,7 @@
 package info.freelibrary.iiif.presentation.v3.jsonb;
 
 
+import info.freelibrary.iiif.presentation.v3.content.CanvasContent;
 import info.freelibrary.iiif.presentation.v3.content.ContentResource;
 import info.freelibrary.iiif.presentation.v3.content.DatasetContent;
 import info.freelibrary.iiif.presentation.v3.content.ImageContent;
@@ -50,6 +51,7 @@ public final class ContentResourceAdapter<T extends ContentResource<?>> implemen
           .add(TextContent.class, jsonb -> new ContentResourceAdapter<>(jsonb, TextContent.class))
           .add(DatasetContent.class, jsonb -> new ContentResourceAdapter<>(jsonb, DatasetContent.class))
           .add(ModelContent.class, jsonb -> new ContentResourceAdapter<>(jsonb, ModelContent.class))
+          .add(CanvasContent.class, jsonb -> new ContentResourceAdapter<>(jsonb, CanvasContent.class))
           .add(TextualBody.class, jsonb -> new ContentResourceAdapter<>(jsonb, TextualBody.class));
     }
 

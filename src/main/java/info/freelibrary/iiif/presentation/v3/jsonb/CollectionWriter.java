@@ -192,7 +192,7 @@ final class CollectionWriter {
      * @param aWriter The JSON writer
      * @param aItem The collection item
      */
-    private void writeItem(final JsonWriter aWriter, final Collection.Item aItem) {
+    void writeItem(final JsonWriter aWriter, final Collection.Item aItem) {
         aWriter.beginObject();
         aWriter.name(JsonKeys.ID);
         aWriter.value(aItem.getID());

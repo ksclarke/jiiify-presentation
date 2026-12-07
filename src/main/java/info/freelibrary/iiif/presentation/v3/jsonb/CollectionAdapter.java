@@ -30,7 +30,7 @@ public final class CollectionAdapter implements JsonAdapter<Collection> {
     }
 
     /**
-     * Registers the adapter for collections.
+     * Registers the adapters for collections, collection items and annotation collections.
      *
      * @param aBuilder The builder to add the adapter to
      * @param aUseURIs Whether annotation collection pages are written as URI strings
@@ -38,6 +38,7 @@ public final class CollectionAdapter implements JsonAdapter<Collection> {
      */
     static Jsonb.Builder register(final Jsonb.Builder aBuilder, final boolean aUseURIs) {
         return aBuilder.add(Collection.class, CollectionAdapter::new)
+                .add(Collection.Item.class, CollectionItemAdapter::new)
                 .add(AnnotationCollection.class, jsonb -> new AnnotationCollectionAdapter(jsonb, aUseURIs));
     }
 

@@ -92,7 +92,7 @@ public final class NavPlaceAdapter implements JsonAdapter<NavPlace> {
      * @return The feature
      * @throws IllegalArgumentException If the feature is not a feature, or its geometry or bounding box is malformed
      */
-    private static NavPlaceFeature readFeature(final JsonTree aNode) {
+    static NavPlaceFeature readFeature(final JsonTree aNode) {
         checkType(aNode, JsonKeys.FEATURE);
 
         final NavPlaceFeature feature = new NavPlaceFeature();
@@ -127,7 +127,7 @@ public final class NavPlaceAdapter implements JsonAdapter<NavPlace> {
      * @param aWriter The JSON writer
      * @param aFeature The feature
      */
-    private static void writeFeature(final JsonWriter aWriter, final NavPlaceFeature aFeature) {
+    static void writeFeature(final JsonWriter aWriter, final NavPlaceFeature aFeature) {
         aWriter.beginObject();
 
         aFeature.getID().ifPresent(id -> {

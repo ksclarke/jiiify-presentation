@@ -74,8 +74,18 @@ public final class RangeAdapter implements JsonAdapter<Range> {
      */
     private static void applySupplementary(final Range aRange, final JsonTree aNode) {
         if (ContentResourceFactory.has(aNode)) {
-            aRange.setSupplementaryAnnotations(new SupplementaryAnnotations(aNode.get(JsonKeys.ID).asText()));
+            aRange.setSupplementaryAnnotations(readSupplementary(aNode));
         }
+    }
+
+    /**
+     * Reads a supplementary annotations reference.
+     *
+     * @param aNode The supplementary annotations tree
+     * @return The supplementary annotations
+     */
+    static SupplementaryAnnotations readSupplementary(final JsonTree aNode) {
+        return new SupplementaryAnnotations(aNode.get(JsonKeys.ID).asText());
     }
 
     /**
@@ -119,13 +129,23 @@ public final class RangeAdapter implements JsonAdapter<Range> {
     private static void writeSupplementary(final JsonWriter aWriter, final Range aRange) {
         aRange.getSupplementaryAnnotations().ifPresent(supplementary -> {
             aWriter.name(SUPPLEMENTARY);
-            aWriter.beginObject();
-            aWriter.name(JsonKeys.ID);
-            aWriter.value(supplementary.getID());
-            aWriter.name(JsonKeys.TYPE);
-            aWriter.value(ResourceTypes.ANNOTATION_COLLECTION);
-            aWriter.endObject();
+            writeSupplementary(aWriter, supplementary);
         });
+    }
+
+    /**
+     * Writes a supplementary annotations reference as an annotation collection with only an ID.
+     *
+     * @param aWriter The JSON writer
+     * @param aSupplementary The supplementary annotations
+     */
+    static void writeSupplementary(final JsonWriter aWriter, final SupplementaryAnnotations aSupplementary) {
+        aWriter.beginObject();
+        aWriter.name(JsonKeys.ID);
+        aWriter.value(aSupplementary.getID());
+        aWriter.name(JsonKeys.TYPE);
+        aWriter.value(ResourceTypes.ANNOTATION_COLLECTION);
+        aWriter.endObject();
     }
 
     /**
@@ -249,7 +269,7 @@ public final class RangeAdapter implements JsonAdapter<Range> {
      * @return The range item
      * @throws IllegalArgumentException If the item has an unknown type
      */
-    private Range.Item toItem(final JsonTree aNode) {
+    Range.Item toItem(final JsonTree aNode) {
         final String type = aNode.path(JsonKeys.TYPE).asText();
 
         return switch (type) {
@@ -319,7 +339,7 @@ public final class RangeAdapter implements JsonAdapter<Range> {
      * @param aWriter The JSON writer
      * @param aResource The resource the item refers to
      */
-    private void writeItem(final JsonWriter aWriter, final Object aResource) {
+    void writeItem(final JsonWriter aWriter, final Object aResource) {
         if (aResource instanceof Range range) {
             myJsonb.adapter(Range.class).toJson(aWriter, range);
         } else if (aResource instanceof Canvas canvas) {

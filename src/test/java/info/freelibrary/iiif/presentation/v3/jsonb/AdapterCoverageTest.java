@@ -7,6 +7,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -21,35 +22,25 @@ import org.junit.Test;
  */
 public class AdapterCoverageTest {
 
+    /** The common package prefix of the listed classes. */
+    private static final String P = "info.freelibrary.iiif.presentation.v3.";
+
     /** The list of classes that need adapters. */
     private static final Path CLASS_LIST = Path.of("src/test/resources/avaje-coverage.txt");
 
     /**
-     * Classes known to have no adapter yet. Remove a class from this set when it gets one; the test fails if the set
-     * doesn't match what's missing, so it can only shrink.
+     * Classes that don't need an adapter of their own, with the reason. Everything else in the list has one, including
+     * values usually written inside a parent (see {@code NestedValueAdapters}).
+     */
+    private static final Map<String, String> NESTED_ONLY = Map.of( //
+            P + "NavigableResource", "Base class with protected constructors; its subclasses have adapters");
+
+    /**
+     * Classes that still need an adapter. Remove a class from this set when it gets one; the test fails if the missing
+     * classes don't match {@link #NESTED_ONLY} plus this set exactly, so it can only shrink.
      */
     private static final Set<String> KNOWN_GAPS = Set.of( //
-            "info.freelibrary.iiif.presentation.v3.Collection$Item", //
-            "info.freelibrary.iiif.presentation.v3.NavigableResource", //
-            "info.freelibrary.iiif.presentation.v3.Range$Item", //
-            "info.freelibrary.iiif.presentation.v3.SupplementaryAnnotations", //
-            "info.freelibrary.iiif.presentation.v3.annotation.Motivation", //
-            "info.freelibrary.iiif.presentation.v3.content.CanvasContent", //
-            "info.freelibrary.iiif.presentation.v3.content.OtherContent", //
-            "info.freelibrary.iiif.presentation.v3.exts.geo.LineString", //
-            "info.freelibrary.iiif.presentation.v3.exts.geo.MultiLineString", //
-            "info.freelibrary.iiif.presentation.v3.exts.geo.MultiPoint", //
-            "info.freelibrary.iiif.presentation.v3.exts.geo.NavPlaceFeature", //
-            "info.freelibrary.iiif.presentation.v3.exts.geo.Point", //
-            "info.freelibrary.iiif.presentation.v3.exts.geo.Properties", //
-            "info.freelibrary.iiif.presentation.v3.properties.NavDate", //
-            "info.freelibrary.iiif.presentation.v3.properties.Property", //
-            "info.freelibrary.iiif.presentation.v3.properties.selectors.ImageApiSelector", //
-            "info.freelibrary.iiif.presentation.v3.properties.selectors.MediaFragmentSelector", //
-            "info.freelibrary.iiif.presentation.v3.properties.selectors.PointSelector", //
-            "info.freelibrary.iiif.presentation.v3.properties.selectors.SvgSelector", //
-            "info.freelibrary.iiif.presentation.v3.services.image.Size", //
-            "info.freelibrary.iiif.presentation.v3.services.image.Tile");
+            P + "content.OtherContent"); // Its public API changes from JsonNode to a JSON string in a later step
 
     /**
      * Tests that each listed class has an adapter in both JSONB configurations, apart from the known gaps.
@@ -69,8 +60,10 @@ public class AdapterCoverageTest {
             }
         }
 
-        assertEquals("Classes without avaje adapters (update KNOWN_GAPS if one was fixed)", new TreeSet<>(KNOWN_GAPS),
-                missing);
+        final Set<String> expected = new TreeSet<>(KNOWN_GAPS);
+
+        expected.addAll(NESTED_ONLY.keySet());
+        assertEquals("Classes without avaje adapters (update KNOWN_GAPS if one was fixed)", expected, missing);
     }
 
     /**
@@ -95,7 +88,7 @@ public class AdapterCoverageTest {
         try {
             aJsonb.adapter(aType);
             return true;
-        } catch (final RuntimeException details) { // avaje's "No JsonAdapter" failure, or an adapter that can't be built
+        } catch (final RuntimeException details) { // No adapter found, or one that couldn't be built
             return false;
         }
     }

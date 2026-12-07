@@ -98,12 +98,14 @@ public final class IIIFJsonb {
           .add(Selector.class, jsonb -> new SelectorAdapter())
           .add(Stylesheet.class, jsonb -> new StylesheetAdapter())
           .add(TextGranularity.class, jsonb -> new TextGranularityAdapter())
-          .add(Rendering.class, RenderingAdapter::new)
-          // Registered last so exact-type registrations win; covers annotation subclasses and SpecificResource
-          .add(new SubtypeAdapterFactory());
+          .add(Rendering.class, RenderingAdapter::new);
 
-        return CollectionAdapter.register(
-          ManifestAdapter.register(ContentResourceAdapter.register(builder)), aUseURIsFlag
-        ).build();
+        NestedValueAdapters.register(builder);
+        ContentResourceAdapter.register(builder);
+        ManifestAdapter.register(builder);
+        CollectionAdapter.register(builder, aUseURIsFlag);
+
+        // Added last so the exact-type registrations above are found first; covers subclasses of registered types
+        return builder.add(new SubtypeAdapterFactory()).build();
     }
 }

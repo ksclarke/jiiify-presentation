@@ -244,12 +244,22 @@ public final class ServiceAdapter implements JsonAdapter<Service> {
 
         if (aNode != null) {
             for (final JsonTree item : elements(aNode)) {
-                tiles.add(new Tile(item.path(JsonKeys.WIDTH).asInt(), item.path(JsonKeys.HEIGHT).asInt(),
-                        scaleFactors(item.get(ImageAPI.SCALE_FACTORS))));
+                tiles.add(readTile(item));
             }
         }
 
         return tiles;
+    }
+
+    /**
+     * Reads a single tile.
+     *
+     * @param aNode A tile object
+     * @return The tile
+     */
+    static Tile readTile(final JsonTree aNode) {
+        return new Tile(aNode.path(JsonKeys.WIDTH).asInt(), aNode.path(JsonKeys.HEIGHT).asInt(),
+                scaleFactors(aNode.get(ImageAPI.SCALE_FACTORS)));
     }
 
     /**
@@ -280,10 +290,20 @@ public final class ServiceAdapter implements JsonAdapter<Service> {
 
         if (aNode != null) {
             for (final JsonTree item : elements(aNode)) {
-                sizes.add(new Size(item.path(JsonKeys.WIDTH).asInt(), item.path(JsonKeys.HEIGHT).asInt()));
+                sizes.add(readSize(item));
             }
         }
 
         return sizes;
+    }
+
+    /**
+     * Reads a single size.
+     *
+     * @param aNode A size object
+     * @return The size
+     */
+    static Size readSize(final JsonTree aNode) {
+        return new Size(aNode.path(JsonKeys.WIDTH).asInt(), aNode.path(JsonKeys.HEIGHT).asInt());
     }
 }

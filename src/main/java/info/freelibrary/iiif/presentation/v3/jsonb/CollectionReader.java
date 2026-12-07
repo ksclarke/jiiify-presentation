@@ -194,7 +194,7 @@ final class CollectionReader {
      * @return The collection item
      * @throws IllegalArgumentException If the item has an unknown type or no ID
      */
-    private Collection.Item toItem(final JsonTree aNode) {
+    Collection.Item toItem(final JsonTree aNode) {
         final String type = aNode.path(JsonKeys.TYPE).asText();
         final String id = aNode.path(JsonKeys.ID).asText();
         final Collection.Item item;
