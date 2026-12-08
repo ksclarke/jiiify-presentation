@@ -12,7 +12,6 @@ import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.properties.MediaType;
 import info.freelibrary.iiif.presentation.v3.properties.selectors.AudioContentSelector;
 import info.freelibrary.iiif.presentation.v3.properties.selectors.Selector;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
 import info.freelibrary.util.I18nRuntimeException;
 import info.freelibrary.util.StringUtils;
@@ -126,7 +125,7 @@ public class SpecificResourceTest extends AbstractTest {
     }
 
     /**
-     * Tests reading using {@link JSON}.
+     * Tests reading and writing a specific resource.
      */
     @Test
     public final void testFromString() {
