@@ -165,9 +165,6 @@ public class Mapping {
     }
 
     /**
-     * A YAML constructor for the JPv3 YAML schema.
-     */
-    /**
      * Opens the YAML mapping bundled with the library.
      *
      * @return A reader of the bundled YAML
@@ -183,6 +180,9 @@ public class Mapping {
         return new InputStreamReader(yaml, StandardCharsets.UTF_8);
     }
 
+    /**
+     * A YAML constructor for the JPv3 YAML schema.
+     */
     private static final class JPv3Constructor extends SafeConstructor {
 
         /**

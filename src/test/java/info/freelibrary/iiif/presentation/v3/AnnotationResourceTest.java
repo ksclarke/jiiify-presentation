@@ -29,14 +29,14 @@ import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
  */
 public class AnnotationResourceTest extends AbstractTest {
 
-    /** The name of the running test. */
-    @Rule
-    public TestName myTestName = new TestName();
-
     /**
      * An annotation page serialization.
      */
     private static final File ANNOTATION_PAGE = new File(TestUtils.TEST_DIR, "annotation-page-with-context.json");
+
+    /** The name of the running test. */
+    @Rule
+    public TestName myTestName = new TestName();
 
     /**
      * A unique ID for use in the tests.

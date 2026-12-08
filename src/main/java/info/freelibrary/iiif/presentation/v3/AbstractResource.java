@@ -36,8 +36,7 @@ import java.util.Optional;
  *
  * @param <T> The type of resource
  */
-@SuppressWarnings({ PMD.EXCESSIVE_IMPORTS, PMD.TOO_MANY_METHODS, PMD.COUPLING_BETWEEN_OBJECTS,
-    PMD.CYCLOMATIC_COMPLEXITY, PMD.EXCESSIVE_PUBLIC_COUNT })
+@SuppressWarnings({ PMD.TOO_MANY_METHODS, PMD.COUPLING_BETWEEN_OBJECTS, PMD.EXCESSIVE_PUBLIC_COUNT })
 public abstract class AbstractResource<T extends AbstractResource<T>> implements Resource<T> {
 
     /** The logger used by abstract resources. */

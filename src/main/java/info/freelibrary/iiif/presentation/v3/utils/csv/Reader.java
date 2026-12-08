@@ -33,8 +33,8 @@ public class Reader {
     private static final Logger LOGGER = LoggerFactory.getLogger(Reader.class, MessageCodes.BUNDLE);
 
     /**
-     * Builds the CSV readers, as lenient as the Jackson reader was: records may have more or fewer fields than the
-     * header, and characters may follow a closing quote.
+     * Builds the CSV readers, which are lenient: records may have more or fewer fields than the header, and characters
+     * may follow a closing quote.
      */
     private static final CsvReader.CsvReaderBuilder CSV = CsvReader.builder().detectBomHeader(true)
             .allowExtraFields(true).allowMissingFields(true).allowExtraCharsAfterClosingQuote(true);

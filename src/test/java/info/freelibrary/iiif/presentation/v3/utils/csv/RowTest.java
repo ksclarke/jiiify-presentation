@@ -55,7 +55,7 @@ public class RowTest {
      */
     @Test
     public void testJsonRoundTrip() {
-        final Row row = new Row().setTitle("A Title").setItemID("ark:/12345/abc").setMediaHeight(1080)
+        final Row row = new Row().setTitle("Another Title").setItemID("ark:/12345/def").setMediaHeight(1080)
                 .setMediaWidth(1920);
         final String json = RowColumn.toJSON(row, false);
 

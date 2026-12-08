@@ -1116,7 +1116,7 @@ public class RoundTripTest extends AbstractCookbookTest {
         final String fixture = getExpected("0318-navPlace-navDate/collection");
         final String found = IIIFJsonb.standard().type(Collection.class).fromJson(fixture).toString();
 
-        // The fixture's navDate uses a +00:00 offset; the library writes the spec's form, with a Z, for the same instant
+        // The fixture's navDate uses a +00:00 offset; the library writes the spec's Z form for the same instant
         assertEquals(myTestName, fixture.replace("T00:00:00+00:00\"", "T00:00:00Z\""), found);
     }
 

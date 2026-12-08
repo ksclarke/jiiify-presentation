@@ -40,7 +40,8 @@ final class ContentResourceWriter {
     }
 
     /**
-     * Writes a content resource in the same shape Jackson writes it.
+     * Writes a content resource. A text resource that has only its ID (and the format its ID implies) is written as
+     * that ID.
      *
      * @param aWriter The JSON writer
      * @param aResource The content resource
@@ -66,7 +67,7 @@ final class ContentResourceWriter {
     }
 
     /**
-     * Writes the properties that all resources share, in Jackson's order, except the annotation pages.
+     * Writes the properties that all resources share, in a fixed order, except the annotation pages.
      *
      * @param aWriter The JSON writer
      * @param aResource The resource
@@ -219,7 +220,7 @@ final class ContentResourceWriter {
     }
 
     /**
-     * Writes the values that are still bound through Jackson: providers, services and annotations.
+     * Writes the providers and services of a resource.
      *
      * @param aWriter The JSON writer
      * @param aResource The resource
@@ -233,6 +234,7 @@ final class ContentResourceWriter {
     /**
      * Writes the services of a resource (its {@code service} property), if there are any.
      *
+     * @param aJsonb The avaje configuration whose service adapter is used
      * @param aWriter The JSON writer
      * @param aResource The resource
      */

@@ -67,7 +67,8 @@ public class ProviderAdapterTest {
         final String json = provider(field(LOGO, LOGO_JSON));
 
         // A single logo is written as an array
-        assertEquals(expected(provider(field(LOGO, "[" + LOGO_JSON + "]"))), TestJson.readTree(roundTrip(json)));
+        assertEquals(expected(provider(field(LOGO, ARRAY_OPEN + LOGO_JSON + ARRAY_CLOSE))),
+                TestJson.readTree(roundTrip(json)));
     }
 
     /**

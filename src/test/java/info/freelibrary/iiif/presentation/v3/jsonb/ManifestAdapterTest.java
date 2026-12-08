@@ -59,9 +59,12 @@ public class ManifestAdapterTest {
     /** The IIIF Presentation 3 context. */
     private static final String PRESENTATION_CONTEXT = "http://iiif.io/api/presentation/3/context.json";
 
+    /** The opening of a JSON object, with its presentation context field. */
+    private static final String CONTEXT_FIELD = "{\"" + CONTEXT + "\":\"" + PRESENTATION_CONTEXT + "\",";
+
     /** A minimal manifest, with a canvas and a single string context. */
-    private static final String MINIMAL_JSON = "{\"" + CONTEXT + "\":\"" + PRESENTATION_CONTEXT + "\",\"id\":\""
-            + MANIFEST_ID + TYPE_MANIFEST + LABEL + ITEMS_OPEN + CANVAS + CLOSE_BOTH;
+    private static final String MINIMAL_JSON = CONTEXT_FIELD + "\"id\":\"" + MANIFEST_ID + TYPE_MANIFEST + LABEL
+            + ITEMS_OPEN + CANVAS + CLOSE_BOTH;
 
     /** A manifest with a start, and a viewing direction. */
     private static final String START_JSON = MANIFEST_OPEN + LABEL + ",\"viewingDirection\":\"right-to-left\","
@@ -215,6 +218,6 @@ public class ManifestAdapterTest {
      * @return The JSON with the context
      */
     private static String withContext(final String aJson) {
-        return "{\"" + CONTEXT + "\":\"" + PRESENTATION_CONTEXT + "\"," + aJson.substring(1);
+        return CONTEXT_FIELD + aJson.substring(1);
     }
 }

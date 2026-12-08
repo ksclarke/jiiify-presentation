@@ -22,7 +22,7 @@ import java.util.Optional;
  */
 public final class AnnotationCollectionAdapter implements JsonAdapter<AnnotationCollection> {
 
-    /** The totals that are written only when they are greater than this value, as Jackson does. */
+    /** The totals are written only when they are greater than this value. */
     private static final int MIN_TOTAL = 1;
 
     /** The JSON builder, used to find the adapters for the values in an annotation collection. */

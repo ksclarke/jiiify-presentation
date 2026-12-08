@@ -8,7 +8,6 @@ import info.freelibrary.util.warnings.PMD;
 import info.freelibrary.util.warnings.Sonar;
 
 import java.io.Serial;
-import java.io.Serializable;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -33,16 +32,12 @@ public class ContextList extends ArrayList<URI> {
     @Serial
     private static final long serialVersionUID = -877433424933939199L;
 
-    /** A simple sorter that only moves the required context to the first slot. */
-    private final ContextListComparator myComparator;
-
     /**
      * Creates a new list of contexts. It includes the IIIF Presentation context by default.
      */
     public ContextList() {
         super();
 
-        myComparator = new ContextListComparator();
         super.add(PRESENTATION_CONTEXT_URI);
     }
 
@@ -54,8 +49,6 @@ public class ContextList extends ArrayList<URI> {
      */
     public ContextList(final List<URI> aUriList) {
         super();
-
-        myComparator = new ContextListComparator();
 
         // The presentation context is added once, at the end, however often the supplied list includes it
         for (final URI uri : aUriList) {
@@ -330,35 +323,5 @@ public class ContextList extends ArrayList<URI> {
     @Override
     public void sort(final Comparator<? super URI> aComparator) {
         throw new UnsupportedOperationException();
-    }
-
-    /**
-     * A context list comparator that makes sure the required context is always last in the list.
-     *
-     * <p>
-     * Cf. <a href="https://iiif.io/api/presentation/3.0/#46-linked-data-context-and-extensions">documentation</a>.
-     * </p>
-     */
-    private static final class ContextListComparator implements Comparator<URI>, Serializable {
-
-        /** The {@code serialVersionUID} for the {@code ContextListComparator}. */
-        @Serial
-        private static final long serialVersionUID = 5516185678973318858L;
-
-        @Override
-        public int compare(final URI aFirstURI, final URI aSecondURI) {
-            int result = 0;
-
-            if (!PRESENTATION_CONTEXT_URI.equals(aFirstURI) || !PRESENTATION_CONTEXT_URI.equals(aSecondURI)) {
-                if (PRESENTATION_CONTEXT_URI.equals(aFirstURI)) {
-                    result = 1;
-                } else if (PRESENTATION_CONTEXT_URI.equals(aSecondURI)) {
-                    result = -1;
-                }
-            }
-
-            return result;
-        }
-
     }
 }

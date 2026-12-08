@@ -139,9 +139,6 @@
     <entry key="JPA-160">Type cannot be null</entry>
     <entry key="JPA-161">{} should have a first string value</entry>
     <entry key="JPA-162">Failed to get {} value</entry>
-    <entry key="JPA-163">
-        Failed to set field name on CsvSchema.Column; Jackson version may have altered its internal field layout.
-    </entry>
     <entry key="JPA-164">Building top level Collection from CSV data: {}</entry>
     <entry key="JPA-165">Adding child ID {} ({}) to parent ID '{}'</entry>
     <entry key="JPA-166">Adding item ID '{}' to ObjectType '{}'</entry>

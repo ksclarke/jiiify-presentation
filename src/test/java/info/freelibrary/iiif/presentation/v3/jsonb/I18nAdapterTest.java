@@ -26,7 +26,7 @@ public class I18nAdapterTest {
     private static final String NON_ARRAY_LABEL = "{\"en\":[\"Hello\"],\"de\":\"Hallo\"}";
 
     /** The expected output for the label that's missing its non-array language. */
-    private static final String NON_ARRAY_EXPECTED = "{\"en\":[\"Hello\"]}";
+    private static final String NON_ARRAY_EXPECTED = "{\"en\":[\"Hello\"]}"; // Also a label with its HTML stripped
 
     /** A metadata pair. */
     private static final String METADATA = "{\"label\":{\"en\":[\"Author\"]},\"value\":{\"en\":[\"Jane\"]}}";
@@ -57,7 +57,7 @@ public class I18nAdapterTest {
         final Label label = IIIFJsonb.standard().type(Label.class).fromJson(HTML_LABEL);
         final Summary summary = IIIFJsonb.standard().type(Summary.class).fromJson(HTML_LABEL);
 
-        assertEquals(TestJson.readTree("{\"en\":[\"Hello\"]}"),
+        assertEquals(TestJson.readTree(NON_ARRAY_EXPECTED),
                 TestJson.readTree(IIIFJsonb.standard().type(Label.class).toJson(label)));
         assertEquals(TestJson.readTree(HTML_LABEL), TestJson.readTree(IIIFJsonb.standard().type(Summary.class)
                 .toJson(summary)));

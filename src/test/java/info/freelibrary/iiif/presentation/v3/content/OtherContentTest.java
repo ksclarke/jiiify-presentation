@@ -13,6 +13,18 @@ import info.freelibrary.iiif.presentation.v3.properties.MediaType;
  */
 public class OtherContentTest {
 
+    /** A test ID. */
+    private static final String ID = "https://example.org/content.json";
+
+    /** A JSON object with one field. */
+    private static final String KEY_VALUE = "{\"key\":\"value\"}";
+
+    /** Another JSON object with one field. */
+    private static final String KEY2_VALUE2 = "{\"key2\":\"value2\"}";
+
+    /** A JSON string. */
+    private static final String JSON_STRING = "\"https://example.org/x\"";
+
     /**
      * Tests that the format always returns application/json.
      */
@@ -31,7 +43,7 @@ public class OtherContentTest {
     public void testGetJsonIsCompact() {
         final OtherContent content = new OtherContent("{ \"key\" : \"value\" }");
 
-        assertEquals("{\"key\":\"value\"}", content.getJSON());
+        assertEquals(KEY_VALUE, content.getJSON());
         assertEquals(content.toJSON(), content.getJSON());
     }
 
@@ -40,9 +52,7 @@ public class OtherContentTest {
      */
     @Test
     public void testSetAndGetID() {
-        final String id = "https://example.org/content.json";
-
-        assertEquals(id, new OtherContent("{\"id\":\"" + id + "\"}").getID());
+        assertEquals(ID, new OtherContent(idJson(ID)).getID());
     }
 
     /**
@@ -52,8 +62,8 @@ public class OtherContentTest {
     public void testSetJsonUpdatesInternalContent() {
         final OtherContent content = new OtherContent("{\"key1\":\"value1\"}");
 
-        content.setJSON("{\"key2\":\"value2\"}");
-        assertEquals("{\"key2\":\"value2\"}", content.getJSON());
+        content.setJSON(KEY2_VALUE2);
+        assertEquals(KEY2_VALUE2, content.getJSON());
     }
 
     /**
@@ -61,11 +71,10 @@ public class OtherContentTest {
      */
     @Test
     public void testSetJsonKeepsIdWhenAbsent() {
-        final String id = "https://example.org/content.json";
-        final OtherContent content = new OtherContent("{\"id\":\"" + id + "\"}");
+        final OtherContent content = new OtherContent(idJson(ID));
 
-        content.setJSON("{\"key\":\"value\"}");
-        assertEquals(id, content.getID());
+        content.setJSON(KEY_VALUE);
+        assertEquals(ID, content.getID());
     }
 
     /**
@@ -107,7 +116,7 @@ public class OtherContentTest {
      */
     @Test
     public void testNonObjectJson() {
-        assertEquals("\"https://example.org/x\"", new OtherContent("\"https://example.org/x\"").toJSON());
+        assertEquals(JSON_STRING, new OtherContent(JSON_STRING).toJSON());
     }
 
     /**
@@ -118,4 +127,13 @@ public class OtherContentTest {
         new OtherContent("{not json");
     }
 
+    /**
+     * Builds a JSON object with just an ID.
+     *
+     * @param aID An ID
+     * @return The JSON object
+     */
+    private static String idJson(final String aID) {
+        return "{\"id\":\"" + aID + "\"}";
+    }
 }

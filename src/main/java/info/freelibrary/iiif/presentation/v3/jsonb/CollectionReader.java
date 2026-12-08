@@ -23,7 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Builds a collection from its tree, using only the public model API. Navigation place is still bound by Jackson.
+ * Builds a collection from its tree, using only the public model API.
  */
 final class CollectionReader {
 

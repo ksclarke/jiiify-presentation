@@ -13,8 +13,8 @@ import info.freelibrary.util.warnings.JDK;
 import info.freelibrary.util.warnings.PMD;
 
 /**
- * An immutable-by-convention JSON tree used by the avaje code in place of a Jackson {@code JsonNode}. It offers the
- * subset of node behaviour the adapters rely on, and it keeps the avaje code free of Jackson.
+ * An immutable-by-convention JSON tree that the avaje adapters read from. It offers the node behaviour the adapters
+ * rely on.
  */
 @SuppressWarnings({ PMD.TOO_MANY_METHODS, PMD.CYCLOMATIC_COMPLEXITY })
 final class JsonTree implements Iterable<JsonTree> {
@@ -140,7 +140,7 @@ final class JsonTree implements Iterable<JsonTree> {
 
     /**
      * Creates a number node from a decimal value. Integral values are stored as the narrowest exact integer type, and
-     * other values as a double, as the Jackson bridge did.
+     * other values as a double.
      *
      * @param aNumber A decimal value
      * @return A new number node
@@ -425,8 +425,8 @@ final class JsonTree implements Iterable<JsonTree> {
     }
 
     /**
-     * Returns this node's value as text, following the conventions of the Jackson tree this replaces: scalars give
-     * their value, null gives {@code null}, and containers and missing nodes give an empty string.
+     * Returns this node's value as text: scalars give their value, null gives {@code null}, and containers and missing
+     * nodes give an empty string.
      *
      * @return The text
      */
@@ -464,7 +464,7 @@ final class JsonTree implements Iterable<JsonTree> {
     }
 
     /**
-     * Parses text as a double, as Jackson's text node does.
+     * Parses text as a double.
      *
      * @param aText Some text
      * @return The parsed value, or zero if the text isn't a number
@@ -530,8 +530,8 @@ final class JsonTree implements Iterable<JsonTree> {
 
     /**
      * Whether another node holds the same JSON value. Objects are equal when they have the same fields with equal
-     * values, in any order; arrays when their elements are equal in order. As in Jackson's tree, an integer and a
-     * decimal number aren't equal even if their values are.
+     * values, in any order; arrays when their elements are equal in order. An integer and a decimal number aren't
+     * equal even if their values are.
      *
      * @param aObject Another object
      * @return True if the object is a node with the same value

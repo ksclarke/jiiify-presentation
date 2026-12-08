@@ -5,7 +5,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-
 import io.avaje.json.JsonAdapter;
 import io.avaje.json.JsonReader;
 import io.avaje.json.JsonReader.Token;
@@ -18,8 +17,8 @@ import info.freelibrary.iiif.presentation.v3.annotation.Target;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 
 /**
- * An avaje adapter for annotations. Reads the annotation's class from its motivation and writes it like the Jackson
- * annotation serializers do.
+ * An avaje adapter for annotations. Reads the annotation's class from its motivation; an annotation without one is a
+ * plain web annotation.
  */
 public class AnnotationAdapter implements JsonAdapter<Annotation<?>> {
 

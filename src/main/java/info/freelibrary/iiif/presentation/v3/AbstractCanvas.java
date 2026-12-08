@@ -39,8 +39,7 @@ import java.util.Optional;
  * standards like PDF and HTML, or applications like Photoshop and Powerpoint, where the display starts from a blank
  * canvas and images, text and other resources are &quot;painted&quot; on to it.
  */
-@SuppressWarnings({ PMD.GOD_CLASS, PMD.EXCESSIVE_IMPORTS, PMD.CYCLOMATIC_COMPLEXITY, PMD.TOO_MANY_METHODS,
-    PMD.COUPLING_BETWEEN_OBJECTS })
+@SuppressWarnings({ PMD.GOD_CLASS, PMD.CYCLOMATIC_COMPLEXITY, PMD.TOO_MANY_METHODS, PMD.COUPLING_BETWEEN_OBJECTS })
 public abstract class AbstractCanvas<T extends AbstractCanvas<T>> extends NavigableResource<T> {
 
     /** The abstract canvas' logger. */

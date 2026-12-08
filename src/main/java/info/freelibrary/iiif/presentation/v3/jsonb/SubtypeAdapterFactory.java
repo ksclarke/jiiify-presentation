@@ -13,6 +13,7 @@ import io.avaje.jsonb.AdapterFactory;
 import io.avaje.jsonb.Jsonb;
 
 import java.lang.reflect.Type;
+import java.util.List;
 
 /**
  * Supplies adapters for concrete classes whose JSON is handled by an adapter registered for a supertype. avaje looks
@@ -22,9 +23,13 @@ import java.lang.reflect.Type;
  */
 final class SubtypeAdapterFactory implements AdapterFactory {
 
+    /** The supertypes whose subclasses are read and written with the supertype's adapter. */
+    private static final List<Class<?>> SUPERTYPES =
+            List.of(Annotation.class, Service.class, Selector.class, Geometry.class);
+
     /**
-     * Creates an adapter for annotation, service, selector and geometry subclasses and specific resources, delegating to
-     * their supertype adapters.
+     * Creates an adapter for annotation, service, selector and geometry subclasses and specific resources, delegating
+     * to their supertype adapters.
      *
      * @param aType The requested type
      * @param aJsonb The Jsonb instance that supplies the delegate adapters
@@ -36,24 +41,12 @@ final class SubtypeAdapterFactory implements AdapterFactory {
             return null;
         }
 
-        // Annotation itself has its own registration; this check also keeps the factory from looking itself up
-        if (type != Annotation.class && Annotation.class.isAssignableFrom(type)) {
-            return new SubtypeAdapter<>(type, aJsonb.adapter(Annotation.class));
-        }
-
-        // Service itself has its own registration; this covers all concrete Service implementations
-        if (type != Service.class && Service.class.isAssignableFrom(type)) {
-            return new SubtypeAdapter<>(type, aJsonb.adapter(Service.class));
-        }
-
-        // Selector itself has its own registration; this covers all concrete selectors
-        if (type != Selector.class && Selector.class.isAssignableFrom(type)) {
-            return new SubtypeAdapter<>(type, aJsonb.adapter(Selector.class));
-        }
-
-        // Geometry itself has its own registration; this covers the concrete navPlace geometries
-        if (type != Geometry.class && Geometry.class.isAssignableFrom(type)) {
-            return new SubtypeAdapter<>(type, aJsonb.adapter(Geometry.class));
+        // Each supertype has its own registration; this covers its subclasses, and keeps the factory from looking a
+        // supertype up through itself
+        for (final Class<?> supertype : SUPERTYPES) {
+            if (type != supertype && supertype.isAssignableFrom(type)) {
+                return new SubtypeAdapter<>(type, aJsonb.adapter(supertype));
+            }
         }
 
         // Only SpecificResource is matched by name; other Target subclasses (e.g. Canvas) have their own adapters

@@ -20,8 +20,7 @@ import java.net.URI;
 import java.util.List;
 
 /**
- * Writes a manifest in Jackson's field order, using only the public model API. Ranges and navigation place are still
- * written by Jackson.
+ * Writes a manifest, with its fields in a fixed order, using only the public model API.
  */
 final class ManifestWriter {
 
@@ -169,8 +168,7 @@ final class ManifestWriter {
     }
 
     /**
-     * Writes the items, the placeholder canvas and the accompanying canvas of a manifest. Empty items are omitted, as
-     * Jackson's NON_EMPTY inclusion omits them.
+     * Writes the items, the placeholder canvas and the accompanying canvas of a manifest. Empty items are omitted.
      *
      * @param aWriter The JSON writer
      * @param aManifest The manifest

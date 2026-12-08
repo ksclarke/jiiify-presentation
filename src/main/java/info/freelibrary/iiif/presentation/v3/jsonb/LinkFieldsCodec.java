@@ -58,7 +58,7 @@ final class LinkFieldsCodec {
     }
 
     /**
-     * Writes the shared link fields in the same order as Jackson, omitting absent and empty values.
+     * Writes the shared link fields in a fixed order, omitting absent and empty values.
      *
      * @param aWriter The JSON writer
      * @param aFields The link fields to write

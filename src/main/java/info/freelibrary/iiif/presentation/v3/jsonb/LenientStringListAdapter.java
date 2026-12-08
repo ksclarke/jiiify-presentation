@@ -9,8 +9,7 @@ import io.avaje.json.JsonWriter;
 import io.avaje.jsonb.Jsonb;
 
 /**
- * A JSONB adapter for string lists that also accepts a single string, as Jackson's
- * {@code ACCEPT_SINGLE_VALUE_AS_ARRAY} feature does.
+ * A JSONB adapter for string lists that also accepts a single string, as a list of one.
  */
 public final class LenientStringListAdapter implements JsonAdapter<List<String>> {
 

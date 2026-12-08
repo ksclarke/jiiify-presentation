@@ -5,7 +5,6 @@ import java.net.URISyntaxException;
 import java.util.Map;
 import java.util.Optional;
 
-
 import info.freelibrary.iiif.presentation.v3.properties.selectors.ImageApiSelector;
 import info.freelibrary.iiif.presentation.v3.properties.selectors.MediaFragmentSelector;
 import info.freelibrary.iiif.presentation.v3.properties.selectors.PointSelector;
@@ -16,7 +15,7 @@ import org.jsoup.Jsoup;
 import org.jsoup.parser.Parser;
 
 /**
- * Builds the selector classes from their JSON fields, using the same rules as the Jackson selector deserializer.
+ * Builds the selector classes from their JSON fields.
  */
 final class SelectorReader {
 

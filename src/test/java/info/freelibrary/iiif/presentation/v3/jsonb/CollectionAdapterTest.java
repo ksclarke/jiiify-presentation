@@ -57,9 +57,12 @@ public class CollectionAdapterTest {
     /** A sub-collection item with no label. */
     private static final String SUB_ITEM = ID_KEY + SUB_ID + "\",\"type\":\"Collection\"}";
 
+    /** The opening of a JSON object, with its presentation context field. */
+    private static final String CONTEXT_FIELD = "{\"" + CONTEXT + "\":\"" + PRESENTATION_CONTEXT + "\",";
+
     /** A minimal collection, with a single string context. */
-    private static final String MINIMAL_JSON = "{\"" + CONTEXT + "\":\"" + PRESENTATION_CONTEXT + "\",\"id\":\""
-            + COLLECTION_ID + TYPE_COLLECTION + LABEL + ",\"items\":[]}";
+    private static final String MINIMAL_JSON = CONTEXT_FIELD + "\"id\":\"" + COLLECTION_ID + TYPE_COLLECTION + LABEL
+            + ",\"items\":[]}";
 
     /** A collection whose items mix a manifest with a label, and a sub-collection without one. */
     private static final String MIXED_JSON = COLLECTION_OPEN + LABEL + ITEMS_OPEN + MANIFEST_ITEM + "," + SUB_ITEM
@@ -176,6 +179,6 @@ public class CollectionAdapterTest {
      * @return The JSON with the context
      */
     private static String withContext(final String aJson) {
-        return "{\"" + CONTEXT + "\":\"" + PRESENTATION_CONTEXT + "\"," + aJson.substring(1);
+        return CONTEXT_FIELD + aJson.substring(1);
     }
 }

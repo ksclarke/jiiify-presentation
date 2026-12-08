@@ -25,7 +25,7 @@ import java.util.Optional;
 
 /**
  * A JSONB adapter for reference and embedded {@code partOf} values. Embedded resources are written without their
- * {@code @context}, as the Jackson context filter does, and read by their IIIF type.
+ * {@code @context}, and read by their IIIF type.
  */
 public final class PartOfAdapter implements JsonAdapter<PartOf> {
 

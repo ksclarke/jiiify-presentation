@@ -3,7 +3,6 @@ package info.freelibrary.iiif.presentation.v3.jsonb;
 import java.util.ArrayList;
 import java.util.List;
 
-
 import io.avaje.json.JsonAdapter;
 import io.avaje.json.JsonReader;
 import io.avaje.json.JsonWriter;
@@ -62,8 +61,8 @@ public final class NavPlaceAdapter implements JsonAdapter<NavPlace> {
     }
 
     /**
-     * Writes a navigation place as a GeoJSON feature collection. Its features are always written, as the Jackson
-     * serializer does.
+     * Writes a navigation place as a GeoJSON feature collection. Its features are always written, even when there are
+     * none.
      *
      * @param aWriter The JSON writer
      * @param aNavPlace The navigation place
@@ -121,8 +120,7 @@ public final class NavPlaceAdapter implements JsonAdapter<NavPlace> {
     }
 
     /**
-     * Writes a feature of a navigation place. Its ID, geometry and bounding box are omitted when they are absent, as
-     * the Jackson serializer omits them.
+     * Writes a feature of a navigation place. Its ID, geometry and bounding box are omitted when they are absent.
      *
      * @param aWriter The JSON writer
      * @param aFeature The feature

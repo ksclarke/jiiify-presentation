@@ -75,24 +75,6 @@ abstract class AbstractCookieService<T extends AbstractCookieService<T>> extends
     }
 
     /**
-     * Gets the cookie service ID.
-     *
-     * @return The ID as a URI
-     */
-    @Override
-    public Optional<String> getID() {
-        return super.getID();
-    }
-
-    /**
-     * Gets the cookie service type.
-     */
-    @Override
-    public Optional<String> getType() {
-        return super.getType();
-    }
-
-    /**
      * Sets the failure description for the cookie service.
      *
      * @param aFailureDescription An cookie service failure description
@@ -114,17 +96,6 @@ abstract class AbstractCookieService<T extends AbstractCookieService<T>> extends
     public T setFailureHeader(final String aFailureHeader) {
         myFailureHeader = aFailureHeader;
         return (T) this;
-    }
-
-    /**
-     * Sets the cookie service ID.
-     *
-     * @param aID A cookie service ID
-     * @return This cookie service
-     */
-    @Override
-    public T setID(final String aID) {
-        return super.setID(aID);
     }
 
     /**

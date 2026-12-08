@@ -135,9 +135,6 @@ public final class Row {
     /** The item's contents note. */
     private String myContentsNote;
 
-    /** The item's note. */
-    private String myNote;
-
     /** The item's summary note. */
     private String mySummary;
 

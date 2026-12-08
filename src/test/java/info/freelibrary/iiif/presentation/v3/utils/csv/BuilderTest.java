@@ -20,15 +20,15 @@ import java.util.stream.Stream;
  */
 public class BuilderTest {
 
-    /** The name of the running test. */
-    @Rule
-    public TestName myTestName = new TestName();
-
     /** The CSV file to test with. */
     private static final Path CSV_FILE = Path.of("src/test/resources/csv/jbu-collection.csv");
 
     /** The server to test with. We're not sending anything, so okay to use production. */
     private static final URI SERVER = URI.create("https://iiif.library.ucla.edu");
+
+    /** The name of the running test. */
+    @Rule
+    public TestName myTestName = new TestName();
 
     /** The CSV data to test. */
     private Stream<Row> myRows;

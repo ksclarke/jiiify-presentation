@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Writes services in Jackson's field order. Image services are written natively; other services go through Jackson.
+ * Writes services, with their fields in a fixed order. Other services are written by {@link OtherServiceWriter}.
  */
 final class ServiceWriter {
 
@@ -27,7 +27,7 @@ final class ServiceWriter {
     }
 
     /**
-     * Writes a service, natively for image services and through Jackson for any other.
+     * Writes a service: an image service here, and any other through {@link OtherServiceWriter}.
      *
      * @param aWriter The JSON writer
      * @param aService The service
@@ -41,7 +41,7 @@ final class ServiceWriter {
     }
 
     /**
-     * Writes an image service in Jackson's field order.
+     * Writes an image service, with its fields in a fixed order.
      *
      * @param aWriter The JSON writer
      * @param aService The image service

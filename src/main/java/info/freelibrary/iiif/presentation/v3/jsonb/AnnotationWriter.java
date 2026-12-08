@@ -22,7 +22,7 @@ import java.net.URI;
 import java.util.List;
 
 /**
- * Writes annotations in the same field order as the Jackson annotation serializers.
+ * Writes annotations, with their fields in a fixed order.
  */
 final class AnnotationWriter {
 

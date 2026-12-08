@@ -23,8 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Builds a manifest from its tree, using only the public model API. Structures and navigation place are still bound by
- * Jackson.
+ * Builds a manifest from its tree, using only the public model API.
  */
 final class ManifestReader {
 

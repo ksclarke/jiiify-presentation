@@ -3,9 +3,6 @@ package info.freelibrary.iiif.presentation.v3.properties;
 
 import info.freelibrary.iiif.presentation.v3.id.UriUtils;
 import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
-import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
-import info.freelibrary.util.Logger;
-import info.freelibrary.util.LoggerFactory;
 import info.freelibrary.util.warnings.JDK;
 
 import java.util.ArrayList;
@@ -17,9 +14,6 @@ import java.util.Optional;
  * A linking class that specific linking properties can extend.
  */
 abstract class AbstractLinkProperty<T extends AbstractLinkProperty<T>> implements Localized<T> {
-
-    /** The linking property logger. */
-    private static final Logger LOGGER = LoggerFactory.getLogger(AbstractLinkProperty.class, MessageCodes.BUNDLE);
 
     /** The link property label. */
     protected Label myLabel;

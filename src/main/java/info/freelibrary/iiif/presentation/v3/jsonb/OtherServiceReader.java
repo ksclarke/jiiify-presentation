@@ -19,8 +19,8 @@ import java.util.Optional;
 import java.util.function.Consumer;
 
 /**
- * Builds the services other than image services from their trees, following the Jackson service deserializer. The
- * concrete service classes are used through their public constructors and setters only.
+ * Builds the services other than image services from their trees. The concrete service classes are used through their
+ * public constructors and setters only.
  */
 final class OtherServiceReader {
 
@@ -253,7 +253,7 @@ final class OtherServiceReader {
     }
 
     /**
-     * Requires an ID, as the Jackson deserializer does.
+     * Requires an ID.
      *
      * @param aID An optional ID
      * @return The ID

@@ -52,6 +52,9 @@ public class StandaloneAdapterTest {
     /** A test ID. */
     private static final String ID = "https://example.org/iiif/1";
 
+    /** The type field of a canvas. */
+    private static final String CANVAS_TYPE = "\"type\":\"Canvas\"";
+
     /**
      * Checks that a collection item serializes on its own, which its {@code toString()} relies on.
      */
@@ -75,7 +78,7 @@ public class StandaloneAdapterTest {
         final JsonType<CanvasContent> type = IIIFJsonb.standard().type(CanvasContent.class);
         final String json = type.toJson(content);
 
-        assertTrue(json, json.contains("\"type\":\"Canvas\""));
+        assertTrue(json, json.contains(CANVAS_TYPE));
         assertEquals(json, type.toJson(type.fromJson(json)));
         assertEquals(IIIFJsonb.standard().toJsonPretty(content), content.toString());
     }
@@ -102,7 +105,7 @@ public class StandaloneAdapterTest {
         final NavDate navDate = new NavDate(ZonedDateTime.parse("2010-01-01T00:00:00Z"));
         final String json = roundTrip(NavDate.class, navDate);
 
-        assertEquals("\"" + navDate.getString() + "\"", json);
+        assertEquals(quoted(navDate.getString()), json);
     }
 
     /**
@@ -153,8 +156,10 @@ public class StandaloneAdapterTest {
 
         properties.add(property);
 
-        assertEquals("{\"name\":{\"en\":[\"A place\"]}}", roundTrip(Property.class, property));
-        assertEquals("{\"name\":{\"en\":[\"A place\"]}}", roundTrip(Properties.class, properties));
+        final String placeName = "{\"name\":{\"en\":[\"A place\"]}}";
+
+        assertEquals(placeName, roundTrip(Property.class, property));
+        assertEquals(placeName, roundTrip(Properties.class, properties));
         final NavPlaceFeature feature = new NavPlaceFeature(ID).setProperties(properties).setGeometry(new Point(1, 2));
 
         assertTrue(roundTrip(NavPlaceFeature.class, feature).contains("\"Feature\""));
@@ -167,7 +172,7 @@ public class StandaloneAdapterTest {
     public void testRangeItem() {
         final String json = roundTrip(Range.Item.class, new Range.Item(new Canvas(ID), true));
 
-        assertTrue(json, json.contains("\"type\":\"Canvas\""));
+        assertTrue(json, json.contains(CANVAS_TYPE));
     }
 
     /**
@@ -183,7 +188,7 @@ public class StandaloneAdapterTest {
 
         for (final Class<? extends Labeled> type : enums) {
             for (final Labeled constant : type.getEnumConstants()) {
-                assertEquals(type.getName(), "\"" + constant.label() + "\"", roundTrip(cast(type), constant));
+                assertEquals(type.getName(), quoted(constant.label()), roundTrip(cast(type), constant));
             }
         }
     }
@@ -213,5 +218,15 @@ public class StandaloneAdapterTest {
 
         assertEquals(json, type.toJson(type.fromJson(json)));
         return json;
+    }
+
+    /**
+     * Quotes a value as a JSON string.
+     *
+     * @param aValue A value
+     * @return The value as a JSON string
+     */
+    private static String quoted(final String aValue) {
+        return '"' + aValue + '"';
     }
 }

@@ -172,6 +172,9 @@ enum RowColumn {
     /** The characters ignored when a header is matched to a column. */
     private static final Pattern IGNORED = Pattern.compile("[\\s._-]");
 
+    /** The start of a message about a column's invalid value. */
+    private static final String THE_COLUMN = "The '";
+
     /** Reads and writes a row's JSON. */
     private static final Jsonb JSONB = Jsonb.builder().build();
 
@@ -373,7 +376,7 @@ enum RowColumn {
         try {
             return Integer.parseInt(aValue.trim());
         } catch (final NumberFormatException details) {
-            throw new IllegalArgumentException("The '" + aName + "' value isn't a whole number: " + aValue, details);
+            throw new IllegalArgumentException(THE_COLUMN + aName + "' value isn't a whole number: " + aValue, details);
         }
     }
 
@@ -393,7 +396,7 @@ enum RowColumn {
         try {
             return URI.create(aValue.trim()).toURL();
         } catch (final IllegalArgumentException | MalformedURLException details) {
-            throw new IllegalArgumentException("The '" + aName + "' value isn't a valid URL: " + aValue, details);
+            throw new IllegalArgumentException(THE_COLUMN + aName + "' value isn't a valid URL: " + aValue, details);
         }
     }
 

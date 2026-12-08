@@ -5,7 +5,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
-
 import io.avaje.json.JsonReader;
 import io.avaje.json.JsonWriter;
 
@@ -25,7 +24,7 @@ final class I18nCodec {
 
     /**
      * Reads an internationalized value from the reader's current object. Languages whose value isn't an array are
-     * skipped, as Jackson skips them.
+     * skipped.
      *
      * @param aReader The JSON reader positioned at the start of the object
      * @return The internationalizations in the order they appear
@@ -51,7 +50,7 @@ final class I18nCodec {
     }
 
     /**
-     * Builds the internationalizations from a Jackson tree, skipping languages whose value isn't an array.
+     * Builds the internationalizations from a JSON tree, skipping languages whose value isn't an array.
      *
      * @param aNode A JSON object that maps language tags to arrays of strings
      * @return The internationalizations in the order they appear
@@ -76,7 +75,7 @@ final class I18nCodec {
 
     /**
      * Writes internationalizations as an object that maps each language tag to its values. An empty list is written as
-     * {@code null}, as Jackson does.
+     * {@code null}.
      *
      * @param aWriter The JSON writer
      * @param aI18ns The internationalizations

@@ -5,7 +5,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 
-
 import io.avaje.json.JsonAdapter;
 import io.avaje.json.JsonReader;
 import io.avaje.json.JsonWriter;
@@ -22,7 +21,7 @@ import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import org.jsoup.nodes.Document.OutputSettings;
 
 /**
- * A JSONB adapter for selectors. Chooses the selector class from its type, as the Jackson selector deserializer does.
+ * A JSONB adapter for selectors. Chooses the selector class from its type.
  */
 public final class SelectorAdapter implements JsonAdapter<Selector> {
 

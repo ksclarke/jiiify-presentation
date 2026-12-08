@@ -56,7 +56,7 @@ import java.util.Optional;
  * Joke about this kludge: There isn't anything one more layer of abstraction cannot solve!
  * </p>
  */
-@SuppressWarnings({ PMD.EXCESSIVE_PUBLIC_COUNT, PMD.COUPLING_BETWEEN_OBJECTS, PMD.COMMENT_SIZE, Sonar.MONSTER_CLASS })
+@SuppressWarnings({ PMD.EXCESSIVE_PUBLIC_COUNT, PMD.COUPLING_BETWEEN_OBJECTS, Sonar.MONSTER_CLASS })
 class RangeCanvas extends Canvas {
 
     /** The wrapped canvas. */

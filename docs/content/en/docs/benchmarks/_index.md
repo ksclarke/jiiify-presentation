@@ -4,10 +4,9 @@ description: How to run the JSON serialization micro benchmarks and read their r
 weight: 11
 ---
 
-JPv3 has a small set of micro benchmarks that compare its two JSON code paths: the Jackson-based `JSON` utility (the
-library's public default) and the avaje-jsonb adapters in the `info.freelibrary.iiif.presentation.v3.jsonb` package.
-They measure reading, writing and tree building on the JVM with [JMH](https://github.com/openjdk/jmh), and reading in
-GraalVM native images.
+JPv3 has a small set of micro benchmarks for its JSON code: the avaje-jsonb adapters in the
+`info.freelibrary.iiif.presentation.v3.jsonb` package. They measure reading, writing and tree building on the JVM with
+[JMH](https://github.com/openjdk/jmh), and reading in a GraalVM native image.
 
 The benchmarks are opt-in. Their sources live in `src/jmh/java` and are only compiled when the `benchmark` Maven profile
 is active, so a normal build doesn't compile, check or run them.
@@ -26,28 +25,24 @@ The inputs are prepared by `BenchmarkCorpus` from the IIIF cookbook fixtures:
 
 | Dataset    | Contents                                                                                              |
 |------------|-------------------------------------------------------------------------------------------------------|
-| `cookbook` | The 77 cookbook manifests that both libraries can read (`0229-behavior-ranges` is skipped because its root ID has a trailing space, which the avaje path rejects) |
+| `cookbook` | The 77 cookbook manifests the library can read (`0229-behavior-ranges` is skipped because its root ID has a trailing space, which the library rejects) |
 | `large`    | One synthetic 1.6 MB manifest with 1,000 canvases copied from the cookbook with unique IDs             |
 
 The JMH class `SerializationBenchmark` has these benchmarks. Each one processes the whole dataset once per operation;
 for the `cookbook` dataset an operation is all 77 manifests.
 
-| Benchmark              | What it does                                                                  |
-|------------------------|-------------------------------------------------------------------------------|
-| `jacksonRead`          | `JSON.readValue(json, Manifest.class)`                                        |
-| `avajeRead`            | Reads a `Manifest` through `IIIFJsonb.standard()`                             |
-| `jacksonWriteCompact`  | Writes with Jackson without indentation                                       |
-| `jacksonWriteIndented` | Writes with `JSON.writeValueAsString`, the indented default of the public API |
-| `avajeWrite`           | Writes a `Manifest` through `IIIFJsonb.standard()`                            |
-| `jacksonTree`          | Parses into a Jackson `JsonNode` tree only                                    |
-| `avajeTree`            | Parses into the avaje path's own `JsonTree` only                              |
-| `avajeTokenFloor`      | Tokenizes with avaje without building anything, as a lower bound for parsing  |
+| Benchmark         | What it does                                                                 |
+|-------------------|------------------------------------------------------------------------------|
+| `avajeRead`       | Reads a `Manifest` through `IIIFJsonb.standard()`                            |
+| `avajeWrite`      | Writes a `Manifest` through `IIIFJsonb.standard()`                           |
+| `avajeTree`       | Parses into the adapters' own `JsonTree` only                                |
+| `avajeTokenFloor` | Tokenizes with avaje without building anything, as a lower bound for parsing |
 
 The settings are in annotations on the class: average time per operation in microseconds, one fork, three 2-second
 warm-up iterations and five 2-second measurement iterations.
 
-The native benchmarks, `AvajeNativeBenchmark` and `JacksonNativeBenchmark`, are plain `main` programs. Each reads the
-large manifest 20 times untimed, then a given number of times timed (50 by default), and prints the average.
+The native benchmark, `AvajeNativeBenchmark`, is a plain `main` program. It reads the large manifest 20 times untimed,
+then a given number of times timed (50 by default), and prints the average.
 
 ## Running the JVM benchmarks
 
@@ -60,7 +55,7 @@ CP="target/test-classes:target/classes:$(cat target/jmh-classpath.txt)"
 ```
 
 Prepare the inputs. This writes `target/jmh/cookbook-manifests.txt` and `target/jmh/large-manifest.json`, and checks
-that both libraries can read every input:
+that the library can read every input:
 
 ```shell
 java -cp "$CP" info.freelibrary.iiif.presentation.v3.jsonb.BenchmarkCorpus
@@ -79,7 +74,7 @@ JMH options given on the command line override the annotations on the class.
 | Option                                   | Effect                                                                     |
 |------------------------------------------|----------------------------------------------------------------------------|
 | `-l`                                     | List the benchmarks                                                        |
-| `'SerializationBenchmark.(avaje\|jackson)Read'` | Run only the benchmarks whose names match the regular expression    |
+| `'SerializationBenchmark.avaje(Read\|Write)'` | Run only the benchmarks whose names match the regular expression      |
 | `-p myDataset=large`                     | Run only one dataset (`cookbook` or `large`)                               |
 | `-wi 1 -w 1s -i 1 -r 1s`                 | One short warm-up and measurement iteration, for a quick check that it runs |
 | `-f 3`                                   | Three forks instead of one, for more reliable numbers                      |
@@ -89,10 +84,10 @@ JMH options given on the command line override the annotations on the class.
 | `-lprof`                                 | List the profilers available on this machine                               |
 | `-h`                                     | Show all options                                                           |
 
-For example, a quick comparison of the two read paths on the large manifest:
+For example, a quick check of reading and writing the large manifest:
 
 ```shell
-java -cp "$CP" org.openjdk.jmh.Main 'SerializationBenchmark.(avaje|jackson)Read' -p myDataset=large -prof gc
+java -cp "$CP" org.openjdk.jmh.Main 'SerializationBenchmark.avaje(Read|Write)' -p myDataset=large -prof gc
 ```
 
 ## Reading the JMH results
@@ -137,61 +132,55 @@ jfr print --events jdk.ExecutionSample <path to profile.jfr> | less
 jfr summary <path to profile.jfr>
 ```
 
-## Running the native-image benchmarks
+## Running the native-image benchmark
 
-The native benchmarks need the inputs from `BenchmarkCorpus` and the classpath `CP` from the JVM steps above.
+The native benchmark needs the inputs from `BenchmarkCorpus` and the classpath `CP` from the JVM steps above.
 
-First run each benchmark once on the JVM with GraalVM's tracing agent. This records the reflection and resource
-configuration each native image needs, in `target/jmh/avaje-agent` and `target/jmh/jackson-agent`:
+First run the benchmark once on the JVM with GraalVM's tracing agent. This records the reflection and resource
+configuration the native image needs, in `target/jmh/avaje-agent`:
 
 ```shell
-for lib in Avaje Jackson; do
-  java -agentlib:native-image-agent=config-output-dir=target/jmh/$(echo $lib | tr A-Z a-z)-agent \
-    -cp "$CP" info.freelibrary.iiif.presentation.v3.jsonb.${lib}NativeBenchmark 1
-done
+java -agentlib:native-image-agent=config-output-dir=target/jmh/avaje-agent \
+  -cp "$CP" info.freelibrary.iiif.presentation.v3.jsonb.AvajeNativeBenchmark 1
 ```
 
-Then build both images. This takes several minutes and writes `target/avaje-benchmark` and `target/jackson-benchmark`:
+Then build the image. This takes several minutes and writes `target/avaje-benchmark`:
 
 ```shell
 mvnd -B -Pbenchmark package -DskipTests -Dgpg.skip -Dcheckstyle.skip -Dpmd.skip -Dmaven.javadoc.skip=true
 ```
 
-Run them, giving the number of timed reads:
+Run it, giving the number of timed reads:
 
 ```shell
 target/avaje-benchmark 100
-target/jackson-benchmark 100
 ```
 
-Each prints one line, for example:
+It prints one line, for example:
 
 ```text
 library=avaje iterations=100 avg_us_per_read=39123.4
 ```
 
-`avg_us_per_read` is the average time to read the large manifest once, in microseconds. Run each image a few times and
+`avg_us_per_read` is the average time to read the large manifest once, in microseconds. Run the image a few times and
 compare ranges rather than single numbers.
 
-Other figures worth comparing:
+Other figures worth tracking:
 
-- **Binary size:** `ls -lh target/avaje-benchmark target/jackson-benchmark`
+- **Binary size:** `ls -lh target/avaje-benchmark`
 - **Peak memory:** `/usr/bin/time -v target/avaje-benchmark 20` (the "Maximum resident set size" line)
-- **Reflection configuration needed:** the entries in `target/jmh/avaje-agent/reachability-metadata.json` and
-  `target/jmh/jackson-agent/reachability-metadata.json`
+- **Reflection configuration needed:** the entries in `target/jmh/avaje-agent/reachability-metadata.json`
 
 ### Notes on the native build
 
-- The avaje image leaves out the library's shipped native-image metadata (which is written for Jackson) and uses only
-  its own trace. The Jackson image uses the shipped metadata plus its own trace, because the shipped metadata alone
-  doesn't cover every model class the large manifest needs.
+- The image leaves out the library's shipped native-image metadata, which is written for the command-line tool, and
+  uses only its own trace.
 - The native build plugin only accepts classpath entries that exist as files, so the profile copies the runtime jars to
   `target/benchmark-lib` and lists each one in `pom.xml`. If you add a runtime dependency to the project, add its jar
   to that list too, or the native build will fail with missing classes.
 - Rerun the tracing step whenever the benchmark or the code it reaches changes, so the traces stay complete.
 
-## Recorded results
+## Comparing results
 
-The results of the runs made so far, with the machine and JDK used, are in the benchmark sections of `SPIKE.md` at the
-root of the repository. Numbers from different machines aren't comparable; when checking a change, run the benchmarks
-before and after it on the same machine.
+Numbers from different machines aren't comparable. When checking a change, run the benchmarks before and after it on
+the same machine, and compare the two result files in the JMH Visualizer.

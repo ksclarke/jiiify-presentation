@@ -61,21 +61,6 @@ public class ImageService2 extends AbstractImageService<ImageService2> implement
     }
 
     @Override
-    public Optional<String> getID() {
-        return super.getID();
-    }
-
-    @Override
-    public Optional<String> getType() {
-        return super.getType();
-    }
-
-    @Override
-    public ImageService2 setID(final String aID) {
-        return super.setID(aID);
-    }
-
-    @Override
     public ImageService2 setType(final String aType) {
         final String serviceType = ImageService2.class.getSimpleName();
 

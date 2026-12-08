@@ -2,9 +2,6 @@
 package info.freelibrary.iiif.presentation.v3.services;
 
 import info.freelibrary.iiif.presentation.v3.Service;
-import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
-import info.freelibrary.util.Logger;
-import info.freelibrary.util.LoggerFactory;
 
 /**
  * An external service that provides <a href="http://geojson.org/">GeoJSON</a> information.
@@ -13,9 +10,6 @@ public class GeoJsonService extends AbstractService<GeoJsonService> implements S
 
     /** Context for the GeoJsonService service. */
     public static final String CONTEXT = "http://geojson.org/geojson-ld/geojson-context.jsonld";
-
-    /** The GeoJSON service's logger. */
-    private static final Logger LOGGER = LoggerFactory.getLogger(GeoJsonService.class, MessageCodes.BUNDLE);
 
     /**
      * Creates a <a href="https://iiif.io/api/annex/services/#geojson">GeoJSON service</a>.

@@ -3,20 +3,13 @@ package info.freelibrary.iiif.presentation.v3.exts.geo;
 
 import java.util.Optional;
 
-import info.freelibrary.util.Logger;
-import info.freelibrary.util.LoggerFactory;
-
 import info.freelibrary.iiif.presentation.v3.id.UriUtils;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
-import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
 
 /**
  * A spatially bounded thing.
  */
 public class NavPlaceFeature {
-
-    /** The NavPlaceFeature's logger. */
-    private static final Logger LOGGER = LoggerFactory.getLogger(NavPlaceFeature.class, MessageCodes.BUNDLE);
 
     /** A bounding box for the navPlace feature. */
     private BoundingBox myBoundingBox;

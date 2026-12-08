@@ -117,8 +117,10 @@ public class MappingTest {
      */
     @Test
     public void testBlankValueKeepsEarlierValue() {
-        final RowColumn[] columns = RowColumn.forHeaders(List.of("Summary", "Summary"));
+        final String header = "Summary";
+        final String summary = "A summary";
+        final RowColumn[] columns = RowColumn.forHeaders(List.of(header, header));
 
-        assertEquals("A summary", RowColumn.toRow(columns, List.of("A summary", " ")).getSummary().orElse(null));
+        assertEquals(summary, RowColumn.toRow(columns, List.of(summary, " ")).getSummary().orElse(null));
     }
 }

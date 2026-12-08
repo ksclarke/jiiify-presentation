@@ -1,8 +1,6 @@
 
 package info.freelibrary.iiif.presentation.v3.content;
 
-import static info.freelibrary.util.Constants.*;
-
 import info.freelibrary.iiif.presentation.v3.AbstractResource;
 import info.freelibrary.iiif.presentation.v3.AnnotationPage;
 import info.freelibrary.iiif.presentation.v3.annotation.WebAnnotation;

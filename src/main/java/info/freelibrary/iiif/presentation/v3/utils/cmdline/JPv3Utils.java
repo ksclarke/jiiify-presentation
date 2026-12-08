@@ -218,6 +218,106 @@ public final class JPv3Utils {
     }
 
     /**
+     * Reads a IIIF Presentation resource and returns its string form.
+     *
+     * @param aJson The resource's JSON
+     * @param aClass The resource's class
+     * @return The resource's string form
+     */
+    private static String readValue(final String aJson, final Class<?> aClass) {
+        return IIIFJsonb.standard().type(aClass).fromJson(aJson).toString();
+    }
+
+    /**
+     * Searches the value at the reader's position, depth first in document order, for the first property with the
+     * supplied key.
+     *
+     * @param aReader A JSON reader positioned at a value
+     * @param aKey A JSON property key
+     * @return The property's value, which will be empty if it wasn't found or isn't a string, number or boolean
+     */
+    private static Optional<String> findValue(final JsonReader aReader, final String aKey) {
+        switch (aReader.currentToken()) {
+            case BEGIN_OBJECT -> {
+                return findInObject(aReader, aKey);
+            }
+            case BEGIN_ARRAY -> {
+                return findInArray(aReader, aKey);
+            }
+            default -> {
+                aReader.skipValue();
+                return Optional.empty();
+            }
+        }
+    }
+
+    /**
+     * Searches the object at the reader's position for the first property with the supplied key.
+     *
+     * @param aReader A JSON reader positioned at an object
+     * @param aKey A JSON property key
+     * @return The property's value, which will be empty if it wasn't found or isn't a string, number or boolean
+     */
+    private static Optional<String> findInObject(final JsonReader aReader, final String aKey) {
+        aReader.beginObject();
+
+        while (aReader.hasNextField()) {
+            if (aKey.equals(aReader.nextField())) {
+                return Optional.ofNullable(readScalar(aReader));
+            }
+
+            final Optional<String> value = findValue(aReader, aKey);
+
+            if (value.isPresent()) {
+                return value;
+            }
+        }
+
+        aReader.endObject();
+        return Optional.empty();
+    }
+
+    /**
+     * Searches the array at the reader's position for the first property with the supplied key.
+     *
+     * @param aReader A JSON reader positioned at an array
+     * @param aKey A JSON property key
+     * @return The property's value, which will be empty if it wasn't found or isn't a string, number or boolean
+     */
+    private static Optional<String> findInArray(final JsonReader aReader, final String aKey) {
+        aReader.beginArray();
+
+        while (aReader.hasNextElement()) {
+            final Optional<String> value = findValue(aReader, aKey);
+
+            if (value.isPresent()) {
+                return value;
+            }
+        }
+
+        aReader.endArray();
+        return Optional.empty();
+    }
+
+    /**
+     * Reads a string, number or boolean value as a string. Any other value is skipped.
+     *
+     * @param aReader A JSON reader positioned at a value
+     * @return The value as a string, or null if it isn't a string, number or boolean
+     */
+    private static String readScalar(final JsonReader aReader) {
+        return switch (aReader.currentToken()) {
+            case STRING -> aReader.readString();
+            case NUMBER -> aReader.readDecimal().toString();
+            case BOOLEAN -> String.valueOf(aReader.readBoolean());
+            default -> {
+                aReader.skipValue();
+                yield null;
+            }
+        };
+    }
+
+    /**
      * A small file type detector that recognizes ZIP archives, CSV files, and other file types.
      */
     public static class JPv3FileDetector extends FileTypeDetector {
@@ -273,82 +373,5 @@ public final class JPv3Utils {
 
             return null;
         }
-    }
-
-    /**
-     * Reads a IIIF Presentation resource and returns its string form.
-     *
-     * @param aJson The resource's JSON
-     * @param aClass The resource's class
-     * @return The resource's string form
-     */
-    private static String readValue(final String aJson, final Class<?> aClass) {
-        return IIIFJsonb.standard().type(aClass).fromJson(aJson).toString();
-    }
-
-    /**
-     * Searches the value at the reader's position, depth first in document order, for the first property with the
-     * supplied key.
-     *
-     * @param aReader A JSON reader positioned at a value
-     * @param aKey A JSON property key
-     * @return The property's value, which will be empty if it wasn't found or isn't a string, number or boolean
-     */
-    private static Optional<String> findValue(final JsonReader aReader, final String aKey) {
-        switch (aReader.currentToken()) {
-            case BEGIN_OBJECT -> {
-                aReader.beginObject();
-
-                while (aReader.hasNextField()) {
-                    final Optional<String> value;
-
-                    if (aKey.equals(aReader.nextField())) {
-                        return Optional.ofNullable(readScalar(aReader));
-                    }
-
-                    value = findValue(aReader, aKey);
-
-                    if (value.isPresent()) {
-                        return value;
-                    }
-                }
-
-                aReader.endObject();
-            }
-            case BEGIN_ARRAY -> {
-                aReader.beginArray();
-
-                while (aReader.hasNextElement()) {
-                    final Optional<String> value = findValue(aReader, aKey);
-
-                    if (value.isPresent()) {
-                        return value;
-                    }
-                }
-
-                aReader.endArray();
-            }
-            default -> aReader.skipValue();
-        }
-
-        return Optional.empty();
-    }
-
-    /**
-     * Reads a string, number or boolean value as a string. Any other value is skipped.
-     *
-     * @param aReader A JSON reader positioned at a value
-     * @return The value as a string, or null if it isn't a string, number or boolean
-     */
-    private static String readScalar(final JsonReader aReader) {
-        return switch (aReader.currentToken()) {
-            case STRING -> aReader.readString();
-            case NUMBER -> aReader.readDecimal().toString();
-            case BOOLEAN -> String.valueOf(aReader.readBoolean());
-            default -> {
-                aReader.skipValue();
-                yield null;
-            }
-        };
     }
 }

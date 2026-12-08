@@ -52,7 +52,7 @@ public final class MediaTypeAdapter implements JsonAdapter<MediaType> {
             return mediaType.get();
         }
 
-        // We take a stab at guessing based on the supplied value, as the Jackson deserializer does
+        // We take a stab at guessing based on the supplied value
         final String[] parts = value.split(Constants.SLASH);
         final Optional<MediaType> guess;
 

@@ -17,8 +17,7 @@ import java.net.URI;
 import java.util.List;
 
 /**
- * Writes a collection in Jackson's field order, using only the public model API. Navigation place is still written by
- * Jackson.
+ * Writes a collection, with its fields in a fixed order, using only the public model API.
  */
 final class CollectionWriter {
 
@@ -188,7 +187,7 @@ final class CollectionWriter {
     }
 
     /**
-     * Writes one collection item in Jackson's field order: id, type, label, thumbnail, navDate, navPlace.
+     * Writes one collection item, with its fields in this order: id, type, label, thumbnail, navDate, navPlace.
      *
      * @param aWriter The JSON writer
      * @param aItem The collection item

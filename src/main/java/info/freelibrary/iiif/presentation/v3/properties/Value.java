@@ -78,9 +78,4 @@ public class Value extends I18nProperty<Value> {
         return new Value(this);
     }
 
-    @Override
-    protected Object toMap() {
-        return super.toMap();
-    }
-
 }

@@ -155,7 +155,7 @@ final class ContentResources {
     }
 
     /**
-     * Writes a textual body with the same fields and order as Jackson, omitting empty values.
+     * Writes a textual body, with its fields in a fixed order, omitting empty values.
      *
      * @param aWriter The JSON writer
      * @param aBody The textual body

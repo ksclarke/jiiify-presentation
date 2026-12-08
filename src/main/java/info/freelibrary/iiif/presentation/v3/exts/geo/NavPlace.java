@@ -5,20 +5,13 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import info.freelibrary.util.Logger;
-import info.freelibrary.util.LoggerFactory;
-
 import info.freelibrary.iiif.presentation.v3.id.UriUtils;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
-import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
 
 /**
  * A representation of an aggregation of spatially bounded areas.
  */
 public class NavPlace {
-
-    /** The <code>NavPlace</code> logger. */
-    private static final Logger LOGGER = LoggerFactory.getLogger(NavPlace.class, MessageCodes.BUNDLE);
 
     /** The navPlace's features. */
     private List<NavPlaceFeature> myFeatures;

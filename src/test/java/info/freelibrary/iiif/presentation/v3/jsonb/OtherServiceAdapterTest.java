@@ -42,10 +42,18 @@ public class OtherServiceAdapterTest {
             + "\"@id\":\"https://example.org/kiosk\",\"@type\":\"AuthCookieService1\","
             + "\"profile\":\"http://iiif.io/api/auth/1/kiosk\",\"failureDescription\":\"Ask staff\"}";
 
+    /** The profile field of a physical dimensions service. */
+    private static final String DIMS_PROFILE = "\"profile\":\"http://iiif.io/api/annex/services/physdim\",";
+
+    /** The closing units field of a physical dimensions service. */
+    private static final String DIMS_UNITS = "\"physicalUnits\":\"in\"}";
+
     /** The physical dimensions service JSON. */
-    private static final String DIMS_JSON = "{\"id\":\"https://example.org/dims\","
-            + "\"profile\":\"http://iiif.io/api/annex/services/physdim\",\"physicalScale\":0.0005,"
-            + "\"physicalUnits\":\"in\"}";
+    private static final String DIMS_JSON = "{\"id\":\"https://example.org/dims\"," + DIMS_PROFILE
+            + "\"physicalScale\":0.0005," + DIMS_UNITS;
+
+    /** The opening of a physical dimensions service with its context. */
+    private static final String DIMS_CONTEXT = "{\"@context\":\"" + PhysicalDimsService.CONTEXT + "\",";
 
     /** The GeoJSON service JSON. */
     private static final String GEO_JSON = "{\"@context\":\"http://geojson.org/geojson-ld/geojson-context.jsonld\","
@@ -104,7 +112,7 @@ public class OtherServiceAdapterTest {
     public void testPhysicalDimsParity() throws Exception {
         assertTrue(readAvaje(DIMS_JSON) instanceof PhysicalDimsService);
         // The service is written with its context
-        assertRoundTrip(DIMS_JSON, "{\"@context\":\"" + PhysicalDimsService.CONTEXT + "\"," + DIMS_JSON.substring(1));
+        assertRoundTrip(DIMS_JSON, DIMS_CONTEXT + DIMS_JSON.substring(1));
     }
 
     /**
@@ -113,9 +121,7 @@ public class OtherServiceAdapterTest {
      */
     @Test
     public void testPhysicalDimsSpecExample() throws Exception {
-        assertRoundTrip("{\"@context\":\"" + PhysicalDimsService.CONTEXT + "\","
-                + "\"profile\":\"http://iiif.io/api/annex/services/physdim\",\"physicalScale\":0.0025,"
-                + "\"physicalUnits\":\"in\"}");
+        assertRoundTrip(DIMS_CONTEXT + DIMS_PROFILE + "\"physicalScale\":0.0025," + DIMS_UNITS);
     }
 
     /**

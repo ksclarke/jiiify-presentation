@@ -150,9 +150,4 @@ public class Label extends I18nProperty<Label> implements Comparable<Label> {
 
         return thisLabel.map(string -> otherLabel.map(string::compareTo).orElse(1)).orElse(-1);
     }
-
-    @Override
-    protected Object toMap() {
-        return super.toMap(); // This is needed to assign the Label getter annotation
-    }
 }

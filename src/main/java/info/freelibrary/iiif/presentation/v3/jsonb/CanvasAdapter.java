@@ -82,7 +82,7 @@ public final class CanvasAdapter<T extends AbstractCanvas<T>> implements JsonAda
     }
 
     /**
-     * Writes a canvas embedded in a range. Jackson omits empty items for these canvases, so the items are only written
+     * Writes a canvas embedded in a range. Empty items are omitted for these canvases, so the items are only written
      * when there are painting pages.
      *
      * @param aWriter The JSON writer
@@ -203,7 +203,7 @@ public final class CanvasAdapter<T extends AbstractCanvas<T>> implements JsonAda
     }
 
     /**
-     * Writes the painting pages of a canvas. Canvases always write their items, even when empty, as Jackson does.
+     * Writes the painting pages of a canvas. Canvases always write their items, even when empty.
      *
      * @param aWriter The JSON writer
      * @param aCanvas The canvas
@@ -292,7 +292,6 @@ public final class CanvasAdapter<T extends AbstractCanvas<T>> implements JsonAda
     private static boolean isPresent(final JsonTree aNode) {
         return aNode != null && !aNode.isNull();
     }
-
 
     /**
      * Writes the height, width and duration, omitting zero values.

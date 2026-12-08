@@ -1,7 +1,6 @@
 
 package info.freelibrary.iiif.presentation.v3;
 
-import info.freelibrary.iiif.presentation.v3.annotation.PaintingAnnotation;
 import info.freelibrary.iiif.presentation.v3.content.ContentResource;
 import info.freelibrary.iiif.presentation.v3.id.Minter;
 import info.freelibrary.iiif.presentation.v3.properties.Label;
@@ -116,13 +115,6 @@ public class Canvas extends AbstractCanvas<Canvas> implements CanvasResource<Can
      */
     public Optional<AccompanyingCanvas> getAccompanyingCanvas() {
         return Optional.ofNullable(myAccompanyingCanvas);
-    }
-
-    @Override
-    public List<AnnotationPage<PaintingAnnotation>> getPaintingPages() {
-        // This getPaintingPages overrides the parent class method because of the NON_NULL serialization configuration
-        // This allows outputting a missing items array (Cf. https://iiif.io/api/cookbook/recipe/0283-missing-image/)
-        return super.getPaintingPages();
     }
 
     /**

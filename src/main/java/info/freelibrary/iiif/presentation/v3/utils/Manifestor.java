@@ -5,7 +5,9 @@ import info.freelibrary.iiif.presentation.v3.Collection;
 import info.freelibrary.iiif.presentation.v3.Manifest;
 import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.utils.json.JsonParsingException;
+import info.freelibrary.util.I18nRuntimeException;
 import info.freelibrary.util.StringUtils;
+import io.avaje.json.JsonException;
 import io.avaje.json.JsonReader;
 
 import java.io.BufferedWriter;
@@ -17,6 +19,7 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.DateTimeException;
 import java.util.Optional;
 
 /**
@@ -243,7 +246,8 @@ public class Manifestor {
             return IIIFJsonb.standard().type(aClass).fromJson(aJsonString);
         } catch (final JsonParsingException details) {
             throw details;
-        } catch (final RuntimeException details) { // avaje's data errors and the model's validation errors
+        } catch (final JsonException | IllegalArgumentException | DateTimeException | I18nRuntimeException details) {
+            // avaje's data errors and the model's validation errors
             throw new JsonParsingException(details);
         }
     }

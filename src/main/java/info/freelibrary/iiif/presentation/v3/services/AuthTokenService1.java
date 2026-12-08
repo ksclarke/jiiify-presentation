@@ -42,16 +42,6 @@ public class AuthTokenService1 extends AbstractService<AuthTokenService1> implem
     }
 
     @Override
-    public Optional<String> getID() {
-        return super.getID();
-    }
-
-    @Override
-    public AuthTokenService1 setID(final String aID) {
-        return super.setID(aID);
-    }
-
-    @Override
     public Optional<String> getType() {
         return Optional.of(AuthTokenService1.class.getSimpleName());
     }

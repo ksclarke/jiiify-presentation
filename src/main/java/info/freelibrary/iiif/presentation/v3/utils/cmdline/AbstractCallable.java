@@ -59,21 +59,21 @@ public abstract class AbstractCallable implements Callable<Integer> {
     /** The expected endpoint for collection documents. */
     public static final String COLLECTIONS_PATH = "/collections/";
 
+    /** The file extension for CSV files. */
+    public static final String CSV_EXT = DOT_CHAR + MediaType.TEXT_CSV.getExt();
+
+    /** The file extension for ZIP files. */
+    public static final String ZIP_EXT = DOT_CHAR + MediaType.APPLICATION_ZIP.getExt();
+
     /**
-     * Builds the CSV readers, as lenient as the Jackson reader was: records may have more or fewer fields than the
-     * header, and characters may follow a closing quote.
+     * Builds the CSV readers, which are lenient: records may have more or fewer fields than the header, and characters
+     * may follow a closing quote.
      */
     private static final CsvReader.CsvReaderBuilder CSV_READER = CsvReader.builder().detectBomHeader(true)
       .allowExtraFields(true).allowMissingFields(true).allowExtraCharsAfterClosingQuote(true);
 
     /** Builds the CSV writers, with Unix line endings. */
     private static final CsvWriter.CsvWriterBuilder CSV_WRITER = CsvWriter.builder().lineDelimiter(LineDelimiter.LF);
-
-    /** The file extension for CSV files. */
-    public static final String CSV_EXT = DOT_CHAR + MediaType.TEXT_CSV.getExt();
-
-    /** The file extension for ZIP files. */
-    public static final String ZIP_EXT = DOT_CHAR + MediaType.APPLICATION_ZIP.getExt();
 
     /**
      * Retrieves what will be used as the parent directory for a ZIP file or CSV file.

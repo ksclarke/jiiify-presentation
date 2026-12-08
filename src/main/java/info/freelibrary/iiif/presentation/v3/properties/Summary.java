@@ -80,9 +80,4 @@ public class Summary extends I18nProperty<Summary> {
         return new Summary(this);
     }
 
-    @Override
-    protected Object toMap() {
-        return super.toMap();
-    }
-
 }

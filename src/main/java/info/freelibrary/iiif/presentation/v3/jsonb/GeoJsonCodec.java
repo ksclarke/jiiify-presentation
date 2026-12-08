@@ -5,7 +5,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
-
 import io.avaje.json.JsonWriter;
 
 import info.freelibrary.iiif.presentation.v3.exts.geo.BoundingBox;
@@ -52,12 +51,7 @@ final class GeoJsonCodec {
      *         malformed
      */
     static Geometry readGeometry(final JsonTree aNode) {
-        if (!aNode.has(JsonKeys.TYPE)) {
-            throw new IllegalArgumentException("A geometry requires a type: " + aNode);
-        }
-
-        final Geometry.Type type = Geometry.Type.fromLabel(aNode.path(JsonKeys.TYPE).asText())
-                .orElseThrow(() -> new IllegalArgumentException(UNSUPPORTED_GEOMETRY + aNode));
+        final Geometry.Type type = geometryType(aNode);
         final JsonTree coordinates = aNode.get(JsonKeys.COORDINATES);
 
         if (coordinates == null || !coordinates.isArray()) {
@@ -71,6 +65,22 @@ final class GeoJsonCodec {
             case MULTILINESTRING -> new MultiLineString(readLineStrings(coordinates));
             default -> throw new IllegalArgumentException(UNSUPPORTED_GEOMETRY + type.label());
         };
+    }
+
+    /**
+     * Gets the type of a geometry.
+     *
+     * @param aNode A GeoJSON geometry object
+     * @return The geometry's type
+     * @throws IllegalArgumentException If the geometry type is missing or unknown
+     */
+    private static Geometry.Type geometryType(final JsonTree aNode) {
+        if (!aNode.has(JsonKeys.TYPE)) {
+            throw new IllegalArgumentException("A geometry requires a type: " + aNode);
+        }
+
+        return Geometry.Type.fromLabel(aNode.path(JsonKeys.TYPE).asText())
+                .orElseThrow(() -> new IllegalArgumentException(UNSUPPORTED_GEOMETRY + aNode));
     }
 
     /**

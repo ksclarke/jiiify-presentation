@@ -183,7 +183,7 @@ public class Mapper {
      * @throws MappingException If there is trouble mapping the CSV data
      * @throws IOException If there is trouble reading the CSV file
      */
-    @SuppressWarnings({ PMD.COGNITIVE_COMPLEXITY, PMD.CYCLOMATIC_COMPLEXITY })
+    @SuppressWarnings({ PMD.COGNITIVE_COMPLEXITY })
     protected Path mapCollections(final List<String> aCollectionList) throws MappingException, IOException {
         LOGGER.debug(MessageCodes.JPA_167, aCollectionList.size());
 

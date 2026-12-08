@@ -139,48 +139,12 @@ public class OtherContent implements ContentResource<OtherContent> {
      * @param aReader A JSON reader positioned at a value
      * @param aWriter A JSON writer
      * @param aTopLevel Whether the value is the resource itself, whose ID and type are read
+     * @throws IllegalStateException If the reader is at a token that isn't a value
      */
     private void copy(final JsonReader aReader, final JsonWriter aWriter, final boolean aTopLevel) {
         switch (aReader.currentToken()) {
-            case BEGIN_OBJECT -> {
-                aReader.beginObject();
-                aWriter.beginObject();
-
-                while (aReader.hasNextField()) {
-                    final String name = aReader.nextField();
-
-                    aWriter.name(name);
-
-                    if (aTopLevel && aReader.currentToken() == JsonReader.Token.STRING
-                            && (JsonKeys.ID.equals(name) || JsonKeys.TYPE.equals(name))) {
-                        final String value = aReader.readString();
-
-                        if (JsonKeys.ID.equals(name)) {
-                            myID = UriUtils.checkID(value, true);
-                        } else {
-                            myType = value;
-                        }
-
-                        aWriter.value(value);
-                    } else {
-                        copy(aReader, aWriter, false);
-                    }
-                }
-
-                aReader.endObject();
-                aWriter.endObject();
-            }
-            case BEGIN_ARRAY -> {
-                aReader.beginArray();
-                aWriter.beginArray();
-
-                while (aReader.hasNextElement()) {
-                    copy(aReader, aWriter, false);
-                }
-
-                aReader.endArray();
-                aWriter.endArray();
-            }
+            case BEGIN_OBJECT -> copyObject(aReader, aWriter, aTopLevel);
+            case BEGIN_ARRAY -> copyArray(aReader, aWriter);
             case STRING -> aWriter.value(aReader.readString());
             case NUMBER -> aWriter.value(aReader.readDecimal());
             case BOOLEAN -> aWriter.value(aReader.readBoolean());
@@ -188,7 +152,71 @@ public class OtherContent implements ContentResource<OtherContent> {
                 aReader.skipValue();
                 aWriter.nullValue();
             }
+            default -> throw new IllegalStateException("Unexpected JSON token: " + aReader.currentToken());
         }
+    }
+
+    /**
+     * Copies the object at the reader's position to the writer.
+     *
+     * @param aReader A JSON reader positioned at an object
+     * @param aWriter A JSON writer
+     * @param aTopLevel Whether the object is the resource itself, whose ID and type are read
+     */
+    private void copyObject(final JsonReader aReader, final JsonWriter aWriter, final boolean aTopLevel) {
+        aReader.beginObject();
+        aWriter.beginObject();
+
+        while (aReader.hasNextField()) {
+            final String name = aReader.nextField();
+
+            aWriter.name(name);
+
+            if (aTopLevel && aReader.currentToken() == JsonReader.Token.STRING
+                    && (JsonKeys.ID.equals(name) || JsonKeys.TYPE.equals(name))) {
+                aWriter.value(readIdOrType(name, aReader.readString()));
+            } else {
+                copy(aReader, aWriter, false);
+            }
+        }
+
+        aReader.endObject();
+        aWriter.endObject();
+    }
+
+    /**
+     * Copies the array at the reader's position to the writer.
+     *
+     * @param aReader A JSON reader positioned at an array
+     * @param aWriter A JSON writer
+     */
+    private void copyArray(final JsonReader aReader, final JsonWriter aWriter) {
+        aReader.beginArray();
+        aWriter.beginArray();
+
+        while (aReader.hasNextElement()) {
+            copy(aReader, aWriter, false);
+        }
+
+        aReader.endArray();
+        aWriter.endArray();
+    }
+
+    /**
+     * Records the resource's ID or type.
+     *
+     * @param aName The field name, {@code id} or {@code type}
+     * @param aValue The field's value
+     * @return The value
+     */
+    private String readIdOrType(final String aName, final String aValue) {
+        if (JsonKeys.ID.equals(aName)) {
+            myID = UriUtils.checkID(aValue, true);
+        } else {
+            myType = aValue;
+        }
+
+        return aValue;
     }
 
 }
