@@ -56,13 +56,15 @@ public class ContextList extends ArrayList<URI> {
         super();
 
         myComparator = new ContextListComparator();
-        super.addAll(aUriList);
 
-        if (!super.contains(PRESENTATION_CONTEXT_URI)) {
-            super.add(PRESENTATION_CONTEXT_URI);
-        } else {
-            super.sort(myComparator);
+        // The presentation context is added once, at the end, however often the supplied list includes it
+        for (final URI uri : aUriList) {
+            if (!PRESENTATION_CONTEXT_URI.equals(uri)) {
+                super.add(uri);
+            }
         }
+
+        super.add(PRESENTATION_CONTEXT_URI);
     }
 
     /**

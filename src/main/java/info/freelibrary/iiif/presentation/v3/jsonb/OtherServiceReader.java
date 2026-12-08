@@ -235,7 +235,9 @@ final class OtherServiceReader {
 
         final JsonTree first = profile.isArray() ? profile.get(0) : profile;
 
-        return first == null ? Optional.empty() : Optional.ofNullable(first.asText(null));
+        // An empty profile is treated as no profile
+        return first == null ? Optional.empty()
+                : Optional.ofNullable(first.asText(null)).filter(label -> !label.isEmpty());
     }
 
     /**

@@ -151,7 +151,8 @@ public class PartOf {
      * @return The partOf resource's type
      */
     public Optional<String> getType() {
-        return myReferencedResource == null ? myEmbeddedResource.getType() : Optional.of(myReferencedResource[1]);
+        return myReferencedResource == null ? myEmbeddedResource.getType()
+                : Optional.ofNullable(myReferencedResource[1]);
     }
 
     @Override

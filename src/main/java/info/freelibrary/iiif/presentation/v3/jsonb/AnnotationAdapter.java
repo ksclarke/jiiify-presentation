@@ -13,7 +13,7 @@ import io.avaje.json.JsonWriter;
 import io.avaje.jsonb.Jsonb;
 
 import info.freelibrary.iiif.presentation.v3.Annotation;
-import info.freelibrary.iiif.presentation.v3.annotation.Purpose;
+import info.freelibrary.iiif.presentation.v3.annotation.WebAnnotation;
 import info.freelibrary.iiif.presentation.v3.annotation.Target;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 
@@ -75,8 +75,10 @@ public class AnnotationAdapter implements JsonAdapter<Annotation<?>> {
             throw new IllegalArgumentException("An annotation requires an ID");
         }
 
-        final Purpose purpose = AnnotationFactory.purposeOf(nodes.get(JsonKeys.MOTIVATION));
-        final Annotation<?> annotation = AnnotationClasses.create(purpose, id.asText(), targets);
+        final JsonTree motivation = nodes.get(JsonKeys.MOTIVATION);
+        // The Web Annotation model makes the motivation optional; an annotation without one is a plain web annotation
+        final Annotation<?> annotation = motivation == null ? new WebAnnotation(id.asText(), targets)
+                : AnnotationClasses.create(AnnotationFactory.purposeOf(motivation), id.asText(), targets);
 
         AnnotationFactory.populate(annotation, nodes, myJsonb);
 

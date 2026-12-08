@@ -119,10 +119,27 @@ final class AnnotationBodies {
      * @return The content resource
      */
     private static ContentResource<?> readResource(final Jsonb aJsonb, final String aType, final JsonTree aNode) {
-        final Class<?> type = CONTENT_CLASSES.get(aType);
+        if (!CONTENT_CLASSES.containsKey(aType)) {
+            return new OtherContent(aNode.toString());
+        }
+
+        return readKnown(aJsonb, aNode);
+    }
+
+    /**
+     * Reads a content resource whose type is one the library models, binding it to that type's class.
+     *
+     * @param aJsonb The avaje configuration whose adapters are used
+     * @param aNode The resource node
+     * @return The content resource
+     * @throws IllegalArgumentException If the resource's type isn't one the library models
+     */
+    static ContentResource<?> readKnown(final Jsonb aJsonb, final JsonTree aNode) {
+        final String typeName = aNode.path(JsonKeys.TYPE).asText();
+        final Class<?> type = CONTENT_CLASSES.get(typeName);
 
         if (type == null) {
-            return new OtherContent(aNode.toString());
+            throw new IllegalArgumentException("Unsupported content resource type: " + aNode);
         }
 
         return ContentResources.fromTree(aJsonb, aNode, type);

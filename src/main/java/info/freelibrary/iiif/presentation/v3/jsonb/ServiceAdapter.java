@@ -214,20 +214,34 @@ public final class ServiceAdapter implements JsonAdapter<Service> {
     }
 
     /**
+     * Gets the items of a field that the Image API requires to be an array. A value that isn't an array is ignored.
+     *
+     * @param aNode A JSON node, or {@code null}
+     * @return The array's items, or none if the node isn't an array
+     */
+    private static List<JsonTree> arrayItems(final JsonTree aNode) {
+        final List<JsonTree> items = new ArrayList<>();
+
+        if (aNode != null && aNode.isArray()) {
+            aNode.forEach(items::add);
+        }
+
+        return items;
+    }
+
+    /**
      * Reads a list of labelled values, skipping any value that the label lookup doesn't recognize.
      *
      * @param <T> The type of labelled value
-     * @param aNode A JSON array of labels, or {@code null}
+     * @param aNode A JSON array of labels, or {@code null}; a value that isn't an array is ignored
      * @param aLookup Finds a value from its label
      * @return The recognized values
      */
     private static <T> List<T> readLabels(final JsonTree aNode, final Function<String, Optional<T>> aLookup) {
         final List<T> values = new ArrayList<>();
 
-        if (aNode != null) {
-            for (final JsonTree item : elements(aNode)) {
-                aLookup.apply(item.asText()).ifPresent(values::add);
-            }
+        for (final JsonTree item : arrayItems(aNode)) {
+            aLookup.apply(item.asText()).ifPresent(values::add);
         }
 
         return values;
@@ -236,16 +250,14 @@ public final class ServiceAdapter implements JsonAdapter<Service> {
     /**
      * Reads the tiles of an image service.
      *
-     * @param aNode A JSON array of tiles, or {@code null}
+     * @param aNode A JSON array of tiles, or {@code null}; a value that isn't an array is ignored
      * @return The tiles
      */
     private static List<Tile> readTiles(final JsonTree aNode) {
         final List<Tile> tiles = new ArrayList<>();
 
-        if (aNode != null) {
-            for (final JsonTree item : elements(aNode)) {
-                tiles.add(readTile(item));
-            }
+        for (final JsonTree item : arrayItems(aNode)) {
+            tiles.add(readTile(item));
         }
 
         return tiles;
@@ -282,16 +294,14 @@ public final class ServiceAdapter implements JsonAdapter<Service> {
     /**
      * Reads the sizes of an image service.
      *
-     * @param aNode A JSON array of sizes, or {@code null}
+     * @param aNode A JSON array of sizes, or {@code null}; a value that isn't an array is ignored
      * @return The sizes
      */
     private static List<Size> readSizes(final JsonTree aNode) {
         final List<Size> sizes = new ArrayList<>();
 
-        if (aNode != null) {
-            for (final JsonTree item : elements(aNode)) {
-                sizes.add(readSize(item));
-            }
+        for (final JsonTree item : arrayItems(aNode)) {
+            sizes.add(readSize(item));
         }
 
         return sizes;

@@ -48,9 +48,14 @@ final class GeoJsonCodec {
      *
      * @param aNode A GeoJSON geometry object
      * @return The geometry
-     * @throws IllegalArgumentException If the geometry type is unknown or unsupported, or its coordinates are malformed
+     * @throws IllegalArgumentException If the geometry type is missing, unknown or unsupported, or its coordinates are
+     *         malformed
      */
     static Geometry readGeometry(final JsonTree aNode) {
+        if (!aNode.has(JsonKeys.TYPE)) {
+            throw new IllegalArgumentException("A geometry requires a type: " + aNode);
+        }
+
         final Geometry.Type type = Geometry.Type.fromLabel(aNode.path(JsonKeys.TYPE).asText())
                 .orElseThrow(() -> new IllegalArgumentException(UNSUPPORTED_GEOMETRY + aNode));
         final JsonTree coordinates = aNode.get(JsonKeys.COORDINATES);
