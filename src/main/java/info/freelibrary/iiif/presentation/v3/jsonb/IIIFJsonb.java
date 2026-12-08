@@ -122,6 +122,6 @@ public final class IIIFJsonb {
         CollectionAdapter.register(builder, aUseURIsFlag);
 
         // Added last so the exact-type registrations above are found first; covers subclasses of registered types
-        return builder.add(new SubtypeAdapterFactory()).build();
+        return builder.add(new SubtypeAdapterFactory()).add(new LabeledEnumAdapterFactory()).build();
     }
 }

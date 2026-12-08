@@ -5,6 +5,7 @@ import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import java.time.ZonedDateTime;
+import java.util.List;
 
 import info.freelibrary.iiif.presentation.v3.Canvas;
 import info.freelibrary.iiif.presentation.v3.Collection;
@@ -12,6 +13,7 @@ import info.freelibrary.iiif.presentation.v3.Manifest;
 import info.freelibrary.iiif.presentation.v3.Range;
 import info.freelibrary.iiif.presentation.v3.SupplementaryAnnotations;
 import info.freelibrary.iiif.presentation.v3.annotation.Motivation;
+import info.freelibrary.iiif.presentation.v3.annotation.Purpose;
 import info.freelibrary.iiif.presentation.v3.content.CanvasContent;
 import info.freelibrary.iiif.presentation.v3.exts.geo.LineString;
 import info.freelibrary.iiif.presentation.v3.exts.geo.NavPlaceFeature;
@@ -20,9 +22,24 @@ import info.freelibrary.iiif.presentation.v3.exts.geo.Properties;
 import info.freelibrary.iiif.presentation.v3.properties.Label;
 import info.freelibrary.iiif.presentation.v3.properties.NavDate;
 import info.freelibrary.iiif.presentation.v3.properties.Property;
+import info.freelibrary.iiif.presentation.v3.properties.TimeMode;
+import info.freelibrary.iiif.presentation.v3.properties.ViewingDirection;
+import info.freelibrary.iiif.presentation.v3.properties.behaviors.CanvasBehavior;
+import info.freelibrary.iiif.presentation.v3.properties.behaviors.CollectionBehavior;
+import info.freelibrary.iiif.presentation.v3.properties.behaviors.ManifestBehavior;
+import info.freelibrary.iiif.presentation.v3.properties.behaviors.RangeBehavior;
+import info.freelibrary.iiif.presentation.v3.properties.behaviors.ResourceBehavior;
 import info.freelibrary.iiif.presentation.v3.properties.selectors.MediaFragmentSelector;
+import info.freelibrary.iiif.presentation.v3.services.AuthCookieService;
+import info.freelibrary.iiif.presentation.v3.services.AuthTokenService1;
+import info.freelibrary.iiif.presentation.v3.services.ImageService2;
+import info.freelibrary.iiif.presentation.v3.services.ImageService3;
+import info.freelibrary.iiif.presentation.v3.services.PhysicalDimsService;
+import info.freelibrary.iiif.presentation.v3.services.image.Format;
+import info.freelibrary.iiif.presentation.v3.services.image.Quality;
 import info.freelibrary.iiif.presentation.v3.services.image.Size;
 import info.freelibrary.iiif.presentation.v3.services.image.Tile;
+import info.freelibrary.util.Labeled;
 import io.avaje.jsonb.JsonType;
 
 import org.junit.Test;
@@ -151,6 +168,35 @@ public class StandaloneAdapterTest {
         final String json = roundTrip(Range.Item.class, new Range.Item(new Canvas(ID), true));
 
         assertTrue(json, json.contains("\"type\":\"Canvas\""));
+    }
+
+    /**
+     * Checks that every constant of the labeled enums is written as its IIIF label, not its name, and read back.
+     */
+    @Test
+    public void testLabeledEnums() {
+        final List<Class<? extends Labeled>> enums = List.of(Purpose.class, CanvasBehavior.class,
+                CollectionBehavior.class, ManifestBehavior.class, RangeBehavior.class, ResourceBehavior.class,
+                TimeMode.class, ViewingDirection.class, Format.class, Quality.class, AuthCookieService.Profile.class,
+                AuthTokenService1.Profile.class, ImageService2.Profile.class, ImageService3.Profile.class,
+                PhysicalDimsService.Profile.class);
+
+        for (final Class<? extends Labeled> type : enums) {
+            for (final Labeled constant : type.getEnumConstants()) {
+                assertEquals(type.getName(), "\"" + constant.label() + "\"", roundTrip(cast(type), constant));
+            }
+        }
+    }
+
+    /**
+     * Treats a labeled enum's class as a class of labeled values, so its constants can be round-tripped.
+     *
+     * @param aType A labeled enum's class
+     * @return The class
+     */
+    @SuppressWarnings("unchecked")
+    private static Class<Labeled> cast(final Class<? extends Labeled> aType) {
+        return (Class<Labeled>) aType;
     }
 
     /**
