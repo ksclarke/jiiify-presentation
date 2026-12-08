@@ -18,6 +18,7 @@ import info.freelibrary.iiif.presentation.v3.properties.behaviors.CollectionBeha
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.InvalidBehaviorException;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.ManifestBehavior;
 import info.freelibrary.iiif.presentation.v3.services.GeoJsonService;
+import info.freelibrary.iiif.presentation.v3.utils.Manifestor;
 import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
 import info.freelibrary.iiif.presentation.v3.utils.json.JsonParsingException;
 import info.freelibrary.util.StringUtils;
@@ -208,9 +209,7 @@ public class CollectionTest {
     @Test(expected = JsonParsingException.class)
     public void testFromManifest() throws IOException {
         final String expected = StringUtils.read(new File(TestUtils.TEST_DIR, "z1960050.json"));
-        IIIFJsonb.standard().type(Canvas.class).fromJson(expected);
-
-        //JSON.readValue(expected, Collection.class);
+        new Manifestor().readCollection(expected);
     }
 
     /**

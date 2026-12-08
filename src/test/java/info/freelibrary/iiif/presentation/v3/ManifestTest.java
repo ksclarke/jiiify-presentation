@@ -12,6 +12,7 @@ import info.freelibrary.iiif.presentation.v3.annotation.PaintingAnnotation;
 import info.freelibrary.iiif.presentation.v3.annotation.WebAnnotation;
 import info.freelibrary.iiif.presentation.v3.content.ImageContent;
 import info.freelibrary.iiif.presentation.v3.id.Minter;
+import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.id.MinterFactory;
 import info.freelibrary.iiif.presentation.v3.properties.Label;
 import info.freelibrary.iiif.presentation.v3.properties.Metadata;
@@ -23,7 +24,6 @@ import info.freelibrary.iiif.presentation.v3.services.GeoJsonService;
 import info.freelibrary.iiif.presentation.v3.services.ImageService3;
 import info.freelibrary.iiif.presentation.v3.services.ImageService3.Profile;
 import info.freelibrary.iiif.presentation.v3.services.OtherService3;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
 import info.freelibrary.util.Constants;
 import info.freelibrary.util.StringUtils;
@@ -313,7 +313,7 @@ public class ManifestTest extends AbstractTest {
     @Test
     public void testParsingManifest() throws IOException {
         final String expected = format(StringUtils.read(new File(SINAI_JSON)));
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         TestUtils.assertEquals(myTestName, expected, format(found));
     }

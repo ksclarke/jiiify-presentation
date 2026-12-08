@@ -4,24 +4,23 @@ package info.freelibrary.iiif.presentation.v3;
 import static org.junit.Assert.assertEquals;
 
 import java.io.File;
-import java.io.FileReader;
 import java.io.IOException;
 import java.util.UUID;
 
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TestName;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectReader;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-
+import info.freelibrary.json.Json;
+import info.freelibrary.json.JsonObject;
 import info.freelibrary.util.StringUtils;
 
 import info.freelibrary.iiif.presentation.v3.annotation.PaintingAnnotation;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.InvalidBehaviorException;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.ManifestBehavior;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.ResourceBehavior;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
+import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
 
@@ -29,6 +28,10 @@ import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
  * An annotation page for testing.
  */
 public class AnnotationResourceTest extends AbstractTest {
+
+    /** The name of the running test. */
+    @Rule
+    public TestName myTestName = new TestName();
 
     /**
      * An annotation page serialization.
@@ -63,30 +66,27 @@ public class AnnotationResourceTest extends AbstractTest {
      * @throws IOException If the test fixtures cannot be read
      */
     @Test
-    public <A extends Annotation<A>> void testAnnotationPageToString() throws IOException {
-        final ObjectReader reader = JSON.getReader();
-        final ObjectNode node = (ObjectNode) reader.readTree(new FileReader(ANNOTATION_PAGE));
+    public void testAnnotationPageToString() throws IOException {
+        final JsonObject json = Json.parse(StringUtils.read(ANNOTATION_PAGE)).asObject();
         final AnnotationPage<?> page;
 
-        node.remove(JsonKeys.CONTEXT); // Confirm this isn't added if it isn't present
-        page = JSON.readValue(node.toString(), new TypeReference<AnnotationPage<A>>() {});
+        json.remove(JsonKeys.CONTEXT); // Confirm this isn't added if it isn't present
+        page = IIIFJsonb.standard().type(AnnotationPage.class).fromJson(json.toString());
 
-        assertEquals(node, reader.readTree(page.toString()));
+        TestUtils.assertEquals(myTestName, json.toString(), page.toString());
     }
 
     /**
      * Tests the deserialization and serialization of a stand-alone annotation page.
      *
-     * @param <A> A class that implements the {@code Annotation} interface.
      * @throws IOException If the test fixtures cannot be read
      */
     @Test
-    public <A extends Annotation<A>> void testExternalAnnotationPageToString() throws IOException {
+    public void testExternalAnnotationPageToString() throws IOException {
         final String expected = StringUtils.read(ANNOTATION_PAGE);
-        final String found = JSON.readValue(expected, new TypeReference<AnnotationPage<A>>() {}).toString();
-        final ObjectReader reader = JSON.getReader();
+        final String found = IIIFJsonb.standard().type(AnnotationPage.class).fromJson(expected).toString();
 
-        assertEquals(reader.readTree(expected), reader.readTree(found));
+        TestUtils.assertEquals(myTestName, expected, found);
     }
 
     /**

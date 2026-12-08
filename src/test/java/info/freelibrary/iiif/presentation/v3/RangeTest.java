@@ -8,8 +8,6 @@ import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
 import info.freelibrary.iiif.presentation.v3.annotation.SpecificResource;
 import info.freelibrary.iiif.presentation.v3.id.Minter;
 import info.freelibrary.iiif.presentation.v3.id.MinterFactory;
@@ -22,9 +20,10 @@ import info.freelibrary.iiif.presentation.v3.properties.behaviors.InvalidBehavio
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.ManifestBehavior;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.RangeBehavior;
 import info.freelibrary.iiif.presentation.v3.properties.selectors.AudioContentSelector;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
+import info.freelibrary.json.Json;
+import info.freelibrary.json.JsonObject;
 import info.freelibrary.util.Constants;
 import info.freelibrary.util.I18nRuntimeException;
 import info.freelibrary.util.StringUtils;
@@ -94,7 +93,7 @@ public class RangeTest extends AbstractTest {
     @Test
     public final void testFixture0024() throws IOException {
         final String expected = StringUtils.read(new File("src/test/resources/fixtures/0024-book-4-toc.json"));
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         TestUtils.assertEquals(myTestName, expected, found);
     }
@@ -147,17 +146,16 @@ public class RangeTest extends AbstractTest {
      * Tests setting and getting supplementary annotations.
      */
     @Test
-    public void testGetSetSupplementaryAnnotations() throws JsonProcessingException {
+    public void testGetSetSupplementaryAnnotations() {
         final SupplementaryAnnotations annos = new SupplementaryAnnotations(getURL());
         final Range range = new Range(getURL());
-        final JsonNode supplementary;
-        final JsonNode json;
+        final JsonObject supplementary;
 
         range.setSupplementaryAnnotations(annos);
-        json = JSON.getReader(Range.class).readTree(range.toString());
+        supplementary = Json.parse(range.toString()).asObject().getJsonObject(JsonKeys.SUPPLEMENTARY).orElse(null);
 
-        assertNotNull(supplementary = json.get(JsonKeys.SUPPLEMENTARY));
-        assertEquals(ResourceTypes.ANNOTATION_COLLECTION, supplementary.get(JsonKeys.TYPE).asText());
+        assertNotNull(supplementary);
+        assertEquals(ResourceTypes.ANNOTATION_COLLECTION, supplementary.getString(JsonKeys.TYPE).orElseThrow());
     }
 
     /**

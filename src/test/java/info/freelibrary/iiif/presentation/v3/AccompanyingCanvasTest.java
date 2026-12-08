@@ -14,7 +14,6 @@ import info.freelibrary.iiif.presentation.v3.id.MinterFactory;
 import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.properties.Label;
 import info.freelibrary.iiif.presentation.v3.properties.selectors.MediaFragmentSelector;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
 import info.freelibrary.util.StringUtils;
 import org.junit.Before;
@@ -296,7 +295,7 @@ public class AccompanyingCanvasTest {
     @Test
     public final void testRangeFromString() throws IOException {
         final String json = getFixture(Range.class);
-        TestUtils.assertEquals(myTestName, json, JSON.readValue(json, Range.class).toString());
+        TestUtils.assertEquals(myTestName, json, IIIFJsonb.standard().type(Range.class).fromJson(json).toString());
     }
 
     /**
