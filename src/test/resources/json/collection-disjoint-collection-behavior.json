@@ -1,7 +1,7 @@
 {
   "@context" : "http://iiif.io/api/presentation/3/context.json",
   "type" : "Collection",
-  "id" : "ID-a",
+  "id" : "https://ID-a.com",
   "label" : { "none": ["label-a"]},
   "behavior": [ "multi-part", "together" ],
   "items": []
