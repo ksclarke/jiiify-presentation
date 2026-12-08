@@ -51,6 +51,7 @@ final class ManifestWriter {
     /**
      * Writes a manifest.
      *
+     * @param aJsonb The avaje configuration whose adapters are used
      * @param aWriter The JSON writer
      * @param aManifest The manifest
      */
@@ -61,6 +62,7 @@ final class ManifestWriter {
     /**
      * Writes a manifest embedded in a {@code partOf} value, which omits its {@code @context}.
      *
+     * @param aJsonb The avaje configuration whose adapters are used
      * @param aWriter The JSON writer
      * @param aManifest The manifest
      */
@@ -76,7 +78,8 @@ final class ManifestWriter {
      * @param aManifest The manifest
      * @param aWithContext Whether to write the manifest's contexts
      */
-    private void writeManifest(final Jsonb aJsonb, final JsonWriter aWriter, final Manifest aManifest, final boolean aWithContext) {
+    private void writeManifest(final Jsonb aJsonb, final JsonWriter aWriter, final Manifest aManifest,
+            final boolean aWithContext) {
         aWriter.beginObject();
 
         if (aWithContext) {

@@ -51,6 +51,7 @@ final class ManifestReader {
     /**
      * Builds a manifest from its tree.
      *
+     * @param aJsonb The avaje configuration whose adapters are used
      * @param aNode The manifest tree
      * @return The manifest
      * @throws IllegalArgumentException If the manifest has no ID or no label

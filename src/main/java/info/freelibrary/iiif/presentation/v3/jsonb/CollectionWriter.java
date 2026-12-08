@@ -222,6 +222,7 @@ final class CollectionWriter {
     /**
      * Writes the thumbnails of a collection item, if there are any.
      *
+     * @param aJsonb The avaje configuration whose adapters are used
      * @param aWriter The JSON writer
      * @param aThumbnails The thumbnails
      */

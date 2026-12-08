@@ -27,7 +27,7 @@ public final class AnnotationPageAdapter implements JsonAdapter<AnnotationPage<?
     /** Whether the next and previous pages are written as URI strings. */
     private final boolean myUseURIs;
 
-    /** The Jsonb instance that supplies the nested adapters */
+    /** The Jsonb instance that supplies the nested adapters. */
     private final Jsonb myJsonb;
 
     /**
@@ -123,6 +123,7 @@ public final class AnnotationPageAdapter implements JsonAdapter<AnnotationPage<?
     /**
      * Builds the annotation page from the values that were read.
      *
+     * @param aJsonb The avaje configuration whose adapters are used
      * @param aShared The remaining fields of the page, as a tree
      * @param aItems The annotations on the page
      * @param aNext The next page, which may be {@code null}

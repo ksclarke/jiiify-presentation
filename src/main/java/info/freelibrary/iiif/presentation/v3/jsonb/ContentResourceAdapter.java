@@ -32,6 +32,7 @@ public final class ContentResourceAdapter<T extends ContentResource<?>> implemen
     /**
      * Creates a content resource adapter for one content class.
      *
+     * @param aJsonb The avaje configuration whose adapters are used
      * @param aType The content class, which must be supported by the content factory
      */
     public ContentResourceAdapter(final Jsonb aJsonb, final Class<T> aType) {

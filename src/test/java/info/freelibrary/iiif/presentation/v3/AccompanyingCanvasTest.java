@@ -7,6 +7,7 @@ import static org.junit.Assert.assertTrue;
 
 import info.freelibrary.iiif.presentation.v3.annotation.PaintingAnnotation;
 import info.freelibrary.iiif.presentation.v3.annotation.SupplementingAnnotation;
+import info.freelibrary.iiif.presentation.v3.content.ContentResource;
 import info.freelibrary.iiif.presentation.v3.content.ImageContent;
 import info.freelibrary.iiif.presentation.v3.content.TextContent;
 import info.freelibrary.iiif.presentation.v3.id.Minter;
@@ -144,7 +145,7 @@ public class AccompanyingCanvasTest {
     }
 
     /**
-     * Tests {@link AccompanyingCanvas#paintWith(boolean, info.freelibrary.iiif.presentation.v3.content.ContentResource...)}.
+     * Tests {@link AccompanyingCanvas#paintWith(boolean, ContentResource...)}.
      */
     @Test
     public final void testPaintWithChoiceContentResource() {
@@ -166,7 +167,7 @@ public class AccompanyingCanvasTest {
     }
 
     /**
-     * Tests {@link AccompanyingCanvas#paintWith(info.freelibrary.iiif.presentation.v3.content.ContentResource...)}.
+     * Tests {@link AccompanyingCanvas#paintWith(ContentResource...)}.
      */
     @Test
     public final void testPaintWithContentResource() {
@@ -200,7 +201,7 @@ public class AccompanyingCanvasTest {
     }
 
     /**
-     * Tests {@link AccompanyingCanvas#paintWith(String, boolean, info.freelibrary.iiif.presentation.v3.content.ContentResource...)}.
+     * Tests {@link AccompanyingCanvas#paintWith(String, boolean, ContentResource...)}.
      */
     @Test
     public final void testPaintWithRegionChoiceContentResources() {
@@ -224,7 +225,7 @@ public class AccompanyingCanvasTest {
     }
 
     /**
-     * Tests {@link AccompanyingCanvas#paintWith(String, info.freelibrary.iiif.presentation.v3.content.ContentResource...)}.
+     * Tests {@link AccompanyingCanvas#paintWith(String, ContentResource...)}.
      */
     @Test
     public final void testPaintWithRegionContentResources() {
@@ -249,7 +250,7 @@ public class AccompanyingCanvasTest {
     }
 
     /**
-     * Tests {@link AccompanyingCanvas#paintWith(MediaFragmentSelector, boolean, info.freelibrary.iiif.presentation.v3.content.ContentResource...)}.
+     * Tests {@link AccompanyingCanvas#paintWith(MediaFragmentSelector, boolean, ContentResource...)}.
      */
     @Test
     public final void testPaintWithSelectorChoiceContentResources() {
@@ -275,7 +276,7 @@ public class AccompanyingCanvasTest {
     }
 
     /**
-     * Tests {@link AccompanyingCanvas#paintWith(MediaFragmentSelector, info.freelibrary.iiif.presentation.v3.content.ContentResource...)}.
+     * Tests {@link AccompanyingCanvas#paintWith(MediaFragmentSelector, ContentResource...)}.
      */
     @Test
     public final void testPaintWithSelectorContentResources() {
@@ -310,7 +311,7 @@ public class AccompanyingCanvasTest {
     }
 
     /**
-     * Tests {@link AccompanyingCanvas#supplementWith(boolean, info.freelibrary.iiif.presentation.v3.content.ContentResource...)}.
+     * Tests {@link AccompanyingCanvas#supplementWith(boolean, ContentResource...)}.
      */
     @Test
     public final void testSupplementWithChoiceContentResources() {
@@ -332,7 +333,7 @@ public class AccompanyingCanvasTest {
     }
 
     /**
-     * Tests {@link AccompanyingCanvas#supplementWith(info.freelibrary.iiif.presentation.v3.content.ContentResource...)}.
+     * Tests {@link AccompanyingCanvas#supplementWith(ContentResource...)}.
      */
     @Test
     public final void testSupplementWithContentResources() {
@@ -355,7 +356,7 @@ public class AccompanyingCanvasTest {
     }
 
     /**
-     * Tests {@link AccompanyingCanvas#supplementWith(String, boolean, info.freelibrary.iiif.presentation.v3.content.ContentResource...)}.
+     * Tests {@link AccompanyingCanvas#supplementWith(String, boolean, ContentResource...)}.
      */
     @Test
     public final void testSupplementWithRegionChoiceContentResources() {
@@ -379,7 +380,7 @@ public class AccompanyingCanvasTest {
     }
 
     /**
-     * Tests {@link AccompanyingCanvas#supplementWith(String, info.freelibrary.iiif.presentation.v3.content.ContentResource...)}.
+     * Tests {@link AccompanyingCanvas#supplementWith(String, ContentResource...)}.
      */
     @Test
     public final void testSupplementWithRegionContentResources() {
@@ -404,7 +405,7 @@ public class AccompanyingCanvasTest {
     }
 
     /**
-     * Tests {@link AccompanyingCanvas#supplementWith(MediaFragmentSelector, boolean, info.freelibrary.iiif.presentation.v3.content.ContentResource...)}.
+     * Tests {@link AccompanyingCanvas#supplementWith(MediaFragmentSelector, boolean, ContentResource...)}.
      */
     @Test
     public final void testSupplementWithSelectorChoiceContentResources() {
@@ -430,7 +431,7 @@ public class AccompanyingCanvasTest {
     }
 
     /**
-     * Tests {@link AccompanyingCanvas#supplementWith(MediaFragmentSelector, info.freelibrary.iiif.presentation.v3.content.ContentResource...)}.
+     * Tests {@link AccompanyingCanvas#supplementWith(MediaFragmentSelector, ContentResource...)}.
      */
     @Test
     public final void testSupplementWithSelectorContentResources() {

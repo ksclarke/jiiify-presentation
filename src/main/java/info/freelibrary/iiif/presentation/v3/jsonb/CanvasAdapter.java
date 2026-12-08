@@ -78,7 +78,7 @@ public final class CanvasAdapter<T extends AbstractCanvas<T>> implements JsonAda
      */
     @Override
     public void toJson(final JsonWriter aWriter, final T aCanvas) {
-        writeCanvas(aWriter, aCanvas,  aCanvas instanceof Canvas || !aCanvas.getPaintingPages().isEmpty());
+        writeCanvas(aWriter, aCanvas, aCanvas instanceof Canvas || !aCanvas.getPaintingPages().isEmpty());
     }
 
     /**

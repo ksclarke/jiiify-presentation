@@ -33,6 +33,7 @@ final class ContentResources {
     /**
      * Binds a content resource tree to the supplied class.
      *
+     * @param aJsonb The avaje configuration whose adapters are used
      * @param aNode The resource tree
      * @param aType The content class
      * @return The content resource
@@ -61,6 +62,7 @@ final class ContentResources {
     /**
      * Binds a content resource tree whose class is chosen by its type field.
      *
+     * @param aJsonb The avaje configuration whose adapters are used
      * @param aNode The resource tree
      * @return The content resource
      * @throws IllegalArgumentException If the type isn't a supported content resource type
@@ -78,6 +80,7 @@ final class ContentResources {
     /**
      * Writes a content resource, with textual bodies, other content and supported content classes written natively.
      *
+     * @param aJsonb The avaje configuration whose adapters are used
      * @param aWriter The JSON writer
      * @param aResource The resource, which must not be {@code null}
      * @throws IllegalArgumentException If the resource isn't a supported content class
@@ -100,6 +103,7 @@ final class ContentResources {
     /**
      * Builds a specific resource with the registered target adapter.
      *
+     * @param aJsonb The avaje configuration whose adapters are used
      * @param aNode The specific resource tree
      * @return The specific resource
      * @throws IllegalArgumentException If the tree isn't a specific resource

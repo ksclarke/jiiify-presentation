@@ -118,12 +118,12 @@ public class ManifestTest extends AbstractTest {
     /** A test width. */
     private static final int WIDTH = 6132;
 
-    /** A minter to use in testing. */
-    private final Minter myMinter = MinterFactory.getMinter(HTTPS + UUID.randomUUID());
-
     /** A test name for the running test. */
     @Rule
     public TestName myTestName = new TestName();
+
+    /** A minter to use in testing. */
+    private final Minter myMinter = MinterFactory.getMinter(HTTPS + UUID.randomUUID());
 
     /** The test manifest. */
     private Manifest myManifest;

@@ -35,6 +35,7 @@ final class ContentLinks {
      * Sets the label, summary, rights, required statement, behaviors and links, but not the providers, services and
      * annotations, which manifests read under different keys.
      *
+     * @param aJsonb The avaje configuration whose adapters are used
      * @param aResource The resource
      * @param aNode The resource tree
      * @param aBehaviors The parser that maps a behavior label to a behavior
@@ -86,6 +87,7 @@ final class ContentLinks {
     /**
      * Sets the link, part-of, metadata and thumbnail values of a resource.
      *
+     * @param aJsonb The avaje configuration whose adapters are used
      * @param aResource The resource
      * @param aNode The resource tree
      */

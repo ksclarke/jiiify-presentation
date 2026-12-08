@@ -22,7 +22,7 @@ public final class ManifestAdapter implements JsonAdapter<Manifest> {
     /** Writes manifests. */
     private final ManifestWriter myWriter;
 
-    /** The JSON binding that holds the adapters for the values in a manifest */
+    /** The JSON binding that holds the adapters for the values in a manifest. */
     private final Jsonb myJsonb;
 
     /**

@@ -28,6 +28,7 @@ final class ContentBridged {
     /**
      * Sets the providers, services and annotations of a resource.
      *
+     * @param aJsonb The avaje configuration whose adapters are used
      * @param aResource The resource
      * @param aNode The resource tree
      */
@@ -48,6 +49,7 @@ final class ContentBridged {
     /**
      * Sets the providers of a resource, if the input has any.
      *
+     * @param aJsonb The avaje configuration whose adapters are used
      * @param aResource The resource
      * @param aNode The resource tree
      */

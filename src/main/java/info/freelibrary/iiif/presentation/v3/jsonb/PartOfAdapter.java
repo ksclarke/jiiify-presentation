@@ -174,6 +174,7 @@ public final class PartOfAdapter implements JsonAdapter<PartOf> {
      * Writes an embedded resource without its {@code @context}. Manifests, collections and the other resources with a
      * native adapter use it.
      *
+     * @param aJsonb The avaje configuration whose adapters are used
      * @param aWriter The JSON writer
      * @param aResource The embedded resource
      * @throws IllegalArgumentException If the resource type has no native adapter

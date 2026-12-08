@@ -37,6 +37,7 @@ final class TargetSources {
     /**
      * Deserializes a source value using its IIIF type.
      *
+     * @param aJsonb The avaje configuration whose adapters are used
      * @param aSource A source value
      * @return A content resource
      * @throws IllegalArgumentException If the source has an unsupported type or no type and ID

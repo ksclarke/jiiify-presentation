@@ -46,6 +46,7 @@ final class AnnotationBodies {
     /**
      * Reads the body resources of an annotation.
      *
+     * @param aJsonb The avaje configuration whose adapters are used
      * @param aNode The body node, which may be {@code null}
      * @return The body resources, where {@code null} marks an {@code rdf:nil} entry
      */
@@ -90,6 +91,7 @@ final class AnnotationBodies {
     /**
      * Reads one array or object item, treating {@code rdf:nil} as {@code null}.
      *
+     * @param aJsonb The avaje configuration whose adapters are used
      * @param aNode The item node
      * @return The resource, or {@code null} for {@code rdf:nil}
      */
@@ -114,6 +116,7 @@ final class AnnotationBodies {
     /**
      * Binds a body node to the content class for its type.
      *
+     * @param aJsonb The avaje configuration whose adapters are used
      * @param aType The resource type
      * @param aNode The resource node
      * @return The content resource

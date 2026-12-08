@@ -196,6 +196,7 @@ final class ContentResourceFactory {
     /**
      * Sets the properties that all resources share.
      *
+     * @param aJsonb The avaje configuration whose adapters are used
      * @param aResource The resource
      * @param aNode The resource tree
      */
@@ -206,6 +207,7 @@ final class ContentResourceFactory {
     /**
      * Sets the properties that all resources share, using the supplied parser for behavior labels.
      *
+     * @param aJsonb The avaje configuration whose adapters are used
      * @param aResource The resource
      * @param aNode The resource tree
      * @param aBehaviors The parser that maps a behavior label to a behavior

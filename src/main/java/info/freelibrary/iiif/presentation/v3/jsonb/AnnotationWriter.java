@@ -119,6 +119,7 @@ final class AnnotationWriter {
     /**
      * Writes a web annotation of any other purpose, including content states.
      *
+     * @param aJsonb The avaje configuration whose adapters are used
      * @param aWriter The JSON writer
      * @param aWeb The web annotation
      * @param aTargetAdapter The adapter for targets
@@ -242,13 +243,14 @@ final class AnnotationWriter {
     /**
      * Writes the body. A single resource is written as a value; several resources as an array or as a Choice.
      *
+     * @param aJsonb The avaje configuration whose adapters are used
      * @param aWriter The JSON writer
      * @param aResources The body resources
      * @param aChoice Whether the resources form a Choice
      * @param aBodyID The Choice ID, which may be {@code null}
      */
-    private static void writeBody(final Jsonb aJsonb, final JsonWriter aWriter, final List<ContentResource<?>> aResources,
-            final boolean aChoice, final String aBodyID) {
+    private static void writeBody(final Jsonb aJsonb, final JsonWriter aWriter,
+            final List<ContentResource<?>> aResources, final boolean aChoice, final String aBodyID) {
         if (aResources.isEmpty()) {
             return;
         }
@@ -282,10 +284,12 @@ final class AnnotationWriter {
     /**
      * Writes each resource in a list, with {@code null} written as {@code rdf:nil}.
      *
+     * @param aJsonb The avaje configuration whose adapters are used
      * @param aWriter The JSON writer
      * @param aResources The resources
      */
-    private static void writeResources(final Jsonb aJsonb, final JsonWriter aWriter, final List<ContentResource<?>> aResources) {
+    private static void writeResources(final Jsonb aJsonb, final JsonWriter aWriter,
+            final List<ContentResource<?>> aResources) {
         for (final ContentResource<?> resource : aResources) {
             writeResource(aJsonb, aWriter, resource);
         }
@@ -294,10 +298,12 @@ final class AnnotationWriter {
     /**
      * Writes one body resource, with {@code null} written as {@code rdf:nil}.
      *
+     * @param aJsonb The avaje configuration whose adapters are used
      * @param aWriter The JSON writer
      * @param aResource The resource, which may be {@code null}
      */
-    private static void writeResource(final Jsonb aJsonb, final JsonWriter aWriter, final ContentResource<?> aResource) {
+    private static void writeResource(final Jsonb aJsonb, final JsonWriter aWriter,
+            final ContentResource<?> aResource) {
         if (aResource == null) {
             aWriter.value(ResourceTypes.RDF_NIL);
         } else {

@@ -43,6 +43,7 @@ final class ContentResourceWriter {
      * Writes a content resource. A text resource that has only its ID (and the format its ID implies) is written as
      * that ID.
      *
+     * @param aJsonb The avaje configuration whose adapters are used
      * @param aWriter The JSON writer
      * @param aResource The content resource
      */
@@ -69,6 +70,7 @@ final class ContentResourceWriter {
     /**
      * Writes the properties that all resources share, in a fixed order, except the annotation pages.
      *
+     * @param aJsonb The avaje configuration whose adapters are used
      * @param aWriter The JSON writer
      * @param aResource The resource
      */
@@ -81,6 +83,7 @@ final class ContentResourceWriter {
      * Writes the label, summary, behavior, links and thumbnails, but not the providers and services, which manifests
      * write under different keys.
      *
+     * @param aJsonb The avaje configuration whose adapters are used
      * @param aWriter The JSON writer
      * @param aResource The resource
      */
@@ -92,6 +95,7 @@ final class ContentResourceWriter {
     /**
      * Writes the providers of a resource, if there are any.
      *
+     * @param aJsonb The avaje configuration whose adapters are used
      * @param aWriter The JSON writer
      * @param aResource The resource
      */
@@ -102,6 +106,7 @@ final class ContentResourceWriter {
     /**
      * Writes the label, summary, rights, behavior and required statement.
      *
+     * @param aJsonb The avaje configuration whose adapters are used
      * @param aWriter The JSON writer
      * @param aResource The resource
      */
@@ -131,6 +136,7 @@ final class ContentResourceWriter {
     /**
      * Writes the link, part-of, metadata and thumbnail values.
      *
+     * @param aJsonb The avaje configuration whose adapters are used
      * @param aWriter The JSON writer
      * @param aResource The resource
      */
@@ -222,6 +228,7 @@ final class ContentResourceWriter {
     /**
      * Writes the providers and services of a resource.
      *
+     * @param aJsonb The avaje configuration whose adapters are used
      * @param aWriter The JSON writer
      * @param aResource The resource
      */
@@ -245,6 +252,7 @@ final class ContentResourceWriter {
     /**
      * Writes the annotation pages of a content resource, if there are any.
      *
+     * @param aJsonb The avaje configuration whose adapters are used
      * @param aWriter The JSON writer
      * @param aResource The resource
      */
