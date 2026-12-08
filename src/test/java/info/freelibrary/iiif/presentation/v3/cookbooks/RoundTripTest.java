@@ -10,7 +10,6 @@ import info.freelibrary.iiif.presentation.v3.AnnotationPage;
 import info.freelibrary.iiif.presentation.v3.Collection;
 import info.freelibrary.iiif.presentation.v3.Manifest;
 import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 import info.freelibrary.util.StringUtils;
 import info.freelibrary.util.warnings.Sonar;
 import io.avaje.jsonb.JsonType;
@@ -46,7 +45,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0001MvmImage() throws IOException {
         final String expected = getExpected("0001-mvm-image/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -59,7 +58,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0002MvmAudio() throws IOException {
         final String expected = getExpected("0002-mvm-audio/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -72,7 +71,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0003MvmVideo() throws IOException {
         final String expected = getExpected("0003-mvm-video/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -85,7 +84,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0004CanvasSize() throws IOException {
         final String expected = getExpected("0004-canvas-size/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -98,7 +97,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0005ImageService() throws IOException {
         final String expected = getExpected("0005-image-service/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -111,7 +110,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0006TextLanguage() throws IOException {
         final String expected = getExpected("0006-text-language/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -125,7 +124,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0007StringFormats() throws IOException {
         final String expected = getExpected("0007-string-formats/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -138,7 +137,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0008Rights() throws IOException {
         final String expected = getExpected("0008-rights/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -151,7 +150,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0009Book1() throws IOException {
         final String expected = getExpected("0009-book-1/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -165,7 +164,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0010Book2ViewingDirectionRtl() throws IOException {
         final String expected = getExpected("0010-book-2-viewing-direction/manifest-rtl");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -179,7 +178,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0010Book2ViewingDirectionTtb() throws IOException {
         final String expected = getExpected("0010-book-2-viewing-direction/manifest-ttb");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -193,7 +192,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0011Book3BehaviorContinuous() throws IOException {
         final String expected = getExpected("0011-book-3-behavior/manifest-continuous");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -207,7 +206,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0011Book3BehaviorIndividuals() throws IOException {
         final String expected = getExpected("0011-book-3-behavior/manifest-individuals");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -221,7 +220,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0013PlaceholderCanvas() throws IOException {
         final String expected = getExpected("0013-placeholderCanvas/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -235,7 +234,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0014AccompanyingCanvas() throws IOException {
         final String expected = getExpected("0014-accompanyingcanvas/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -248,7 +247,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0015Start() throws IOException {
         final String expected = getExpected("0015-start/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -262,7 +261,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0017TranscriptionAV() throws IOException {
         final String expected = getExpected("0017-transcription-av/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -276,7 +275,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0019HtmlInAnnotations() throws IOException {
         final String expected = getExpected("0019-html-in-annotations/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -289,7 +288,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0021Tagging() throws IOException {
         final String expected = getExpected("0021-tagging/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -303,7 +302,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0022LinkingWithHotspot() throws IOException {
         final String expected = getExpected("0022-linking-with-a-hotspot/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -316,7 +315,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0024Book4Toc() throws IOException {
         final String expected = getExpected("0024-book-4-toc/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -329,7 +328,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0026TocOpera() throws IOException {
         final String expected = getExpected("0026-toc-opera/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -343,7 +342,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0027AlternativePageOrder() throws IOException {
         final String expected = getExpected("0027-alternative-page-order/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -357,7 +356,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0029MetadataAnywhere() throws IOException {
         final String expected = getExpected("0029-metadata-anywhere/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -371,7 +370,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0030MultiVolumeCollection() throws IOException {
         final String expected = getExpected("0030-multi-volume/collection");
-        final String found = JSON.readValue(expected, Collection.class).toString();
+        final String found = IIIFJsonb.standard().type(Collection.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -385,7 +384,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0030MultiVolumeV1() throws IOException {
         final String expected = getExpected("0030-multi-volume/manifest_v1");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -399,7 +398,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0030MultiVolumeV2() throws IOException {
         final String expected = getExpected("0030-multi-volume/manifest_v2");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -413,7 +412,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0031BoundMultiVolume() throws IOException {
         final String expected = getExpected("0031-bound-multivolume/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -427,7 +426,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0032CollectionDoc() throws IOException {
         final String expected = getExpected("0032-collection/collection");
-        final String found = JSON.readValue(expected, Collection.class).toString();
+        final String found = IIIFJsonb.standard().type(Collection.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -441,7 +440,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0032CollectionManifest1() throws IOException {
         final String expected = getExpected("0032-collection/manifest-01");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -455,7 +454,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0032CollectionManifest2() throws IOException {
         final String expected = getExpected("0032-collection/manifest-02");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -468,7 +467,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0033Choice() throws IOException {
         final String expected = getExpected("0033-choice/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -481,7 +480,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0035Foldouts() throws IOException {
         final String expected = getExpected("0035-foldouts/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -495,7 +494,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0036CompositionFromMultipleImages() throws IOException {
         final String expected = getExpected("0036-composition-from-multiple-images/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -509,7 +508,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0040ImageRotationService() throws IOException {
         final String expected = getExpected("0040-image-rotation-service/manifest-service");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -523,7 +522,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0040ImageRotationWithCSS() throws IOException {
         final String expected = getExpected("0040-image-rotation-service/manifest-css");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -536,7 +535,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0045CSS() throws IOException {
         final String expected = getExpected("0045-css/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -549,7 +548,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0046Rendering() throws IOException {
         final String expected = getExpected("0046-rendering/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -562,7 +561,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0047Homepage() throws IOException {
         final String expected = getExpected("0047-homepage/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -575,7 +574,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0053SeeAlso() throws IOException {
         final String expected = getExpected("0053-seeAlso/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -589,7 +588,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0064OperaOneCanvas() throws IOException {
         final String expected = getExpected("0064-opera-one-canvas/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -603,7 +602,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0065OperaMultipleCanvases() throws IOException {
         final String expected = getExpected("0065-opera-multiple-canvases/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -617,7 +616,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0068NewspaperIssue1() throws IOException {
         final String expected = getExpected("0068-newspaper/newspaper_issue_1-manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -631,7 +630,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0068NewspaperIssue1Anno1() throws IOException {
         final String expected = getExpected("0068-newspaper/newspaper_issue_1-anno_p1");
-        final String found = JSON.readValue(expected, AnnotationPage.class).toString();
+        final String found = IIIFJsonb.standard().type(AnnotationPage.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -645,7 +644,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0068NewspaperIssue1Anno2() throws IOException {
         final String expected = getExpected("0068-newspaper/newspaper_issue_1-anno_p2");
-        final String found = JSON.readValue(expected, AnnotationPage.class).toString();
+        final String found = IIIFJsonb.standard().type(AnnotationPage.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -659,7 +658,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0068NewspaperIssue2() throws IOException {
         final String expected = getExpected("0068-newspaper/newspaper_issue_2-manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -673,7 +672,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0068NewspaperIssue2Anno1() throws IOException {
         final String expected = getExpected("0068-newspaper/newspaper_issue_2-anno_p1");
-        final String found = JSON.readValue(expected, AnnotationPage.class).toString();
+        final String found = IIIFJsonb.standard().type(AnnotationPage.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -687,7 +686,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0068NewspaperIssue2Anno2() throws IOException {
         final String expected = getExpected("0068-newspaper/newspaper_issue_2-anno_p2");
-        final String found = JSON.readValue(expected, AnnotationPage.class).toString();
+        final String found = IIIFJsonb.standard().type(AnnotationPage.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -701,7 +700,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0068NewspaperTitleCollection() throws IOException {
         final String expected = getExpected("0068-newspaper/newspaper_title-collection");
-        final String found = JSON.readValue(expected, Collection.class).toString();
+        final String found = IIIFJsonb.standard().type(Collection.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -715,7 +714,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0074MultipleLanguageCaptions() throws IOException {
         final String expected = getExpected("0074-multiple-language-captions/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, updateDuration(found));
     }
@@ -729,7 +728,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0117AddImageThumbnail() throws IOException {
         final String expected = getExpected("0117-add-image-thumbnail/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -742,7 +741,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0118Multivalue() throws IOException {
         final String expected = getExpected("0118-multivalue/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -756,7 +755,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0135AnnotatingPointInCanvas() throws IOException {
         final String expected = getExpected("0135-annotating-point-in-canvas/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -770,7 +769,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0139GeolocateCanvasFragment() throws IOException {
         final String expected = getExpected("0139-geolocate-canvas-fragment/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -784,7 +783,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0154GeoExtension() throws IOException {
         final String expected = getExpected("0154-geo-extension/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -797,7 +796,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0202StartCanvas() throws IOException {
         final String expected = getExpected("0202-start-canvas/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -811,7 +810,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0219UsingCaptionFile() throws IOException {
         final String expected = getExpected("0219-using-caption-file/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -825,7 +824,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0229BehaviorRanges() throws IOException {
         final String expected = getExpected("0229-behavior-ranges/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -839,7 +838,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0230NavDateCollection() throws IOException {
         final String expected = getExpected("0230-navdate/navdate-collection");
-        final String found = JSON.readValue(expected, Collection.class).toString();
+        final String found = IIIFJsonb.standard().type(Collection.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -852,7 +851,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0230NavDateMap1() throws IOException {
         final String expected = getExpected("0230-navdate/navdate_map_1-manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -865,7 +864,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0230NavDateMap2() throws IOException {
         final String expected = getExpected("0230-navdate/navdate_map_2-manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -879,7 +878,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0232ImageThumbnailCanvasAV() throws IOException {
         final String expected = getExpected("0232-image-thumbnail-canvas/manifest-av");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -893,7 +892,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0232ImageThumbnailCanvasImage() throws IOException {
         final String expected = getExpected("0232-image-thumbnail-canvas/manifest-image");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -907,7 +906,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0234Provider() throws IOException {
         final String expected = getExpected("0234-provider/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -921,7 +920,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0240NavPlaceOnCanvases() throws IOException {
         final String expected = getExpected("0240-navPlace-on-canvases/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -935,7 +934,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0258TaggingExternalResource() throws IOException {
         final String expected = getExpected("0258-tagging-external-resource/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -949,7 +948,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0261NonRectangularCommenting() throws IOException {
         final String expected = getExpected("0261-non-rectangular-commenting/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -963,7 +962,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0266FullCanvasAnnotation() throws IOException {
         final String expected = getExpected("0266-full-canvas-annotation/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -977,7 +976,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0269EmbeddedOrReferencedAnnotationsAnnoPage() throws IOException {
         final String expected = getExpected("0269-embedded-or-referenced-annotations/annotationpage");
-        final String found = JSON.readValue(expected, AnnotationPage.class).toString();
+        final String found = IIIFJsonb.standard().type(AnnotationPage.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -991,7 +990,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0269EmbeddedOrReferencedAnnotationsManifest() throws IOException {
         final String expected = getExpected("0269-embedded-or-referenced-annotations/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -1005,7 +1004,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0283MissingImage() throws IOException {
         final String expected = getExpected("0283-missing-image/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -1018,7 +1017,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0299Region() throws IOException {
         final String expected = getExpected("0299-region/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -1032,7 +1031,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0306LinkingAnnotationsToManifestsAnnoPage() throws IOException {
         final String expected = getExpected("0306-linking-annotations-to-manifests/annotationpage");
-        final String found = JSON.readValue(expected, AnnotationPage.class).toString();
+        final String found = IIIFJsonb.standard().type(AnnotationPage.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -1046,7 +1045,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0306LinkingAnnotationsToManifestsManifest() throws IOException {
         final String expected = getExpected("0306-linking-annotations-to-manifests/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -1060,9 +1059,9 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0309AnnotationCollectionAnno1() throws Exception {
         // This recipe uses URI annotation page links instead of JSON objects
-        withEnvironmentVariable(JSON.URI_LINKS, Boolean.TRUE.toString()).execute(() -> {
+        withEnvironmentVariable(IIIFJsonb.URI_LINKS, Boolean.TRUE.toString()).execute(() -> {
             final String expected = getExpected("0309-annotation-collection/anno_p1");
-            final String found = JSON.readValue(expected, AnnotationPage.class).toString();
+            final String found = IIIFJsonb.standard().type(AnnotationPage.class).fromJson(expected).toString();
 
             assertEquals(myTestName, expected, found);
             return null;
@@ -1078,9 +1077,9 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0309AnnotationCollectionAnno2() throws Exception {
         // This recipe uses URI annotation page links instead of JSON objects
-        withEnvironmentVariable(JSON.URI_LINKS, Boolean.TRUE.toString()).execute(() -> {
+        withEnvironmentVariable(IIIFJsonb.URI_LINKS, Boolean.TRUE.toString()).execute(() -> {
             final String expected = getExpected("0309-annotation-collection/anno_p2");
-            final String found = JSON.readValue(expected, AnnotationPage.class).toString();
+            final String found = IIIFJsonb.standard().type(AnnotationPage.class).fromJson(expected).toString();
 
             assertEquals(myTestName, expected, found);
             return null;
@@ -1096,7 +1095,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0309AnnotationCollectionManifest() throws Exception {
         // This recipe uses URI annotation page links instead of JSON objects
-        withEnvironmentVariable(JSON.URI_LINKS, Boolean.TRUE.toString()).execute(() -> {
+        withEnvironmentVariable(IIIFJsonb.URI_LINKS, Boolean.TRUE.toString()).execute(() -> {
             final String expected = getExpected("0309-annotation-collection/manifest");
             final JsonType<Manifest> manifestType = IIIFJsonb.uriLinks().type(Manifest.class);
             final String found = manifestType.toJson(manifestType.fromJson(expected));
@@ -1114,10 +1113,11 @@ public class RoundTripTest extends AbstractCookbookTest {
      */
     @Test
     public final void test0318NavPlaceNavDateCollection() throws IOException {
-        final String expected = getExpected("0318-navPlace-navDate/collection");
-        final String found = JSON.readValue(expected, Collection.class).toString();
+        final String fixture = getExpected("0318-navPlace-navDate/collection");
+        final String found = IIIFJsonb.standard().type(Collection.class).fromJson(fixture).toString();
 
-        assertEquals(myTestName, expected, found);
+        // The fixture's navDate uses a +00:00 offset; the library writes the spec's form, with a Z, for the same instant
+        assertEquals(myTestName, fixture.replace("T00:00:00+00:00\"", "T00:00:00Z\""), found);
     }
 
     /**
@@ -1129,7 +1129,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0318NavPlaceNavDateManifest1() throws IOException {
         final String expected = getExpected("0318-navPlace-navDate/manifest-1");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -1143,7 +1143,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0318NavPlaceNavDateManifest2() throws IOException {
         final String expected = getExpected("0318-navPlace-navDate/manifest-2");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -1157,7 +1157,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0318NavPlaceNavDateManifest3() throws IOException {
         final String expected = getExpected("0318-navPlace-navDate/manifest-3");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -1171,7 +1171,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0318NavPlaceNavDateManifest4() throws IOException {
         final String expected = getExpected("0318-navPlace-navDate/manifest-4");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -1185,7 +1185,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0318NavPlaceNavDateManifest5() throws IOException {
         final String expected = getExpected("0318-navPlace-navDate/manifest-5");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -1199,7 +1199,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0326AnnotatingImageLayer() throws IOException {
         final String expected = getExpected("0326-annotating-image-layer/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -1213,7 +1213,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0346MultilingualAnnotationBody() throws IOException {
         final String expected = getExpected("0346-multilingual-annotation-body/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -1227,7 +1227,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0377ImageInAnnotation() throws IOException {
         final String expected = getExpected("0377-image-in-annotation/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -1240,7 +1240,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0434ChoiceAV() throws IOException {
         final String expected = getExpected("0434-choice-av/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -1254,7 +1254,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0464ReuseManifest() throws IOException {
         final String expected = getExpected("0464-reuse-manifest/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -1268,7 +1268,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0485ContentstateCanvasRegion() throws IOException {
         final String expected = getExpected("0485-contentstate-canvas-region/annotation");
-        final String found = JSON.readValue(expected, Annotation.class).toString();
+        final String found = IIIFJsonb.standard().type(Annotation.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -1282,7 +1282,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0489MultimediaCanvas() throws IOException {
         final String expected = getExpected("0489-multimedia-canvas/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -1296,7 +1296,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0540LinkForOpeningMultipleCanvases() throws IOException {
         final String expected = getExpected("0540-link-for-opening-multiple-canvases/annotation");
-        final String found = JSON.readValue(expected, Annotation.class).toString();
+        final String found = IIIFJsonb.standard().type(Annotation.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -1310,7 +1310,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0560ResourcesOnATimeline() throws IOException {
         final String expected = getExpected("0560-resources-on-a-timeline/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }
@@ -1324,7 +1324,7 @@ public class RoundTripTest extends AbstractCookbookTest {
     @Test
     public final void test0561TextOnImage() throws IOException {
         final String expected = getExpected("0561-text-on-image/manifest");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, expected, found);
     }

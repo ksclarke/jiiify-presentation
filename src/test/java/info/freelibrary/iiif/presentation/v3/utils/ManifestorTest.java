@@ -8,6 +8,7 @@ import static org.junit.Assert.fail;
 import info.freelibrary.iiif.presentation.v3.Collection;
 import info.freelibrary.iiif.presentation.v3.Manifest;
 import info.freelibrary.iiif.presentation.v3.ResourceTypes;
+import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.util.Logger;
 import info.freelibrary.util.LoggerFactory;
 import info.freelibrary.util.StringUtils;
@@ -103,7 +104,7 @@ public class ManifestorTest {
     public final void testWriteCollection() throws IOException {
         final File tmpJsonFile = new File(TMP_DIR, UUID.randomUUID().toString() + JSON_EXT);
         final String json = StringUtils.read(COLLECTION);
-        final Collection collection = JSON.readValue(json, Collection.class);
+        final Collection collection = IIIFJsonb.standard().type(Collection.class).fromJson(json);
 
         new Manifestor().write(collection, tmpJsonFile);
         assertEquals(format(json), format(StringUtils.read(tmpJsonFile)));
@@ -116,7 +117,7 @@ public class ManifestorTest {
     public final void testWriteCollectionWithCharset() throws IOException {
         final File tmpJsonFile = new File(TMP_DIR, UUID.randomUUID().toString() + JSON_EXT);
         final String json = StringUtils.read(COLLECTION);
-        final Collection collection = JSON.readValue(json, Collection.class);
+        final Collection collection = IIIFJsonb.standard().type(Collection.class).fromJson(json);
 
         new Manifestor().write(collection, tmpJsonFile, StandardCharsets.UTF_8);
         assertEquals(format(json), format(StringUtils.read(tmpJsonFile)));
@@ -129,7 +130,7 @@ public class ManifestorTest {
     public final void testWriteManifest() throws IOException {
         final File tmpJsonFile = new File(TMP_DIR, UUID.randomUUID().toString() + JSON_EXT);
         final String json = StringUtils.read(MANIFEST);
-        final Manifest manifest = JSON.readValue(json, Manifest.class);
+        final Manifest manifest = IIIFJsonb.standard().type(Manifest.class).fromJson(json);
 
         new Manifestor().write(manifest, tmpJsonFile);
         TestUtils.assertEquals(myTestName, format(json), format(StringUtils.read(tmpJsonFile)));
@@ -142,7 +143,7 @@ public class ManifestorTest {
     public final void testWriteManifestWithCharset() throws IOException {
         final File tmpJsonFile = new File(TMP_DIR, UUID.randomUUID().toString() + JSON_EXT);
         final String json = StringUtils.read(MANIFEST);
-        final Manifest manifest = JSON.readValue(json, Manifest.class);
+        final Manifest manifest = IIIFJsonb.standard().type(Manifest.class).fromJson(json);
 
         new Manifestor().write(manifest, tmpJsonFile, StandardCharsets.UTF_8);
         TestUtils.assertEquals(myTestName, format(json), format(StringUtils.read(tmpJsonFile)));

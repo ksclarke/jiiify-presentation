@@ -6,7 +6,7 @@ import static info.freelibrary.iiif.presentation.v3.utils.TestUtils.format;
 
 import info.freelibrary.iiif.presentation.v3.Manifest;
 import info.freelibrary.iiif.presentation.v3.cookbooks.AbstractCookbookTest;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
+import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.util.StringUtils;
 import org.junit.Rule;
 import org.junit.Test;
@@ -36,7 +36,7 @@ public class SpecSnippetsTest extends AbstractCookbookTest {
     @Test
     public final void testSpecExample() throws IOException {
         final String expected = getExpected("spec-example");
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(myTestName, format(expected), format(found));
     }

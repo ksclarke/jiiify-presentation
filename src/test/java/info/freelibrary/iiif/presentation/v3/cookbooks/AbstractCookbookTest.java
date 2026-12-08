@@ -1,16 +1,15 @@
-
 package info.freelibrary.iiif.presentation.v3.cookbooks;
 
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
+import java.util.function.Consumer;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
+import info.freelibrary.json.Json;
+import info.freelibrary.json.JsonObject;
+import info.freelibrary.json.JsonOptions;
+import info.freelibrary.json.JsonValue;
 
 /**
  * An abstract class that other tests running the cookbooks as test fixtures can extend.
@@ -21,6 +20,12 @@ public abstract class AbstractCookbookTest {
      * A placeholder ID that can be ignore during a comparison.
      */
     private static final String PLACEHOLDER_ID = "ZEROED_OUT_ID";
+
+    /** The keys whose URL values are replaced by the placeholder ID. */
+    private static final List<String> ID_KEYS = List.of(JsonKeys.ID, JsonKeys.SOURCE, JsonKeys.TARGET);
+
+    /** The options for pretty-printed JSON. */
+    private static final JsonOptions FORMATTED = new JsonOptions().format(true);
 
     /**
      * A method to retrieve a test fixture JSON document.
@@ -50,13 +55,16 @@ public abstract class AbstractCookbookTest {
      * @throws IOException If there is trouble reading the JSON input
      */
     protected String normalizeIDs(final String aJsonString) throws IOException {
-        final ObjectNode jsonNode = (ObjectNode) JSON.getReader().readTree(aJsonString);
+        final JsonValue json = Json.parse(aJsonString);
 
-        normalizeID(JsonKeys.ID, jsonNode.findParents(JsonKeys.ID));
-        normalizeID(JsonKeys.SOURCE, jsonNode.findParents(JsonKeys.SOURCE));
-        normalizeID(JsonKeys.TARGET, jsonNode.findParents(JsonKeys.TARGET));
+        forEachObject(json, object -> {
+            for (final String key : ID_KEYS) {
+                object.get(key).filter(value -> value.isString() && value.asString().startsWith("http"))
+                        .ifPresent(value -> object.set(key, PLACEHOLDER_ID));
+            }
+        });
 
-        return jsonNode.toPrettyString();
+        return json.toString(FORMATTED);
     }
 
     /**
@@ -64,35 +72,37 @@ public abstract class AbstractCookbookTest {
      *
      * @param aJsonString A JSON string to be updated
      * @return The JsonString that was fed to this method
-     * @throws JsonProcessingException If the JSON cannot be parsed
      */
-    protected String updateDuration(final String aJsonString) throws JsonProcessingException {
-        final ObjectNode jsonNode = (ObjectNode) JSON.getReader().readTree(aJsonString);
-        final List<JsonNode> list = jsonNode.findParents(JsonKeys.DURATION);
+    protected String updateDuration(final String aJsonString) {
+        final JsonValue json = Json.parse(aJsonString);
 
-        if (list != null) {
-            for (final JsonNode node : list) {
-                final String duration = String.valueOf(node.get(JsonKeys.DURATION).asDouble());
-                ((ObjectNode) node).put(JsonKeys.DURATION, Float.valueOf(duration));
-            }
-        }
+        // Set from the float's text, so a whole number keeps its decimal point as the library writes it (e.g. 4.0)
+        forEachObject(json, object -> object.get(JsonKeys.DURATION).filter(JsonValue::isNumber).ifPresent(duration -> {
+            final float seconds = Float.parseFloat(duration.toString());
 
-        return jsonNode.toPrettyString();
+            object.set(JsonKeys.DURATION, Json.parse(Float.toString(seconds)));
+        }));
+
+        return json.toString(FORMATTED);
     }
 
     /**
-     * Normalize a particular ID value.
+     * Visits every object in a JSON value, including the value itself and those nested in objects and arrays.
      *
-     * @param aKey A JSON key for the ID value to normalize
-     * @param aNodeList A list of parent nodes for the supplied JSON key
+     * @param aValue A JSON value
+     * @param aVisitor An action to perform on each object
      */
-    private void normalizeID(final String aKey, final List<JsonNode> aNodeList) {
-        if (aNodeList != null) {
-            for (final JsonNode node : aNodeList) {
-                if (node.get(aKey).asText().startsWith("http")) {
-                    ((ObjectNode) node).put(aKey, PLACEHOLDER_ID);
-                }
+    private static void forEachObject(final JsonValue aValue, final Consumer<JsonObject> aVisitor) {
+        if (aValue.isObject()) {
+            final JsonObject object = aValue.asObject();
+
+            aVisitor.accept(object);
+
+            for (final String name : object.names()) {
+                object.get(name).ifPresent(child -> forEachObject(child, aVisitor));
             }
+        } else if (aValue.isArray()) {
+            aValue.asArray().forEach(child -> forEachObject(child, aVisitor));
         }
     }
 
