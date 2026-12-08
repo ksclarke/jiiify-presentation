@@ -6,7 +6,6 @@ import static org.junit.Assert.assertFalse;
 import info.freelibrary.iiif.presentation.v3.properties.Homepage;
 import info.freelibrary.iiif.presentation.v3.properties.Rendering;
 import info.freelibrary.iiif.presentation.v3.properties.SeeAlso;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 
 import org.junit.Test;
 
@@ -31,7 +30,7 @@ public class LinkPropertyAdapterTest {
         assertEquals("https://example.org/home", homepage.getID());
         final String output = IIIFJsonb.standard().type(Homepage.class).toJson(homepage);
 
-        assertEquals(JSON.readTree(HOMEPAGE), JSON.readTree(output));
+        assertEquals(TestJson.readTree(HOMEPAGE), TestJson.readTree(output));
     }
 
     /**
@@ -60,7 +59,8 @@ public class LinkPropertyAdapterTest {
                 + "\"profile\":\"https://example.org/profile\"}";
         final Rendering rendering = IIIFJsonb.standard().type(Rendering.class).fromJson(json);
 
-        assertEquals(JSON.readTree(json), JSON.readTree(IIIFJsonb.standard().type(Rendering.class).toJson(rendering)));
+        assertEquals(TestJson.readTree(json),
+                TestJson.readTree(IIIFJsonb.standard().type(Rendering.class).toJson(rendering)));
     }
 
     /**
@@ -74,7 +74,7 @@ public class LinkPropertyAdapterTest {
     }
 
     /**
-     * Checks that empty language lists are omitted from the output, as Jackson omits them.
+     * Checks that empty language lists are omitted from the output.
      *
      * @throws Exception If the test JSON cannot be read
      */
@@ -84,6 +84,6 @@ public class LinkPropertyAdapterTest {
         final SeeAlso seeAlso = IIIFJsonb.standard().type(SeeAlso.class).fromJson(json);
         final String output = IIIFJsonb.standard().type(SeeAlso.class).toJson(seeAlso);
 
-        assertFalse(JSON.readTree(output).has("language"));
+        assertFalse(TestJson.readTree(output).has("language"));
     }
 }

@@ -8,14 +8,12 @@ import static org.junit.Assert.fail;
 
 import org.junit.Test;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import info.freelibrary.iiif.presentation.v3.Service;
 import info.freelibrary.iiif.presentation.v3.services.ImageService3;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 
 /**
- * Tests the avaje service adapter against the Jackson output for image services.
+ * Tests the avaje service adapter's round trips for image services.
  */
 public class ServiceAdapterTest {
 
@@ -39,7 +37,7 @@ public class ServiceAdapterTest {
     private static final String VERSION_TWO_JSON = "{\"@id\":\"https://example.org/iiif/v2\",\"@type\":"
             + "\"ImageService2\",\"profile\":\"http://iiif.io/api/image/2/level1.json\"}";
 
-    /** A service with a nested service, which is bridged through Jackson. */
+    /** A service with a nested service. */
     private static final String NESTED_JSON = "{\"id\":\"https://example.org/iiif/nested\","
             + "\"type\":\"ImageService3\",\"profile\":\"level1\",\"service\":[{"
             + "\"@id\":\"https://example.org/auth\",\"@type\":\"AuthCookieService1\","
@@ -49,19 +47,19 @@ public class ServiceAdapterTest {
     private static final String NO_ID_JSON = "{\"type\":\"ImageService3\",\"profile\":\"level1\"}";
 
     /**
-     * Checks that a level 1 image service with tiles and formats round-trips to the same output as Jackson.
+     * Checks that a level 1 image service with tiles and formats round-trips unchanged.
      */
     @Test
     public void testLevelOneRoundTrip() throws Exception {
-        assertParity(LEVEL_ONE_JSON);
+        assertRoundTrip(LEVEL_ONE_JSON);
     }
 
     /**
-     * Checks that a level 0 image service with sizes round-trips to the same output as Jackson.
+     * Checks that a level 0 image service with sizes round-trips unchanged.
      */
     @Test
     public void testLevelZeroRoundTrip() throws Exception {
-        assertParity(LEVEL_ZERO_JSON);
+        assertRoundTrip(LEVEL_ZERO_JSON);
     }
 
     /**
@@ -74,7 +72,7 @@ public class ServiceAdapterTest {
         assertTrue(output, output.contains("\"@id\""));
         assertTrue(output, output.contains("\"@type\""));
         assertFalse(output, output.contains("\"id\""));
-        assertParity(VERSION_TWO_JSON);
+        assertRoundTrip(VERSION_TWO_JSON);
     }
 
     /**
@@ -82,11 +80,15 @@ public class ServiceAdapterTest {
      */
     @Test
     public void testNestedServiceIsKept() throws Exception {
-        final JsonNode nested = JSON.readTree(roundTripAvaje(NESTED_JSON)).get("service");
+        final JsonTree nested = TestJson.readTree(roundTripAvaje(NESTED_JSON)).get("service");
 
         assertNotNull(nested);
         assertEquals(1, nested.size());
-        assertParity(NESTED_JSON);
+        // The nested service gains its auth context and, questionably as in the old Jackson output, an empty service
+        // array
+        assertRoundTrip(NESTED_JSON, NESTED_JSON
+                .replace("[{\"@id\"", "[{\"@context\":\"http://iiif.io/api/auth/1/context.json\",\"@id\"")
+                .replace("}]}", ",\"service\":[]}]}"));
     }
 
     /**
@@ -114,16 +116,24 @@ public class ServiceAdapterTest {
     }
 
     /**
-     * Asserts that the avaje round trip of a service matches the Jackson round trip as JSON trees.
+     * Asserts that a service read and written by avaje is the same JSON as the input.
      *
      * @param aJson The service JSON
      * @throws Exception If the JSON cannot be read or written
      */
-    private static void assertParity(final String aJson) throws Exception {
-        final JsonNode avaje = JSON.readTree(roundTripAvaje(aJson));
-        final JsonNode jackson = JSON.readTree(JSON.writeValueAsString(JSON.readValue(aJson, Service.class)));
+    private static void assertRoundTrip(final String aJson) throws Exception {
+        assertRoundTrip(aJson, aJson);
+    }
 
-        assertEquals(jackson, avaje);
+    /**
+     * Asserts that a service read and written by avaje gives the expected JSON, for input the library normalizes.
+     *
+     * @param aJson The service JSON
+     * @param aExpected The JSON expected back
+     * @throws Exception If the JSON cannot be read or written
+     */
+    private static void assertRoundTrip(final String aJson, final String aExpected) throws Exception {
+        assertEquals(TestJson.readTree(aExpected), TestJson.readTree(roundTripAvaje(aJson)));
     }
 
     /**

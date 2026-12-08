@@ -7,18 +7,16 @@ import static org.junit.Assert.fail;
 
 import org.junit.Test;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import info.freelibrary.iiif.presentation.v3.AccompanyingCanvas;
 import info.freelibrary.iiif.presentation.v3.Canvas;
 import info.freelibrary.iiif.presentation.v3.PlaceholderCanvas;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 
 import io.avaje.jsonb.Jsonb;
 
 /**
- * Tests the avaje canvas adapter against the Jackson output.
+ * Tests the avaje canvas adapter's round trips.
  */
 public class CanvasAdapterTest {
 
@@ -86,23 +84,26 @@ public class CanvasAdapterTest {
     private static final String MESSAGE_OUTPUT = "avaje output";
 
     /**
-     * Checks that a full canvas, with painting, supplementing and commenting pages, matches Jackson.
+     * Checks that a full canvas, with painting, supplementing and commenting pages, round-trips.
      *
      * @throws Exception If the JSON cannot be read or written
      */
     @Test
     public void testFullCanvasParity() throws Exception {
-        assertParity(FULL_CANVAS_JSON);
+        final String textBody = "{\"id\":\"https://example.org/text.html\",\"type\":\"Text\",\"format\":\"text/html\"}";
+
+        // A text body is written as its bare ID, which drops its format
+        assertRoundTrip(FULL_CANVAS_JSON, FULL_CANVAS_JSON.replace(textBody, "\"https://example.org/text.html\""));
     }
 
     /**
-     * Checks that the supplementing and commenting pages stay in the annotation list, as Jackson writes them.
+     * Checks that the supplementing and commenting pages stay in the annotation list.
      *
      * @throws Exception If the JSON cannot be read or written
      */
     @Test
     public void testAnnotationPagesAreSplit() throws Exception {
-        final JsonNode output = JSON.readTree(roundTrip(FULL_CANVAS_JSON, IIIFJsonb.standard()));
+        final JsonTree output = TestJson.readTree(roundTrip(FULL_CANVAS_JSON, IIIFJsonb.standard()));
 
         assertEquals(1, output.get(JsonKeys.ITEMS).size());
         assertEquals(2, output.get(JsonKeys.ANNOTATIONS).size());
@@ -115,11 +116,11 @@ public class CanvasAdapterTest {
      */
     @Test
     public void testPlaceholderAndNavDate() throws Exception {
-        final JsonNode output = JSON.readTree(roundTrip(NAV_CANVAS_JSON, IIIFJsonb.standard()));
+        final JsonTree output = TestJson.readTree(roundTrip(NAV_CANVAS_JSON, IIIFJsonb.standard()));
 
         assertTrue(output.has(JsonKeys.PLACEHOLDER_CANVAS));
         assertEquals("2020-01-01T00:00:00Z", output.get(JsonKeys.NAV_DATE).asText());
-        assertParity(NAV_CANVAS_JSON);
+        assertRoundTrip(NAV_CANVAS_JSON);
     }
 
     /**
@@ -189,16 +190,25 @@ public class CanvasAdapterTest {
     }
 
     /**
-     * Asserts that the avaje round trip of a canvas matches the Jackson round trip as JSON trees.
+     * Asserts that a canvas read and written by avaje is the same JSON as the input.
      *
      * @param aJson The canvas JSON
      * @throws Exception If the JSON cannot be read or written
      */
-    private static void assertParity(final String aJson) throws Exception {
-        final JsonNode avaje = JSON.readTree(roundTrip(aJson, IIIFJsonb.standard()));
-        final JsonNode jackson = JSON.readTree(JSON.writeValueAsString(JSON.readValue(aJson, Canvas.class)));
+    private static void assertRoundTrip(final String aJson) throws Exception {
+        assertRoundTrip(aJson, aJson);
+    }
 
-        assertEquals(MESSAGE_OUTPUT, jackson, avaje);
+    /**
+     * Asserts that a canvas read and written by avaje gives the expected JSON, for input the library normalizes.
+     *
+     * @param aJson The canvas JSON
+     * @param aExpected The JSON expected back
+     * @throws Exception If the JSON cannot be read or written
+     */
+    private static void assertRoundTrip(final String aJson, final String aExpected) throws Exception {
+        assertEquals(MESSAGE_OUTPUT, TestJson.readTree(aExpected),
+                TestJson.readTree(roundTrip(aJson, IIIFJsonb.standard())));
     }
 
     /**

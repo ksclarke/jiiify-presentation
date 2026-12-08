@@ -25,7 +25,6 @@ import info.freelibrary.iiif.presentation.v3.annotation.SpecificResource;
 import info.freelibrary.iiif.presentation.v3.annotation.SupplementingAnnotation;
 import info.freelibrary.iiif.presentation.v3.annotation.TaggingAnnotation;
 import info.freelibrary.iiif.presentation.v3.annotation.WebAnnotation;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 
 import java.util.List;
 
@@ -80,7 +79,7 @@ public class SubtypeAdapterFactoryTest {
         final String json = IIIFJsonb.standard().type(ContentStateAnnotation.class).toJson(annotation);
 
         assertSame(ContentStateAnnotation.class, annotation.getClass());
-        assertEquals(JSON.readTree(json), JSON.readTree(annotation.toString()));
+        assertEquals(TestJson.readTree(json), TestJson.readTree(annotation.toString()));
         assertTrue(json.contains("contentState"));
     }
 

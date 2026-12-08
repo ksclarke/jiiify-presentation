@@ -4,12 +4,10 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import info.freelibrary.iiif.presentation.v3.properties.selectors.ImageApiSelector;
 import info.freelibrary.iiif.presentation.v3.properties.selectors.PointSelector;
 import info.freelibrary.iiif.presentation.v3.properties.selectors.Selector;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 
 import org.junit.Test;
 
@@ -30,7 +28,7 @@ public class SelectorAdapterTest {
             + "\"conformsTo\":\"http://www.w3.org/TR/media-frags/\",\"value\":\"xywh=0,0,100,100\"}";
 
     /**
-     * Checks that a point selector round trips through the adapter with the same fields as Jackson.
+     * Checks that a point selector round trips through the adapter with the same fields.
      *
      * @throws Exception If the selector cannot be converted
      */
@@ -96,30 +94,28 @@ public class SelectorAdapterTest {
     }
 
     /**
-     * Checks that a point selector writes its time and coordinates with the same type as its Jackson output.
+     * Checks that a point selector writes its time and coordinates with the same number types as its input.
      *
      * @throws Exception If the selector cannot be converted
      */
     @Test
     public void testPointOutputMatchesType() throws Exception {
         final PointSelector selector = (PointSelector) IIIFJsonb.standard().type(Selector.class).fromJson(POINT);
-        final JsonNode output = JSON.readTree(IIIFJsonb.standard().type(Selector.class).toJson(selector));
+        final JsonTree output = TestJson.readTree(IIIFJsonb.standard().type(Selector.class).toJson(selector));
 
         assertEquals("PointSelector", output.get("type").asText());
         assertEquals(10, output.get("x").asInt());
     }
 
     /**
-     * Asserts that a selector JSON string round trips to the same tree as Jackson's output.
+     * Asserts that a selector read and written by avaje is the same JSON as the input.
      *
      * @param aJson The selector JSON
      * @throws Exception If the selector cannot be converted
      */
     private static void assertRoundTrip(final String aJson) throws Exception {
         final Selector selector = IIIFJsonb.standard().type(Selector.class).fromJson(aJson);
-        final JsonNode avajeOutput = JSON.readTree(IIIFJsonb.standard().type(Selector.class).toJson(selector));
-        final JsonNode jacksonOutput = JSON.readTree(JSON.writeValueAsString(JSON.readValue(aJson, Selector.class)));
-
-        assertEquals(jacksonOutput, avajeOutput);
+        final JsonTree avajeOutput = TestJson.readTree(IIIFJsonb.standard().type(Selector.class).toJson(selector));
+        assertEquals(TestJson.readTree(aJson), avajeOutput);
     }
 }

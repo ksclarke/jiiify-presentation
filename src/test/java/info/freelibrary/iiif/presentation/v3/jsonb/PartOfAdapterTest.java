@@ -5,10 +5,8 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import info.freelibrary.iiif.presentation.v3.properties.PartOf;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 
 import org.junit.Test;
 
@@ -50,7 +48,8 @@ public class PartOfAdapterTest {
 
         assertEquals(MANIFEST_ID, partOf.getID());
         assertEquals(MANIFEST, partOf.getType().orElseThrow());
-        assertEquals(JSON.readTree(json), JSON.readTree(IIIFJsonb.standard().type(PartOf.class).toJson(partOf)));
+        assertEquals(TestJson.readTree(json),
+                TestJson.readTree(IIIFJsonb.standard().type(PartOf.class).toJson(partOf)));
     }
 
     /**
@@ -84,14 +83,14 @@ public class PartOfAdapterTest {
                 + "\"id\":\"https://example.org/collection\",\"type\":\"Collection\","
                 + "\"label\":{\"en\":[\"Collection\"]}}";
         final PartOf partOf = IIIFJsonb.standard().type(PartOf.class).fromJson(json);
-        final JsonNode found = JSON.readTree(IIIFJsonb.standard().type(PartOf.class).toJson(partOf));
+        final JsonTree found = TestJson.readTree(IIIFJsonb.standard().type(PartOf.class).toJson(partOf));
 
         assertFalse(found.has(CONTEXT_KEY));
         assertEquals("Collection", found.get(TYPE_KEY).asText());
     }
 
     /**
-     * Checks that an embedded manifest is written without its context, matching Jackson.
+     * Checks that an embedded manifest is written without its context.
      *
      * @throws Exception If the test JSON cannot be read
      */
@@ -100,15 +99,15 @@ public class PartOfAdapterTest {
         final String json = CONTEXT_PREFIX + "\"id\":\"https://example.org/manifest\",\"type\":\"Manifest\","
                 + "\"label\":{\"en\":[\"Manifest\"]}}";
         final PartOf partOf = IIIFJsonb.standard().type(PartOf.class).fromJson(json);
-        final JsonNode found = JSON.readTree(IIIFJsonb.standard().type(PartOf.class).toJson(partOf));
-        final JsonNode expected = JSON.readTree(JSON.writeValueAsString(JSON.readValue(json, PartOf.class)));
+        final JsonTree found = TestJson.readTree(IIIFJsonb.standard().type(PartOf.class).toJson(partOf));
+        final JsonTree expected = TestJson.readTree("{" + json.substring(CONTEXT_PREFIX.length()));
 
         assertFalse(found.has(CONTEXT_KEY));
         assertEquals(expected, found);
     }
 
     /**
-     * Checks that an embedded annotation collection round-trips with Jackson parity, and that URI-link mode writes its
+     * Checks that an embedded annotation collection round-trips, and that URI-link mode writes its
      * first page as a string.
      *
      * @throws Exception If the test JSON cannot be read
@@ -119,7 +118,7 @@ public class PartOfAdapterTest {
                 + "\"label\":{\"en\":[\"Annotations\"]},"
                 + "\"first\":{\"id\":\"" + PAGE_ID + "\",\"type\":\"AnnotationPage\"}}";
         final PartOf partOf = IIIFJsonb.standard().type(PartOf.class).fromJson(json);
-        final JsonNode found = JSON.readTree(IIIFJsonb.standard().type(PartOf.class).toJson(partOf));
+        final JsonTree found = TestJson.readTree(IIIFJsonb.standard().type(PartOf.class).toJson(partOf));
 
         assertEquals("AnnotationCollection", found.get(TYPE_KEY).asText());
         assertEquals(PAGE_ID, found.get("first").get("id").asText());

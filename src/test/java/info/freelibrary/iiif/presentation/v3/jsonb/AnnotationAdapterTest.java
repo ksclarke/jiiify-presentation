@@ -4,14 +4,12 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import info.freelibrary.iiif.presentation.v3.Annotation;
 import info.freelibrary.iiif.presentation.v3.annotation.CommentingAnnotation;
 import info.freelibrary.iiif.presentation.v3.annotation.ContentStateAnnotation;
 import info.freelibrary.iiif.presentation.v3.annotation.PaintingAnnotation;
 import info.freelibrary.iiif.presentation.v3.annotation.SupplementingAnnotation;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 
 import info.freelibrary.iiif.presentation.v3.utils.json.JsonParsingException;
 import org.junit.Test;
@@ -39,7 +37,7 @@ public class AnnotationAdapterTest {
         final Annotation<?> annotation = IIIFJsonb.standard().type(Annotation.class).fromJson(PAINTING);
 
         assertTrue(annotation instanceof PaintingAnnotation);
-        assertEquals(JSON.readTree(PAINTING), readBack(annotation));
+        assertEquals(TestJson.readTree(PAINTING), readBack(annotation));
     }
 
     /**
@@ -56,7 +54,7 @@ public class AnnotationAdapterTest {
         final Annotation<?> annotation = IIIFJsonb.standard().type(Annotation.class).fromJson(json);
 
         assertTrue(annotation instanceof SupplementingAnnotation);
-        assertEquals(JSON.readTree(json), readBack(annotation));
+        assertEquals(TestJson.readTree(json), readBack(annotation));
     }
 
     /**
@@ -66,14 +64,14 @@ public class AnnotationAdapterTest {
      */
     @Test
     public void testCommentingAnnotation() throws Exception {
+        final String body = "{\"id\":\"https://example.org/text.txt\",\"type\":\"Text\",\"format\":\"text/plain\"}";
         final String json = "{\"id\":\"https://example.org/anno/3\",\"type\":\"Annotation\","
-                + "\"motivation\":\"commenting\","
-                + "\"body\":{\"id\":\"https://example.org/text.txt\",\"type\":\"Text\",\"format\":\"text/plain\"},"
-                + TARGET_TAIL;
+                + "\"motivation\":\"commenting\",\"body\":" + body + "," + TARGET_TAIL;
         final Annotation<?> annotation = IIIFJsonb.standard().type(Annotation.class).fromJson(json);
 
         assertTrue(annotation instanceof CommentingAnnotation);
-        assertEquals(jacksonRoundTrip(json), readBack(annotation));
+        // A text body is written as its bare ID, which drops its format
+        assertEquals(expected(json.replace(body, "\"https://example.org/text.txt\"")), readBack(annotation));
     }
 
     /**
@@ -146,14 +144,13 @@ public class AnnotationAdapterTest {
     }
 
     /**
-     * Reads an annotation with Jackson and writes it back, so the avaje output can be compared with Jackson's.
+     * Parses the JSON an annotation is expected to be written as.
      *
-     * @param aJson The annotation JSON
-     * @return Jackson's round trip of the annotation as a tree
-     * @throws Exception If the annotation cannot be read or written
+     * @param aJson The expected annotation JSON
+     * @return The JSON as a tree
      */
-    private static JsonNode jacksonRoundTrip(final String aJson) throws Exception {
-        return JSON.readTree(JSON.writeValueAsString(JSON.readValue(aJson, Annotation.class)));
+    private static JsonTree expected(final String aJson) {
+        return TestJson.readTree(aJson);
     }
 
     /**
@@ -163,7 +160,7 @@ public class AnnotationAdapterTest {
      * @return The written annotation as a tree
      * @throws Exception If the annotation cannot be written
      */
-    private static JsonNode readBack(final Annotation<?> aAnnotation) throws Exception {
-        return JSON.readTree(IIIFJsonb.standard().type(Annotation.class).toJson(aAnnotation));
+    private static JsonTree readBack(final Annotation<?> aAnnotation) throws Exception {
+        return TestJson.readTree(IIIFJsonb.standard().type(Annotation.class).toJson(aAnnotation));
     }
 }

@@ -4,7 +4,6 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThrows;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import info.freelibrary.iiif.presentation.v3.properties.Provider;
 import info.freelibrary.iiif.presentation.v3.utils.JSON;
@@ -12,7 +11,7 @@ import info.freelibrary.iiif.presentation.v3.utils.JSON;
 import org.junit.Test;
 
 /**
- * Tests the native provider adapter against Jackson and against its own rejection rules.
+ * Tests the native provider adapter's round trips and its rejection rules.
  */
 public class ProviderAdapterTest {
 
@@ -48,7 +47,7 @@ public class ProviderAdapterTest {
             + "\",\"type\":\"Text\",\"label\":{\"en\":[\"Home\"]},\"format\":\"text/html\"}";
 
     /**
-     * Checks that a provider with a homepage and a logo matches Jackson's output.
+     * Checks that a provider with a homepage and a logo round-trips unchanged.
      *
      * @throws Exception If the test JSON cannot be read
      */
@@ -56,7 +55,7 @@ public class ProviderAdapterTest {
     public void testFullProviderRoundTrip() throws Exception {
         final String json = provider(field(HOMEPAGE, array(HOMEPAGE_JSON)), field(LOGO, array(LOGO_JSON)));
 
-        assertEquals(jacksonTree(json), JSON.readTree(roundTrip(json)));
+        assertEquals(expected(json), TestJson.readTree(roundTrip(json)));
     }
 
     /**
@@ -68,7 +67,8 @@ public class ProviderAdapterTest {
     public void testSingleLogoObject() throws Exception {
         final String json = provider(field(LOGO, LOGO_JSON));
 
-        assertEquals(jacksonTree(json), JSON.readTree(roundTrip(json)));
+        // A single logo is written as an array
+        assertEquals(expected(provider(field(LOGO, "[" + LOGO_JSON + "]"))), TestJson.readTree(roundTrip(json)));
     }
 
     /**
@@ -81,7 +81,7 @@ public class ProviderAdapterTest {
         final String json = provider();
         final String output = roundTrip(json);
 
-        assertEquals(jacksonTree(json), JSON.readTree(output));
+        assertEquals(expected(json), TestJson.readTree(output));
         assertFalse(output.contains(HOMEPAGE));
         assertFalse(output.contains(LOGO));
     }
@@ -145,14 +145,13 @@ public class ProviderAdapterTest {
     }
 
     /**
-     * Reads a provider through Jackson and writes it back as a tree.
+     * Parses the JSON a provider is expected to be written as.
      *
-     * @param aJson The provider JSON
-     * @return Jackson's output as a tree
-     * @throws Exception If the JSON cannot be read
+     * @param aJson The expected provider JSON
+     * @return The JSON as a tree
      */
-    private static JsonNode jacksonTree(final String aJson) throws Exception {
-        return JSON.readTree(JSON.writeValueAsString(JSON.readValue(aJson, Provider.class)));
+    private static JsonTree expected(final String aJson) {
+        return TestJson.readTree(aJson);
     }
 
     /**

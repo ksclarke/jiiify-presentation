@@ -7,6 +7,7 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import info.freelibrary.util.warnings.JDK;
 import info.freelibrary.util.warnings.PMD;
@@ -525,6 +526,34 @@ final class JsonTree implements Iterable<JsonTree> {
      */
     float floatValue() {
         return myKind == Kind.NUMBER ? ((Number) myValue).floatValue() : 0F;
+    }
+
+    /**
+     * Whether another node holds the same JSON value. Objects are equal when they have the same fields with equal
+     * values, in any order; arrays when their elements are equal in order. As in Jackson's tree, an integer and a
+     * decimal number aren't equal even if their values are.
+     *
+     * @param aObject Another object
+     * @return True if the object is a node with the same value
+     */
+    @Override
+    public boolean equals(final Object aObject) {
+        if (this == aObject) {
+            return true;
+        }
+
+        if (!(aObject instanceof final JsonTree other) || myKind != other.myKind) {
+            return false;
+        }
+
+        // Integral numbers may be stored as different integer types, so numbers are compared by their text; a decimal's
+        // text always has a point or exponent, so it never matches an integer's
+        return myKind == Kind.NUMBER ? asText().equals(other.asText()) : Objects.equals(myValue, other.myValue);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(myKind, myKind == Kind.NUMBER ? asText() : myValue);
     }
 
     /**

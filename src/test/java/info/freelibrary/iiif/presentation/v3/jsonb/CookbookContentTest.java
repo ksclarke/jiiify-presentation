@@ -3,7 +3,6 @@ package info.freelibrary.iiif.presentation.v3.jsonb;
 import static info.freelibrary.util.Constants.*;
 import static org.junit.Assert.assertEquals;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.Test;
 
 import java.io.IOException;
@@ -67,15 +66,15 @@ public class CookbookContentTest {
      * @param aInContent Whether the node sits under a field that holds content resources
      * @throws IOException If a resource cannot be converted to JSON
      */
-    private void inspect(final JsonNode aNode, final String aPath, final boolean aInContent) throws IOException {
+    private void inspect(final JsonTree aNode, final String aPath, final boolean aInContent) throws IOException {
         if (aNode.isObject()) {
-            final JsonNode type = aNode.get(TYPE);
+            final JsonTree type = aNode.get(TYPE);
 
             if (aInContent && type != null && CONTENT_TYPES.contains(type.asText())) {
                 compareContent(aNode, aPath);
             }
 
-            for (final Map.Entry<String, JsonNode> field : aNode.properties()) {
+            for (final Map.Entry<String, JsonTree> field : TestJson.properties(aNode)) {
                 final boolean content = CONTENT_FIELDS.contains(field.getKey());
                 inspect(field.getValue(), aPath + SLASH + field.getKey(), content);
             }
@@ -93,15 +92,15 @@ public class CookbookContentTest {
      * @param aPath Its JSON path
      * @throws IOException If the fragment cannot be converted to JSON
      */
-    private void compareContent(final JsonNode aNode, final String aPath) throws IOException {
+    private void compareContent(final JsonTree aNode, final String aPath) throws IOException {
         final String json = aNode.toString();
         final Class<?> type = ContentResourceFactory.classOf(aNode.get(TYPE).asText());
         final String output = roundTripAvaje(json, type);
-        final JsonNode avajeOutput;
+        final JsonTree avajeOutput;
 
         try {
             avajeOutput = TestJson.readTree(output);
-        } catch (final IOException details) {
+        } catch (final RuntimeException details) {
             myFailures.add(aPath + " (avaje output is not JSON: " + output + CLOSE_PAREN);
             return;
         }

@@ -6,15 +6,13 @@ import static org.junit.Assert.fail;
 
 import org.junit.Test;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import info.freelibrary.iiif.presentation.v3.Collection;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 
 import io.avaje.jsonb.Jsonb;
 
 /**
- * Tests the avaje collection adapter against the Jackson output.
+ * Tests the avaje collection adapter's round trips.
  */
 public class CollectionAdapterTest {
 
@@ -81,13 +79,13 @@ public class CollectionAdapterTest {
     private static final String UNKNOWN_ITEM = "Unknown collection item type";
 
     /**
-     * Checks that a minimal collection, with a single string context, matches Jackson.
+     * Checks that a minimal collection, with a single string context, round-trips.
      *
      * @throws Exception If the JSON cannot be read or written
      */
     @Test
     public void testMinimalCollectionParity() throws Exception {
-        assertParity(MINIMAL_JSON);
+        assertRoundTrip(MINIMAL_JSON, MINIMAL_JSON.replace(",\"items\":[]", ""));
     }
 
     /**
@@ -97,20 +95,20 @@ public class CollectionAdapterTest {
      */
     @Test
     public void testSingleContextIsAString() throws Exception {
-        final JsonNode output = JSON.readTree(roundTrip(MINIMAL_JSON, IIIFJsonb.standard()));
+        final JsonTree output = TestJson.readTree(roundTrip(MINIMAL_JSON, IIIFJsonb.standard()));
 
         assertEquals(PRESENTATION_CONTEXT, output.get(CONTEXT).asText());
     }
 
     /**
      * Checks that a collection with a manifest item, a thumbnail and a navigation date, and a sub-collection item
-     * without a label, matches Jackson.
+     * without a label, round-trips.
      *
      * @throws Exception If the JSON cannot be read or written
      */
     @Test
     public void testMixedItemsParity() throws Exception {
-        assertParity(MIXED_JSON);
+        assertRoundTrip(MIXED_JSON, withContext(MIXED_JSON));
     }
 
     /**
@@ -140,16 +138,24 @@ public class CollectionAdapterTest {
     }
 
     /**
-     * Compares the avaje output for a collection with the Jackson output.
+     * Asserts that a collection read and written by avaje is the same JSON as the input.
      *
      * @param aJson The collection JSON
      * @throws Exception If the JSON cannot be read or written
      */
-    private static void assertParity(final String aJson) throws Exception {
-        final JsonNode expected = JSON.readTree(JSON.writeValueAsString(JSON.readValue(aJson, Collection.class)));
-        final JsonNode actual = JSON.readTree(roundTrip(aJson, IIIFJsonb.standard()));
+    private static void assertRoundTrip(final String aJson) throws Exception {
+        assertRoundTrip(aJson, aJson);
+    }
 
-        assertEquals(expected, actual);
+    /**
+     * Asserts that a collection read and written by avaje gives the expected JSON, for input the library normalizes.
+     *
+     * @param aJson The collection JSON
+     * @param aExpected The JSON expected back
+     * @throws Exception If the JSON cannot be read or written
+     */
+    private static void assertRoundTrip(final String aJson, final String aExpected) throws Exception {
+        assertEquals(TestJson.readTree(aExpected), TestJson.readTree(roundTrip(aJson, IIIFJsonb.standard())));
     }
 
     /**
@@ -161,5 +167,15 @@ public class CollectionAdapterTest {
      */
     private static String roundTrip(final String aJson, final Jsonb aJsonb) {
         return aJsonb.type(Collection.class).toJson(aJsonb.type(Collection.class).fromJson(aJson));
+    }
+
+    /**
+     * Adds the presentation context a top-level resource is written with to JSON that has none.
+     *
+     * @param aJson A resource's JSON, without a context
+     * @return The JSON with the context
+     */
+    private static String withContext(final String aJson) {
+        return "{\"" + CONTEXT + "\":\"" + PRESENTATION_CONTEXT + "\"," + aJson.substring(1);
     }
 }

@@ -11,10 +11,9 @@ import org.junit.Test;
 
 import io.avaje.json.JsonWriter;
 
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 
 /**
- * Tests the Jackson-free JSON tree used by the avaje adapters.
+ * Tests the JSON tree used by the avaje adapters.
  */
 public class JsonTreeTest {
 
@@ -62,7 +61,7 @@ public class JsonTreeTest {
             JsonTrees.write(writer, JsonTrees.parse(DOCUMENT));
         }
 
-        assertEquals(JSON.readTree(DOCUMENT), JSON.readTree(output.toString()));
+        assertEquals(TestJson.readTree(DOCUMENT), TestJson.readTree(output.toString()));
     }
 
     /**

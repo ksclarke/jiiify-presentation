@@ -2,7 +2,6 @@ package info.freelibrary.iiif.presentation.v3.jsonb;
 
 import static org.junit.Assert.assertEquals;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import info.freelibrary.iiif.presentation.v3.AnnotationPage;
 import org.junit.Test;
 
@@ -63,13 +62,13 @@ public class CookbookAnnotationPageTest {
      * @param aPath The current fixture path
      * @throws IOException If a page cannot be converted to JSON
      */
-    private void inspect(final JsonNode aNode, final String aPath) throws IOException {
+    private void inspect(final JsonTree aNode, final String aPath) throws IOException {
         if (aNode.isObject()) {
             if (ANNOTATION_PAGE.equals(aNode.path(TYPE).asText())) {
                 comparePage(aNode, aPath);
             }
 
-            for (final Map.Entry<String, JsonNode> field : aNode.properties()) {
+            for (final Map.Entry<String, JsonTree> field : TestJson.properties(aNode)) {
                 inspect(field.getValue(), aPath + SLASH + field.getKey());
             }
         } else if (aNode.isArray()) {
@@ -86,9 +85,9 @@ public class CookbookAnnotationPageTest {
      * @param aPath Its JSON path
      * @throws IOException If the fragment cannot be converted to JSON
      */
-    private void comparePage(final JsonNode aNode, final String aPath) throws IOException {
+    private void comparePage(final JsonTree aNode, final String aPath) throws IOException {
         final String json = aNode.toString();
-        final JsonNode avajeOutput;
+        final JsonTree avajeOutput;
 
         try {
             avajeOutput = TestJson.readTree(roundTripAvaje(json));

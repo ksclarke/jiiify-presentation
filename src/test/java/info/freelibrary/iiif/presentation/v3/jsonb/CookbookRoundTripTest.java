@@ -13,7 +13,6 @@ import java.util.stream.Stream;
 
 import org.junit.Test;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import info.freelibrary.iiif.presentation.v3.Annotation;
 import info.freelibrary.iiif.presentation.v3.AnnotationPage;
@@ -85,7 +84,7 @@ public class CookbookRoundTripTest {
 
         try (Stream<Path> paths = Files.walk(COOKBOOK_PATH)) {
             for (final Path path : paths.filter(file -> file.toString().endsWith(".json")).toList()) {
-                final JsonNode root = TestJson.readTree(Files.readString(path));
+                final JsonTree root = TestJson.readTree(Files.readString(path));
                 final String type = root.path(TYPE).asText();
 
                 if (ROOT_TYPES.containsKey(type)) {
@@ -115,7 +114,7 @@ public class CookbookRoundTripTest {
      * @throws IOException If the output cannot be converted to JSON
      */
     private <T> void compare(final Class<T> aType, final String aJson, final String aPath) throws IOException {
-        final JsonNode avajeOutput;
+        final JsonTree avajeOutput;
 
         try {
             avajeOutput = TestJson.readTree(avajeRoundTrip(aType, aJson));

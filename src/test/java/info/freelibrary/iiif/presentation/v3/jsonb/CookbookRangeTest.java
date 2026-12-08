@@ -3,7 +3,6 @@ package info.freelibrary.iiif.presentation.v3.jsonb;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import info.freelibrary.iiif.presentation.v3.Range;
 import io.avaje.jsonb.Jsonb;
 import org.junit.Test;
@@ -70,9 +69,9 @@ public class CookbookRangeTest {
      * @param aPath The current fixture path
      * @throws IOException If a range cannot be converted to JSON
      */
-    private void inspect(final JsonNode aNode, final String aPath) throws IOException {
+    private void inspect(final JsonTree aNode, final String aPath) throws IOException {
         if (aNode.isObject()) {
-            for (final Map.Entry<String, JsonNode> field : aNode.properties()) {
+            for (final Map.Entry<String, JsonTree> field : TestJson.properties(aNode)) {
                 if (STRUCTURES.equals(field.getKey()) && field.getValue().isArray()) {
                     for (int index = 0; index < field.getValue().size(); index++) {
                         compareRange(field.getValue().get(index), aPath + SLASH + STRUCTURES + SLASH + index);
@@ -95,9 +94,9 @@ public class CookbookRangeTest {
      * @param aPath Its JSON path
      * @throws IOException If the fragment cannot be converted to JSON
      */
-    private void compareRange(final JsonNode aNode, final String aPath) throws IOException {
+    private void compareRange(final JsonTree aNode, final String aPath) throws IOException {
         final String json = aNode.toString();
-        final JsonNode avajeOutput;
+        final JsonTree avajeOutput;
 
         myChecked++;
 

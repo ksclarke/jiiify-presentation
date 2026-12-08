@@ -2,7 +2,6 @@ package info.freelibrary.iiif.presentation.v3.jsonb;
 
 import static org.junit.Assert.assertEquals;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import info.freelibrary.iiif.presentation.v3.Annotation;
 import org.junit.Test;
 
@@ -64,15 +63,15 @@ public class CookbookAnnotationTest {
      * @param aPath The current fixture path
      * @throws IOException If an annotation cannot be converted to JSON
      */
-    private void inspect(final JsonNode aNode, final String aPath) throws IOException {
+    private void inspect(final JsonTree aNode, final String aPath) throws IOException {
         if (aNode.isObject()) {
-            final JsonNode type = aNode.get(TYPE);
+            final JsonTree type = aNode.get(TYPE);
 
             if (type != null && ANNOTATION.equals(type.asText())) {
                 compareAnnotation(aNode, aPath);
             }
 
-            for (final Map.Entry<String, JsonNode> field : aNode.properties()) {
+            for (final Map.Entry<String, JsonTree> field : TestJson.properties(aNode)) {
                 inspect(field.getValue(), aPath + SLASH + field.getKey());
             }
         } else if (aNode.isArray()) {
@@ -89,15 +88,15 @@ public class CookbookAnnotationTest {
      * @param aPath Its JSON path
      * @throws IOException If the fragment cannot be converted to JSON
      */
-    private void compareAnnotation(final JsonNode aNode, final String aPath) throws IOException {
+    private void compareAnnotation(final JsonTree aNode, final String aPath) throws IOException {
         final String json = aNode.toString();
         final String output = IIIFJsonb.standard().type(Annotation.class)
                 .toJson(IIIFJsonb.standard().type(Annotation.class).fromJson(json));
-        final JsonNode avajeOutput;
+        final JsonTree avajeOutput;
 
         try {
             avajeOutput = TestJson.readTree(output);
-        } catch (final IOException details) {
+        } catch (final RuntimeException details) {
             myFailures.add(aPath + " (avaje output is not JSON: " + output + CLOSE_PAREN);
             return;
         }

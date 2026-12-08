@@ -6,16 +6,14 @@ import static org.junit.Assert.assertThrows;
 
 import org.junit.Test;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import info.freelibrary.iiif.presentation.v3.exts.geo.NavPlace;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 
 import io.avaje.jsonb.Jsonb;
 
 /**
- * Tests the avaje navigation place adapter against the Jackson output.
+ * Tests the avaje navigation place adapter's round trips.
  */
 public class NavPlaceAdapterTest {
 
@@ -86,23 +84,23 @@ public class NavPlaceAdapterTest {
     private static final String BOX_FEATURE_JSON = COLLECTION_OPEN + LINE_FEATURE_BOX + COLLECTION_CLOSE;
 
     /**
-     * Checks that a navigation place with several geometry types matches Jackson.
+     * Checks that a navigation place with several geometry types round-trips.
      *
      * @throws Exception If the JSON cannot be read or written
      */
     @Test
     public void testFullNavPlaceParity() throws Exception {
-        assertParity(FULL_JSON);
+        assertRoundTrip(FULL_JSON);
     }
 
     /**
-     * Checks that a single feature with a bounding box matches Jackson.
+     * Checks that a single feature with a bounding box round-trips.
      *
      * @throws Exception If the JSON cannot be read or written
      */
     @Test
     public void testSingleFeatureParity() throws Exception {
-        assertParity(SINGLE_FEATURE_JSON);
+        assertRoundTrip(SINGLE_FEATURE_JSON);
     }
 
     /**
@@ -113,8 +111,8 @@ public class NavPlaceAdapterTest {
      */
     @Test
     public void testFeatureWithoutIDOmitsID() throws Exception {
-        final JsonNode output = JSON.readTree(roundTrip(FULL_JSON, IIIFJsonb.standard()));
-        final JsonNode feature = output.get(JsonKeys.FEATURES).get(1);
+        final JsonTree output = TestJson.readTree(roundTrip(FULL_JSON, IIIFJsonb.standard()));
+        final JsonTree feature = output.get(JsonKeys.FEATURES).get(1);
 
         assertFalse(feature.has(JsonKeys.ID));
         assertEquals(2, feature.get(JsonKeys.GEOMETRY).get(JsonKeys.COORDINATES).size());
@@ -127,8 +125,8 @@ public class NavPlaceAdapterTest {
      */
     @Test
     public void testBoundingBoxRoundTrips() throws Exception {
-        final JsonNode input = JSON.readTree(BOX_FEATURE_JSON);
-        final JsonNode output = JSON.readTree(roundTrip(BOX_FEATURE_JSON, IIIFJsonb.standard()));
+        final JsonTree input = TestJson.readTree(BOX_FEATURE_JSON);
+        final JsonTree output = TestJson.readTree(roundTrip(BOX_FEATURE_JSON, IIIFJsonb.standard()));
 
         assertEquals(input.get(JsonKeys.FEATURES), output.get(JsonKeys.FEATURES));
     }
@@ -140,8 +138,8 @@ public class NavPlaceAdapterTest {
      */
     @Test
     public void testBoundingBoxWithAltitudesRoundTrips() throws Exception {
-        final JsonNode input = JSON.readTree(BOX_3D_JSON);
-        final JsonNode output = JSON.readTree(roundTrip(COLLECTION_OPEN + BOX_3D_JSON + COLLECTION_CLOSE,
+        final JsonTree input = TestJson.readTree(BOX_3D_JSON);
+        final JsonTree output = TestJson.readTree(roundTrip(COLLECTION_OPEN + BOX_3D_JSON + COLLECTION_CLOSE,
                 IIIFJsonb.standard()));
 
         assertEquals(input.get(JsonKeys.BOUNDING_BOX), output.get(JsonKeys.FEATURES).get(0).get(JsonKeys.BOUNDING_BOX));
@@ -175,16 +173,13 @@ public class NavPlaceAdapterTest {
     }
 
     /**
-     * Checks that the avaje output of a navigation place matches the Jackson output.
+     * Asserts that a navigation place read and written by avaje is the same JSON as the input.
      *
      * @param aJson The navigation place JSON
      * @throws Exception If the JSON cannot be read or written
      */
-    private static void assertParity(final String aJson) throws Exception {
-        final JsonNode jacksonOutput = JSON.readTree(JSON.writeValueAsString(JSON.readValue(aJson, NavPlace.class)));
-        final JsonNode avajeOutput = JSON.readTree(roundTrip(aJson, IIIFJsonb.standard()));
-
-        assertEquals(jacksonOutput, avajeOutput);
+    private static void assertRoundTrip(final String aJson) throws Exception {
+        assertEquals(TestJson.readTree(aJson), TestJson.readTree(roundTrip(aJson, IIIFJsonb.standard())));
     }
 
     /**

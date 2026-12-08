@@ -7,15 +7,13 @@ import static org.junit.Assert.fail;
 
 import org.junit.Test;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import info.freelibrary.iiif.presentation.v3.AnnotationPage;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 
 import io.avaje.jsonb.Jsonb;
 
 /**
- * Tests the avaje annotation page adapter against the Jackson output.
+ * Tests the avaje annotation page adapter's round trips.
  */
 public class AnnotationPageAdapterTest {
 
@@ -64,13 +62,13 @@ public class AnnotationPageAdapterTest {
             + "\"type\":\"AnnotationPage\",\"items\":[]}";
 
     /**
-     * Checks that a painting page round-trips to the same output as Jackson.
+     * Checks that a painting page round-trips unchanged.
      *
      * @throws Exception If the JSON cannot be read or written
      */
     @Test
     public void testPaintingPageParity() throws Exception {
-        assertParity(PAINTING_PAGE_JSON);
+        assertRoundTrip(PAINTING_PAGE_JSON);
     }
 
     /**
@@ -83,7 +81,7 @@ public class AnnotationPageAdapterTest {
         final String output = roundTrip(EXTERNAL_PAGE_JSON, IIIFJsonb.standard());
 
         assertTrue(output, output.contains("\"@context\""));
-        assertParity(EXTERNAL_PAGE_JSON);
+        assertRoundTrip(EXTERNAL_PAGE_JSON);
     }
 
     /**
@@ -93,7 +91,7 @@ public class AnnotationPageAdapterTest {
      */
     @Test
     public void testNavigationWrittenAsNestedPages() throws Exception {
-        final JsonNode output = JSON.readTree(roundTrip(NAVIGATION_PAGE_JSON, IIIFJsonb.standard()));
+        final JsonTree output = TestJson.readTree(roundTrip(NAVIGATION_PAGE_JSON, IIIFJsonb.standard()));
 
         assertTrue(output.get(NEXT).isObject());
         assertTrue(output.get(PREV).isObject());
@@ -107,7 +105,7 @@ public class AnnotationPageAdapterTest {
      */
     @Test
     public void testNavigationWrittenAsUris() throws Exception {
-        final JsonNode output = JSON.readTree(roundTrip(NAVIGATION_PAGE_JSON, IIIFJsonb.uriLinks()));
+        final JsonTree output = TestJson.readTree(roundTrip(NAVIGATION_PAGE_JSON, IIIFJsonb.uriLinks()));
 
         assertTrue(output.get(NEXT).isTextual());
         assertEquals(PAGE_THREE, output.get(NEXT).asText());
@@ -137,20 +135,29 @@ public class AnnotationPageAdapterTest {
         final String output = roundTrip(EMPTY_PAGE_JSON, IIIFJsonb.standard());
 
         assertFalse(output, output.contains("\"items\""));
-        assertParity(EMPTY_PAGE_JSON);
+        assertRoundTrip(EMPTY_PAGE_JSON, EMPTY_PAGE_JSON.replace(",\"items\":[]", ""));
     }
 
     /**
-     * Asserts that the avaje round trip of a page matches the Jackson round trip as JSON trees.
+     * Asserts that an annotation page read and written by avaje is the same JSON as the input.
      *
      * @param aJson The annotation page JSON
      * @throws Exception If the JSON cannot be read or written
      */
-    private static void assertParity(final String aJson) throws Exception {
-        final JsonNode avaje = JSON.readTree(roundTrip(aJson, IIIFJsonb.standard()));
-        final JsonNode jackson = JSON.readTree(JSON.writeValueAsString(JSON.readValue(aJson, AnnotationPage.class)));
+    private static void assertRoundTrip(final String aJson) throws Exception {
+        assertRoundTrip(aJson, aJson);
+    }
 
-        assertEquals(jackson, avaje);
+    /**
+     * Asserts that an annotation page read and written by avaje gives the expected JSON, for input the library
+     * normalizes.
+     *
+     * @param aJson The annotation page JSON
+     * @param aExpected The JSON expected back
+     * @throws Exception If the JSON cannot be read or written
+     */
+    private static void assertRoundTrip(final String aJson, final String aExpected) throws Exception {
+        assertEquals(TestJson.readTree(aExpected), TestJson.readTree(roundTrip(aJson, IIIFJsonb.standard())));
     }
 
     /**

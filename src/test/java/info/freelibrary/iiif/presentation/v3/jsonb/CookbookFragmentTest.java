@@ -2,7 +2,6 @@ package info.freelibrary.iiif.presentation.v3.jsonb;
 
 import static org.junit.Assert.assertEquals;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import info.freelibrary.iiif.presentation.v3.annotation.Target;
 import info.freelibrary.iiif.presentation.v3.properties.PartOf;
 import org.junit.Test;
@@ -44,7 +43,7 @@ public class CookbookFragmentTest {
     public void testCookbookFragments() throws IOException {
         try (Stream<Path> paths = Files.walk(COOKBOOK_PATH)) {
             for (final Path path : paths.filter(file -> file.toString().endsWith(".json")).toList()) {
-                final JsonNode root = TestJson.readTree(Files.readString(path));
+                final JsonTree root = TestJson.readTree(Files.readString(path));
                 inspect(root, path.toString());
             }
         }
@@ -60,10 +59,10 @@ public class CookbookFragmentTest {
      * @param aPath The current fixture path
      * @throws IOException If a fragment cannot be converted to JSON
      */
-    private void inspect(final JsonNode aNode, final String aPath) throws IOException {
+    private void inspect(final JsonTree aNode, final String aPath) throws IOException {
         if (aNode.isObject()) {
 
-            for (final Map.Entry<String, JsonNode> field : aNode.properties()) {
+            for (final Map.Entry<String, JsonTree> field : TestJson.properties(aNode)) {
                 final String fieldPath = aPath + SLASH + field.getKey();
 
                 if ("target".equals(field.getKey())) {
@@ -88,7 +87,7 @@ public class CookbookFragmentTest {
      * @param aPath Its JSON path
      * @throws IOException If a fragment cannot be converted to JSON
      */
-    private void inspectTargets(final JsonNode aNode, final String aPath) throws IOException {
+    private void inspectTargets(final JsonTree aNode, final String aPath) throws IOException {
         if (aNode.isArray()) {
             for (int index = 0; index < aNode.size(); index++) {
                 compareTarget(aNode.get(index), aPath + SLASH + index);
@@ -105,7 +104,7 @@ public class CookbookFragmentTest {
      * @param aPath Its JSON path
      * @throws IOException If a fragment cannot be converted to JSON
      */
-    private void inspectPartOfs(final JsonNode aNode, final String aPath) throws IOException {
+    private void inspectPartOfs(final JsonTree aNode, final String aPath) throws IOException {
         if (aNode.isArray()) {
             for (int index = 0; index < aNode.size(); index++) {
                 comparePartOf(aNode.get(index), aPath + SLASH + index);
@@ -122,7 +121,7 @@ public class CookbookFragmentTest {
      * @param aPath Its JSON path
      * @throws IOException If the fragment cannot be converted to JSON
      */
-    private void compareTarget(final JsonNode aNode, final String aPath) throws IOException {
+    private void compareTarget(final JsonTree aNode, final String aPath) throws IOException {
         final String json = aNode.toString();
         final String output = IIIFJsonb.standard().type(Target.class)
                 .toJson(IIIFJsonb.standard().type(Target.class).fromJson(json));
@@ -137,7 +136,7 @@ public class CookbookFragmentTest {
      * @param aPath Its JSON path
      * @throws IOException If the fragment cannot be converted to JSON
      */
-    private void comparePartOf(final JsonNode aNode, final String aPath) throws IOException {
+    private void comparePartOf(final JsonTree aNode, final String aPath) throws IOException {
         final String json = aNode.toString();
         final String output = IIIFJsonb.standard().type(PartOf.class)
                 .toJson(IIIFJsonb.standard().type(PartOf.class).fromJson(json));
@@ -152,7 +151,7 @@ public class CookbookFragmentTest {
      * @param aRoundTrip The converted fragment
      * @param aPath The fragment's JSON path
      */
-    private void compareOriginal(final JsonNode aOriginal, final JsonNode aRoundTrip, final String aPath) {
+    private void compareOriginal(final JsonTree aOriginal, final JsonTree aRoundTrip, final String aPath) {
         if (!JsonEquivalence.equivalent(aOriginal, aRoundTrip)) {
             myFidelityDifferences.add(aPath);
         }

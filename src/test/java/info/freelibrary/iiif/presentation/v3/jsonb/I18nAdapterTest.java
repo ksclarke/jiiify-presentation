@@ -8,7 +8,6 @@ import info.freelibrary.iiif.presentation.v3.properties.Label;
 import info.freelibrary.iiif.presentation.v3.properties.Metadata;
 import info.freelibrary.iiif.presentation.v3.properties.RequiredStatement;
 import info.freelibrary.iiif.presentation.v3.properties.Summary;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 
 import org.junit.Test;
 
@@ -44,7 +43,7 @@ public class I18nAdapterTest {
     public void testLabelRoundTrip() throws IOException {
         final Label label = IIIFJsonb.standard().type(Label.class).fromJson(TWO_LANGUAGE_LABEL);
 
-        assertEquals(JSON.readTree(TWO_LANGUAGE_LABEL), JSON.readTree(IIIFJsonb.standard().type(Label.class)
+        assertEquals(TestJson.readTree(TWO_LANGUAGE_LABEL), TestJson.readTree(IIIFJsonb.standard().type(Label.class)
                 .toJson(label)));
     }
 
@@ -58,14 +57,14 @@ public class I18nAdapterTest {
         final Label label = IIIFJsonb.standard().type(Label.class).fromJson(HTML_LABEL);
         final Summary summary = IIIFJsonb.standard().type(Summary.class).fromJson(HTML_LABEL);
 
-        assertEquals(JSON.readTree(JSON.writeValueAsString(JSON.readValue(HTML_LABEL, Label.class))),
-                JSON.readTree(IIIFJsonb.standard().type(Label.class).toJson(label)));
-        assertEquals(JSON.readTree(HTML_LABEL), JSON.readTree(IIIFJsonb.standard().type(Summary.class)
+        assertEquals(TestJson.readTree("{\"en\":[\"Hello\"]}"),
+                TestJson.readTree(IIIFJsonb.standard().type(Label.class).toJson(label)));
+        assertEquals(TestJson.readTree(HTML_LABEL), TestJson.readTree(IIIFJsonb.standard().type(Summary.class)
                 .toJson(summary)));
     }
 
     /**
-     * Checks that a language whose value isn't an array is skipped, as Jackson skips it.
+     * Checks that a language whose value isn't an array is skipped.
      *
      * @throws IOException If the test JSON cannot be read
      */
@@ -73,7 +72,7 @@ public class I18nAdapterTest {
     public void testNonArrayLanguageIsSkipped() throws IOException {
         final Label label = IIIFJsonb.standard().type(Label.class).fromJson(NON_ARRAY_LABEL);
 
-        assertEquals(JSON.readTree(NON_ARRAY_EXPECTED), JSON.readTree(IIIFJsonb.standard().type(Label.class)
+        assertEquals(TestJson.readTree(NON_ARRAY_EXPECTED), TestJson.readTree(IIIFJsonb.standard().type(Label.class)
                 .toJson(label)));
     }
 
@@ -86,7 +85,7 @@ public class I18nAdapterTest {
     public void testMetadataRoundTrip() throws IOException {
         final Metadata metadata = IIIFJsonb.standard().type(Metadata.class).fromJson(METADATA);
 
-        assertEquals(JSON.readTree(METADATA), JSON.readTree(IIIFJsonb.standard().type(Metadata.class)
+        assertEquals(TestJson.readTree(METADATA), TestJson.readTree(IIIFJsonb.standard().type(Metadata.class)
                 .toJson(metadata)));
     }
 

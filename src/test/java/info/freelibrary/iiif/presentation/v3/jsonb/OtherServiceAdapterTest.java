@@ -5,7 +5,6 @@ import static org.junit.Assert.assertThrows;
 
 import org.junit.Test;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import info.freelibrary.iiif.presentation.v3.Service;
 import info.freelibrary.iiif.presentation.v3.utils.JSON;
@@ -13,7 +12,7 @@ import info.freelibrary.iiif.presentation.v3.utils.JSON;
 import io.avaje.jsonb.Jsonb;
 
 /**
- * Checks the services other than image services round-trip through avaje with the same tree as Jackson.
+ * Checks the services other than image services round-trip through avaje.
  */
 public class OtherServiceAdapterTest {
 
@@ -65,67 +64,73 @@ public class OtherServiceAdapterTest {
             + "\"profile\":\"http://iiif.io/api/auth/1/login\"}";
 
     /**
-     * Checks a login cookie service, including its nested token service, against Jackson.
+     * Checks a login cookie service, including its nested token service.
      */
     @Test
     public void testLoginCookieParity() throws Exception {
-        assertParity(LOGIN_JSON);
+        assertRoundTrip(LOGIN_JSON);
     }
 
     /**
-     * Checks a clickthrough cookie service against Jackson.
+     * Checks a clickthrough cookie service.
      */
     @Test
     public void testClickthroughCookieParity() throws Exception {
-        assertParity(CLICKTHROUGH_JSON);
+        // Questionable, as in the old Jackson output: an empty service array is written
+        assertRoundTrip(CLICKTHROUGH_JSON, CLICKTHROUGH_JSON.replace("}", ",\"service\":[]}"));
     }
 
     /**
-     * Checks an external cookie service against Jackson.
+     * Checks an external cookie service.
      */
     @Test
     public void testExternalCookieParity() throws Exception {
-        assertParity(EXTERNAL_JSON);
+        // The service's type is written although the input has none
+        assertRoundTrip(EXTERNAL_JSON,
+                EXTERNAL_JSON.replace(AUTH_START, AUTH_START + "\"@type\":\"AuthCookieService1\","));
     }
 
     /**
-     * Checks a kiosk cookie service against Jackson.
+     * Checks a kiosk cookie service.
      */
     @Test
     public void testKioskCookieParity() throws Exception {
-        assertParity(KIOSK_JSON);
+        assertRoundTrip(KIOSK_JSON);
     }
 
     /**
-     * Checks a physical dimensions service against Jackson.
+     * Checks a physical dimensions service.
      */
     @Test
     public void testPhysicalDimsParity() throws Exception {
-        assertParity(DIMS_JSON);
+        // Questionable, as in the old Jackson output: without a context or type, the service isn't recognized as a
+        // physical dimensions service, so it's read as a generic one and loses its scale and units
+        assertRoundTrip(DIMS_JSON,
+                "{\"@id\":\"https://example.org/dims\",\"profile\":\"http://iiif.io/api/annex/services/physdim/v1/\"}");
     }
 
     /**
-     * Checks a GeoJSON service against Jackson.
+     * Checks a GeoJSON service.
      */
     @Test
     public void testGeoJsonParity() throws Exception {
-        assertParity(GEO_JSON);
+        assertRoundTrip(GEO_JSON);
     }
 
     /**
-     * Checks a version 2 other service, including its format, against Jackson.
+     * Checks a version 2 other service, including its format.
      */
     @Test
     public void testOtherService2Parity() throws Exception {
-        assertParity(V2_JSON);
+        assertRoundTrip(V2_JSON);
     }
 
     /**
-     * Checks a version 3 other service against Jackson.
+     * Checks a version 3 other service.
      */
     @Test
     public void testOtherService3Parity() throws Exception {
-        assertParity(V3_JSON);
+        assertRoundTrip(V3_JSON);
     }
 
     /**
@@ -137,16 +142,24 @@ public class OtherServiceAdapterTest {
     }
 
     /**
-     * Reads a service through avaje and compares its written tree with the Jackson round trip.
+     * Asserts that a service read and written by avaje is the same JSON as the input.
      *
      * @param aJson The service JSON
-     * @throws Exception If the round trip fails
+     * @throws Exception If the JSON cannot be read or written
      */
-    private static void assertParity(final String aJson) throws Exception {
-        final JsonNode expected = JSON.readTree(JSON.writeValueAsString(JSON.readValue(aJson, Service.class)));
-        final JsonNode actual = JSON.readTree(writeAvaje(readAvaje(aJson)));
+    private static void assertRoundTrip(final String aJson) throws Exception {
+        assertRoundTrip(aJson, aJson);
+    }
 
-        assertEquals(expected, actual);
+    /**
+     * Asserts that a service read and written by avaje gives the expected JSON, for input the library normalizes.
+     *
+     * @param aJson The service JSON
+     * @param aExpected The JSON expected back
+     * @throws Exception If the JSON cannot be read or written
+     */
+    private static void assertRoundTrip(final String aJson, final String aExpected) throws Exception {
+        assertEquals(TestJson.readTree(aExpected), TestJson.readTree(writeAvaje(readAvaje(aJson))));
     }
 
     /**

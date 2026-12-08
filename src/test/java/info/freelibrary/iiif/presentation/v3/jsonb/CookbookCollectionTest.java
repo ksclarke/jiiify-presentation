@@ -11,7 +11,6 @@ import java.util.stream.Stream;
 
 import org.junit.Test;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import info.freelibrary.iiif.presentation.v3.Collection;
 
@@ -54,7 +53,7 @@ public class CookbookCollectionTest {
 
         try (Stream<Path> paths = Files.walk(COOKBOOK_PATH)) {
             for (final Path path : paths.filter(file -> file.toString().endsWith(".json")).toList()) {
-                final JsonNode root = TestJson.readTree(Files.readString(path));
+                final JsonTree root = TestJson.readTree(Files.readString(path));
 
                 if (COLLECTION.equals(root.path(TYPE).asText())) {
                     compareCollection(root, path.toString());
@@ -74,9 +73,9 @@ public class CookbookCollectionTest {
      * @param aPath Its fixture path
      * @throws IOException If the fixture cannot be converted to JSON
      */
-    private void compareCollection(final JsonNode aNode, final String aPath) throws IOException {
+    private void compareCollection(final JsonTree aNode, final String aPath) throws IOException {
         final String json = aNode.toString();
-        final JsonNode avajeOutput;
+        final JsonTree avajeOutput;
 
         try {
             avajeOutput = TestJson.readTree(roundTripAvaje(json));

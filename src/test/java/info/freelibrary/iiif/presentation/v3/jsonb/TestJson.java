@@ -1,17 +1,11 @@
 package info.freelibrary.iiif.presentation.v3.jsonb;
 
-import java.io.IOException;
-
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.Map;
 
 /**
- * A test-only JSON utility that uses a plain Jackson {@link ObjectMapper} for tree parsing.
+ * A test-only JSON utility that parses JSON into the same {@link JsonTree} the adapters use.
  */
-public final class TestJson {
-
-    /** The plain object mapper. */
-    private static final ObjectMapper MAPPER = new ObjectMapper();
+final class TestJson {
 
     /**
      * Prevents instantiation of this utility class.
@@ -25,9 +19,18 @@ public final class TestJson {
      *
      * @param aJson A JSON string
      * @return The parsed tree
-     * @throws IOException If the JSON cannot be parsed
      */
-    public static JsonNode readTree(final String aJson) throws IOException {
-        return MAPPER.readTree(aJson);
+    static JsonTree readTree(final String aJson) {
+        return JsonTrees.parse(aJson);
+    }
+
+    /**
+     * Returns the fields of an object node, so they can be looped over.
+     *
+     * @param aNode A node
+     * @return The node's fields, in order; none if it isn't an object
+     */
+    static Iterable<Map.Entry<String, JsonTree>> properties(final JsonTree aNode) {
+        return aNode::fields;
     }
 }

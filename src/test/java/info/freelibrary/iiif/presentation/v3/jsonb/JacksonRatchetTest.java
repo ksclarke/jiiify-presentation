@@ -24,7 +24,7 @@ public class JacksonRatchetTest {
     private static final int MAIN_LIMIT = 137;
 
     /** The most test source files allowed to depend on Jackson. */
-    private static final int TEST_LIMIT = 77;
+    private static final int TEST_LIMIT = 44;
 
     /** A Jackson import, an import of the Jackson-based utility, or a use of it (including from its own package). */
     private static final Pattern JACKSON_USE = Pattern.compile("^import\\s+(static\\s+)?com\\.fasterxml\\.|"

@@ -1,6 +1,5 @@
 package info.freelibrary.iiif.presentation.v3.jsonb;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import info.freelibrary.iiif.presentation.v3.properties.selectors.MediaFragmentSelector;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 
@@ -46,7 +45,7 @@ final class JsonEquivalence {
      * @param aActual The round trip output
      * @return {@code true} if the trees are equivalent
      */
-    static boolean equivalent(final JsonNode aExpected, final JsonNode aActual) {
+    static boolean equivalent(final JsonTree aExpected, final JsonTree aActual) {
         return equivalent(aExpected, aActual, null);
     }
 
@@ -58,7 +57,7 @@ final class JsonEquivalence {
      * @param aField The field containing these nodes
      * @return {@code true} if the nodes are equivalent
      */
-    private static boolean equivalent(final JsonNode aExpected, final JsonNode aActual, final String aField) {
+    private static boolean equivalent(final JsonTree aExpected, final JsonTree aActual, final String aField) {
         if (aExpected.isArray() && aActual.isArray()) {
             if (aExpected.size() != aActual.size()) {
                 return false;
@@ -128,9 +127,9 @@ final class JsonEquivalence {
      * @param aActual The actual object
      * @return {@code true} if the objects are equivalent
      */
-    private static boolean equivalentObjects(final JsonNode aExpected, final JsonNode aActual) {
-        for (final Map.Entry<String, JsonNode> field : aExpected.properties()) {
-            final JsonNode other = aActual.get(field.getKey());
+    private static boolean equivalentObjects(final JsonTree aExpected, final JsonTree aActual) {
+        for (final Map.Entry<String, JsonTree> field : TestJson.properties(aExpected)) {
+            final JsonTree other = aActual.get(field.getKey());
 
             if (other == null) {
                 if (!isDefaultConformsTo(field.getKey(), aExpected, aActual) &&
@@ -142,7 +141,7 @@ final class JsonEquivalence {
             }
         }
 
-        for (final Map.Entry<String, JsonNode> field : aActual.properties()) {
+        for (final Map.Entry<String, JsonTree> field : TestJson.properties(aActual)) {
             if (aExpected.get(field.getKey()) == null &&
                 !isDefaultConformsTo(field.getKey(), aActual, aExpected) &&
                 !isEmptyArrayOrAbsent(field.getKey(), field.getValue())) {
@@ -160,7 +159,7 @@ final class JsonEquivalence {
      * @param aNode The node that is present
      * @return {@code true} if the field is allowed and the node is an empty array
      */
-    private static boolean isEmptyArrayOrAbsent(final String aField, final JsonNode aNode) {
+    private static boolean isEmptyArrayOrAbsent(final String aField, final JsonTree aNode) {
         return EMPTY_ARRAY_OR_ABSENT.contains(aField) && aNode.isArray() && aNode.size() == 0;
     }
 
@@ -172,10 +171,10 @@ final class JsonEquivalence {
      * @param aMissing The object without the field
      * @return {@code true} if this is the known omitted default
      */
-    private static boolean isDefaultConformsTo(final String aField, final JsonNode aPresent, final JsonNode aMissing) {
-        final JsonNode conformsTo = aPresent.get(JsonKeys.CONFORMS_TO);
-        final JsonNode presentType = aPresent.get(TYPE);
-        final JsonNode missingType = aMissing.get(TYPE);
+    private static boolean isDefaultConformsTo(final String aField, final JsonTree aPresent, final JsonTree aMissing) {
+        final JsonTree conformsTo = aPresent.get(JsonKeys.CONFORMS_TO);
+        final JsonTree presentType = aPresent.get(TYPE);
+        final JsonTree missingType = aMissing.get(TYPE);
         final String specUri = MediaFragmentSelector.MEDIA_FRAGMENT_SPECIFICATION_URI.toString();
 
         if (!JsonKeys.CONFORMS_TO.equals(aField) || conformsTo == null || !conformsTo.isTextual()) {
@@ -208,9 +207,9 @@ final class JsonEquivalence {
      * @param aReference The reference object
      * @return {@code true} if the reference has the same ID and no other fields
      */
-    private static boolean isStringReference(final JsonNode aText, final JsonNode aReference) {
-        final JsonNode id = aReference.get(JsonKeys.ID);
-        final JsonNode type = aReference.get(TYPE);
+    private static boolean isStringReference(final JsonTree aText, final JsonTree aReference) {
+        final JsonTree id = aReference.get(JsonKeys.ID);
+        final JsonTree type = aReference.get(TYPE);
 
         if (aReference.size() != 2 || id == null || !id.isTextual()) {
             return false;

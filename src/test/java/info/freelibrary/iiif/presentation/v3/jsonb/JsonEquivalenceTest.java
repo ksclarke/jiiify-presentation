@@ -3,8 +3,6 @@ package info.freelibrary.iiif.presentation.v3.jsonb;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 import org.junit.Test;
 
 import java.io.IOException;
@@ -131,7 +129,7 @@ public class JsonEquivalenceTest {
      * @return The parsed tree
      * @throws IOException If the JSON cannot be parsed
      */
-    private static JsonNode tree(final String aJson) throws IOException {
-        return JSON.readTree(aJson);
+    private static JsonTree tree(final String aJson) throws IOException {
+        return TestJson.readTree(aJson);
     }
 }

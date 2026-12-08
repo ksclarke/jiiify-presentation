@@ -3,10 +3,8 @@ package info.freelibrary.iiif.presentation.v3.jsonb;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import info.freelibrary.iiif.presentation.v3.annotation.Target;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 
 import org.junit.Test;
 
@@ -32,7 +30,8 @@ public class TargetAdapterTest {
         final Target target = IIIFJsonb.standard().type(Target.class).fromJson(json);
 
         assertEquals("https://example.org/canvas", target.getID());
-        assertEquals(JSON.readTree(json), JSON.readTree(IIIFJsonb.standard().type(Target.class).toJson(target)));
+        assertEquals(TestJson.readTree(json),
+                TestJson.readTree(IIIFJsonb.standard().type(Target.class).toJson(target)));
     }
 
     /**
@@ -49,7 +48,7 @@ public class TargetAdapterTest {
                 + "\"value\":\"xywh=1,2,3,4\"},\"styleClass\":\"highlight\"}";
         final Target target = IIIFJsonb.standard().type(Target.class).fromJson(json);
         final String output = IIIFJsonb.standard().type(Target.class).toJson(target);
-        final JsonNode found = JSON.readTree(output);
+        final JsonTree found = TestJson.readTree(output);
 
         assertEquals("SpecificResource", found.get(TYPE).asText());
         assertEquals("highlight", found.get("styleClass").asText());
@@ -66,7 +65,7 @@ public class TargetAdapterTest {
         final String json = "{\"id\":\"https://example.org/canvas\",\"type\":\"Canvas\","
                 + "\"partOf\":{\"id\":\"https://example.org/manifest\",\"type\":\"Manifest\"}}";
         final Target target = IIIFJsonb.standard().type(Target.class).fromJson(json);
-        final JsonNode found = JSON.readTree(IIIFJsonb.standard().type(Target.class).toJson(target));
+        final JsonTree found = TestJson.readTree(IIIFJsonb.standard().type(Target.class).toJson(target));
 
         assertTrue(found.get(PART_OF).isArray());
         assertEquals("Manifest", found.get(PART_OF).get(0).get(TYPE).asText());

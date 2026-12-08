@@ -8,7 +8,7 @@ import static info.freelibrary.iiif.presentation.v3.utils.JsonKeys.LANGUAGE;
 import static info.freelibrary.iiif.presentation.v3.utils.JsonKeys.MOTIVATION;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
-import com.fasterxml.jackson.databind.SequenceWriter;
+import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.properties.selectors.FragmentSelector;
 import info.freelibrary.iiif.presentation.v3.utils.json.JsonParsingException;
 import info.freelibrary.json.Json;
@@ -22,7 +22,6 @@ import org.junit.Assert;
 import org.junit.rules.TestName;
 
 import java.io.IOException;
-import java.io.StringWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
@@ -32,6 +31,7 @@ import java.util.Base64.Encoder;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.StringJoiner;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -57,6 +57,9 @@ public final class TestUtils {
 
     /** The JSON properties that are okay to collapse. */
     private static final List<String> COLLAPSIBLES = Arrays.asList(CONTEXT, BODY, MOTIVATION, LANGUAGE);
+
+    /** The options for pretty-printed JSON. */
+    private static final JsonOptions FORMATTED = new JsonOptions().format(true);
 
     /** The logger for the test utilities. */
     private static final Logger LOGGER = LoggerFactory.getLogger(TestUtils.class, MessageCodes.BUNDLE);
@@ -158,8 +161,8 @@ public final class TestUtils {
      */
     public static String format(final String aJsonString) {
         try {
-            return JSON.getPrettyWriter().writeValueAsString(JSON.readTree(aJsonString));
-        } catch (final IOException details) {
+            return Json.parse(aJsonString).toString(FORMATTED);
+        } catch (final RuntimeException details) { // magicfree's parse exception is unchecked
             throw new JsonParsingException(details);
         }
     }
@@ -185,9 +188,8 @@ public final class TestUtils {
      *
      * @param aObject An object to convert into JSON
      * @return The supplied object's JSON representation
-     * @throws IOException If there is trouble writing JSON to a StringWriter
      */
-    public static String toJson(final Object aObject) throws IOException {
+    public static String toJson(final Object aObject) {
         return toJson(null, aObject, false);
     }
 
@@ -197,9 +199,8 @@ public final class TestUtils {
      * @param aObject An object to convert into JSON
      * @param aList Whether aObject should be interpreted as a list of objects to serialize
      * @return The supplied object's JSON representation
-     * @throws IOException If there is trouble writing JSON to a StringWriter
      */
-    public static String toJson(final Object aObject, final boolean aList) throws IOException {
+    public static String toJson(final Object aObject, final boolean aList) {
         return toJson(null, aObject, aList);
     }
 
@@ -209,9 +210,8 @@ public final class TestUtils {
      * @param aName A name for the supplied object
      * @param aObject An object to convert into JSON
      * @return The supplied object's JSON representation
-     * @throws IOException If there is trouble writing JSON to a StringWriter
      */
-    public static String toJson(final String aName, final Object aObject) throws IOException {
+    public static String toJson(final String aName, final Object aObject) {
         return toJson(aName, aObject, false);
     }
 
@@ -222,26 +222,24 @@ public final class TestUtils {
      * @param aObject An object to convert into JSON
      * @param aList Whether aObject should be interpreted as a list of objects to serialize
      * @return The supplied object's JSON representation
-     * @throws IOException If there is trouble writing JSON to a StringWriter
      */
-    public static String toJson(final String aName, final Object aObject, final boolean aList) throws IOException {
-        final StringWriter writer = new StringWriter();
+    public static String toJson(final String aName, final Object aObject, final boolean aList) {
+        final String json;
 
         if (aList) {
-            final SequenceWriter sequenceWriter = JSON.getWriter().writeValuesAsArray(writer);
+            final StringJoiner joiner = new StringJoiner(",", "[", "]");
 
             for (final Object object : (List<?>) aObject) {
-                sequenceWriter.write(object);
+                joiner.add(IIIFJsonb.standard().toJson(object));
             }
 
-            sequenceWriter.close();
+            json = joiner.toString();
         } else {
-            JSON.getWriter().writeValue(writer, aObject);
+            json = IIIFJsonb.standard().toJson(aObject);
         }
 
-        return aName != null ? "{\"" + aName + "\" : " + writer.toString() + "}" : writer.toString();
+        return aName != null ? "{\"" + aName + "\" : " + json + "}" : json;
     }
-
     /**
      * Adds the conformsTo property to a JSON object if it doesn't already exist.
      *

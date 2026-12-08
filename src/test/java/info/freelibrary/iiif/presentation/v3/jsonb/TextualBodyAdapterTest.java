@@ -5,7 +5,6 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import info.freelibrary.iiif.presentation.v3.Annotation;
 import info.freelibrary.iiif.presentation.v3.annotation.CommentingAnnotation;
@@ -38,7 +37,7 @@ public class TextualBodyAdapterTest {
             + TARGET_TAIL;
 
     /**
-     * Checks that a textual body with a language, format and purpose round trips with Jackson's output.
+     * Checks that a textual body with a language, format and purpose round trips unchanged.
      *
      * @throws Exception If the test JSON cannot be read
      */
@@ -47,7 +46,7 @@ public class TextualBodyAdapterTest {
         final Annotation<?> annotation = IIIFJsonb.standard().type(Annotation.class).fromJson(TEXTUAL_BODY);
 
         assertTrue(annotation instanceof CommentingAnnotation);
-        assertEquals(jacksonRoundTrip(TEXTUAL_BODY), readBack(annotation));
+        assertEquals(expected(TEXTUAL_BODY), readBack(annotation));
     }
 
     /**
@@ -59,7 +58,7 @@ public class TextualBodyAdapterTest {
     public void testTextualBodyWithoutIDOmitsID() throws Exception {
         final String json = ANNOTATION_HEAD + "11\"," + ANNOTATION_TAIL
                 + "\"body\":{\"type\":\"TextualBody\",\"value\":\"No ID\"}," + TARGET_TAIL;
-        final JsonNode body = readBack(IIIFJsonb.standard().type(Annotation.class).fromJson(json)).get(BODY);
+        final JsonTree body = readBack(IIIFJsonb.standard().type(Annotation.class).fromJson(json)).get(BODY);
 
         assertFalse(body.has("id"));
         assertEquals("No ID", body.get("value").asText());
@@ -94,7 +93,7 @@ public class TextualBodyAdapterTest {
         final String json = ANNOTATION_HEAD + "13\"," + ANNOTATION_TAIL
                 + "\"body\":{\"id\":\"https://example.org/other/1\",\"type\":\"Unknown\",\"custom\":\"kept\"},"
                 + TARGET_TAIL;
-        final JsonNode body = readBack(IIIFJsonb.standard().type(Annotation.class).fromJson(json)).get(BODY);
+        final JsonTree body = readBack(IIIFJsonb.standard().type(Annotation.class).fromJson(json)).get(BODY);
 
         assertEquals("kept", body.get("custom").asText());
         assertEquals("Unknown", body.get("type").asText());
@@ -109,21 +108,20 @@ public class TextualBodyAdapterTest {
     public void testStringBodyIsKept() throws Exception {
         final String uri = "https://example.org/body/14";
         final String json = ANNOTATION_HEAD + "14\"," + ANNOTATION_TAIL + "\"body\":\"" + uri + "\"," + TARGET_TAIL;
-        final JsonNode body = readBack(IIIFJsonb.standard().type(Annotation.class).fromJson(json)).get(BODY);
+        final JsonTree body = readBack(IIIFJsonb.standard().type(Annotation.class).fromJson(json)).get(BODY);
 
         assertTrue(body.isTextual());
         assertEquals(uri, body.asText());
     }
 
     /**
-     * Reads an annotation with Jackson and writes it back, so the avaje output can be compared with Jackson's.
+     * Parses the JSON an annotation is expected to be written as.
      *
-     * @param aJson The annotation JSON
-     * @return Jackson's round trip of the annotation as a tree
-     * @throws Exception If the annotation cannot be read or written
+     * @param aJson The expected annotation JSON
+     * @return The JSON as a tree
      */
-    private static JsonNode jacksonRoundTrip(final String aJson) throws Exception {
-        return JSON.readTree(JSON.writeValueAsString(JSON.readValue(aJson, Annotation.class)));
+    private static JsonTree expected(final String aJson) {
+        return TestJson.readTree(aJson);
     }
 
     /**
@@ -133,7 +131,7 @@ public class TextualBodyAdapterTest {
      * @return The written annotation as a tree
      * @throws Exception If the annotation cannot be written
      */
-    private static JsonNode readBack(final Annotation<?> aAnnotation) throws Exception {
-        return JSON.readTree(IIIFJsonb.standard().type(Annotation.class).toJson(aAnnotation));
+    private static JsonTree readBack(final Annotation<?> aAnnotation) throws Exception {
+        return TestJson.readTree(IIIFJsonb.standard().type(Annotation.class).toJson(aAnnotation));
     }
 }

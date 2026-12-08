@@ -12,7 +12,6 @@ import java.util.stream.Stream;
 
 import org.junit.Test;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import info.freelibrary.iiif.presentation.v3.exts.geo.NavPlace;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
@@ -49,9 +48,9 @@ public class CookbookNavPlaceTest {
 
         try (Stream<Path> paths = Files.walk(COOKBOOK_PATH)) {
             for (final Path path : paths.filter(file -> file.toString().endsWith(".json")).toList()) {
-                final JsonNode root = TestJson.readTree(Files.readString(path));
+                final JsonTree root = TestJson.readTree(Files.readString(path));
 
-                for (final JsonNode navPlace : findNavPlaces(root)) {
+                for (final JsonTree navPlace : findNavPlaces(root)) {
                     compareNavPlace(navPlace, path.toString());
                     compared++;
                 }
@@ -70,9 +69,9 @@ public class CookbookNavPlaceTest {
      * @param aPath Its fixture path
      * @throws IOException If the fixture cannot be converted to JSON
      */
-    private void compareNavPlace(final JsonNode aNode, final String aPath) throws IOException {
+    private void compareNavPlace(final JsonTree aNode, final String aPath) throws IOException {
         final String json = aNode.toString();
-        final JsonNode avajeOutput = TestJson.readTree(roundTripAvaje(json));
+        final JsonTree avajeOutput = TestJson.readTree(roundTripAvaje(json));
 
         if (!JsonEquivalence.equivalent(aNode, avajeOutput)) {
             myFailures.add(aPath + " (fidelity difference: " + avajeOutput + CLOSE_PAREN);
@@ -85,14 +84,14 @@ public class CookbookNavPlaceTest {
      * @param aNode A fixture node
      * @return The navigation places found
      */
-    private static List<JsonNode> findNavPlaces(final JsonNode aNode) {
-        final List<JsonNode> found = new ArrayList<>();
+    private static List<JsonTree> findNavPlaces(final JsonTree aNode) {
+        final List<JsonTree> found = new ArrayList<>();
 
         if (aNode.has(JsonKeys.NAV_PLACE)) {
             found.add(aNode.get(JsonKeys.NAV_PLACE));
         }
 
-        for (final JsonNode child : aNode) {
+        for (final JsonTree child : aNode) {
             found.addAll(findNavPlaces(child));
         }
 

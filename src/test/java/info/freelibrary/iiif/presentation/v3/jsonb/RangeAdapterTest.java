@@ -6,15 +6,13 @@ import static org.junit.Assert.fail;
 
 import org.junit.Test;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import info.freelibrary.iiif.presentation.v3.Range;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 
 import io.avaje.jsonb.Jsonb;
 
 /**
- * Tests the avaje range adapter against the Jackson output.
+ * Tests the avaje range adapter's round trips.
  */
 public class RangeAdapterTest {
 
@@ -58,7 +56,7 @@ public class RangeAdapterTest {
     private static final String BEHAVIOR_MESSAGE = "Unknown behavior";
 
     /**
-     * Checks that a range with nested ranges and canvas references matches Jackson.
+     * Checks that a range with nested ranges and canvas references round-trips.
      *
      * @throws Exception If the JSON cannot be read or written
      */
@@ -68,11 +66,11 @@ public class RangeAdapterTest {
                 + "\",\"type\":\"Range\",\"label\":{\"en\":[\"Nested\"]}" + ITEMS_OPEN + CANVAS_ITEM
                 + CLOSE_ARRAY_OBJECT + CLOSE_ARRAY_OBJECT;
 
-        assertParity(json);
+        assertRoundTrip(json);
     }
 
     /**
-     * Checks that a range with a specific resource item matches Jackson.
+     * Checks that a range with a specific resource item round-trips.
      *
      * @throws Exception If the JSON cannot be read or written
      */
@@ -81,8 +79,11 @@ public class RangeAdapterTest {
         final String json = RANGE_OPEN + TOP_LABEL + ITEMS_OPEN + ID_OPEN + "https://example.org/resource/1\","
                 + "\"type\":\"SpecificResource\",\"source\":\"" + SOURCE_ID + "\",\"selector\":{\"type\":"
                 + "\"FragmentSelector\",\"value\":\"xywh=0,0,10,10\"}}" + CLOSE_ARRAY_OBJECT;
+        final String selectorType = "\"type\":\"FragmentSelector\",";
 
-        assertParity(json);
+        // A fragment selector is written with the media fragments specification it conforms to
+        assertRoundTrip(json, json.replace(selectorType,
+                selectorType + "\"conformsTo\":\"http://www.w3.org/TR/media-frags/\","));
     }
 
     /**
@@ -95,7 +96,7 @@ public class RangeAdapterTest {
         final String json = RANGE_OPEN + TOP_LABEL + ",\"viewingDirection\":\"right-to-left\","
                 + "\"behavior\":[\"sequence\"],\"items\":[" + CANVAS_ITEM + CLOSE_ARRAY_OBJECT;
 
-        assertParity(json);
+        assertRoundTrip(json);
     }
 
     /**
@@ -105,7 +106,7 @@ public class RangeAdapterTest {
      */
     @Test
     public void testRangeWithoutLabelParity() throws Exception {
-        assertParity(ID_OPEN + RANGE_ID + "\",\"type\":\"Range\",\"items\":[" + CANVAS_ITEM + CLOSE_ARRAY_OBJECT);
+        assertRoundTrip(ID_OPEN + RANGE_ID + "\",\"type\":\"Range\",\"items\":[" + CANVAS_ITEM + CLOSE_ARRAY_OBJECT);
     }
 
     /**
@@ -150,16 +151,24 @@ public class RangeAdapterTest {
     }
 
     /**
-     * Asserts that an avaje round trip of a range matches the Jackson round trip.
+     * Asserts that a range read and written by avaje is the same JSON as the input.
      *
      * @param aJson The range JSON
      * @throws Exception If the JSON cannot be read or written
      */
-    private static void assertParity(final String aJson) throws Exception {
-        final JsonNode expected = JSON.readTree(JSON.writeValueAsString(JSON.readValue(aJson, Range.class)));
-        final JsonNode actual = JSON.readTree(roundTrip(aJson));
+    private static void assertRoundTrip(final String aJson) throws Exception {
+        assertRoundTrip(aJson, aJson);
+    }
 
-        assertEquals(expected, actual);
+    /**
+     * Asserts that a range read and written by avaje gives the expected JSON, for input the library normalizes.
+     *
+     * @param aJson The range JSON
+     * @param aExpected The JSON expected back
+     * @throws Exception If the JSON cannot be read or written
+     */
+    private static void assertRoundTrip(final String aJson, final String aExpected) throws Exception {
+        assertEquals(TestJson.readTree(aExpected), TestJson.readTree(roundTrip(aJson)));
     }
 
     /**

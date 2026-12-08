@@ -36,7 +36,9 @@ import info.freelibrary.iiif.presentation.v3.services.ImageService3;
 import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
 import info.freelibrary.util.StringUtils;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TestName;
 
 import java.io.File;
 import java.io.IOException;
@@ -144,6 +146,10 @@ public class CanvasTest extends AbstractCookbookTest {
 
     /** A test width. */
     private static final int WIDTH = 480;
+
+    /** The name of the running test. */
+    @Rule
+    public TestName myTestName = new TestName();
 
     /** A test canvas. */
     private Canvas myCanvas;
@@ -315,7 +321,8 @@ public class CanvasTest extends AbstractCookbookTest {
                 .setServices(new ImageService3(IMAGE_INFO_SERVICE_ID, ImageService3.Profile.LEVEL_ZERO));
 
         myCanvas.setWidthHeight(WIDTH, HEIGHT).paintWith(true, image1, image2);
-        assertEquals(normalizeIDs(getExpected(CANVAS_IMAGE_CHOICE)), normalizeIDs(toJson(myCanvas)));
+        TestUtils.assertEquals(myTestName, normalizeIDs(getExpected(CANVAS_IMAGE_CHOICE)),
+                normalizeIDs(toJson(myCanvas)));
     }
 
     /**
@@ -332,7 +339,8 @@ public class CanvasTest extends AbstractCookbookTest {
                 .setServices(new ImageService3(IMAGE_INFO_SERVICE_ID, ImageService3.Profile.LEVEL_ZERO));
 
         myCanvas.setWidthHeight(WIDTH, HEIGHT).paintWith(true, List.of(image1, image2));
-        assertEquals(normalizeIDs(getExpected(CANVAS_IMAGE_CHOICE)), normalizeIDs(toJson(myCanvas)));
+        TestUtils.assertEquals(myTestName, normalizeIDs(getExpected(CANVAS_IMAGE_CHOICE)),
+                normalizeIDs(toJson(myCanvas)));
     }
 
     /**
@@ -475,7 +483,8 @@ public class CanvasTest extends AbstractCookbookTest {
                 .paintWith(
                         new MediaFragmentSelector(StringUtils.format(URI_FRAG_XYWH_TEMPLATE, 0, HEIGHT, WIDTH, HEIGHT)),
                         image2);
-        assertEquals(normalizeIDs(getExpected(MULTI_IMAGE_CANVAS_FIXTURE)), normalizeIDs(toJson(myCanvas)));
+        TestUtils.assertEquals(myTestName, normalizeIDs(getExpected(MULTI_IMAGE_CANVAS_FIXTURE)),
+                normalizeIDs(toJson(myCanvas)));
     }
 
     /**
@@ -494,7 +503,8 @@ public class CanvasTest extends AbstractCookbookTest {
         myCanvas.setWidthHeight(WIDTH, HEIGHT * 2)
                 .paintWith(StringUtils.format(URI_FRAG_XYWH_TEMPLATE, 0, 0, WIDTH, HEIGHT), image1)
                 .paintWith(StringUtils.format(URI_FRAG_XYWH_TEMPLATE, 0, HEIGHT, WIDTH, HEIGHT), image2);
-        assertEquals(normalizeIDs(getExpected(MULTI_IMAGE_CANVAS_FIXTURE)), normalizeIDs(toJson(myCanvas)));
+        TestUtils.assertEquals(myTestName, normalizeIDs(getExpected(MULTI_IMAGE_CANVAS_FIXTURE)),
+                normalizeIDs(toJson(myCanvas)));
     }
 
     /**
@@ -715,7 +725,8 @@ public class CanvasTest extends AbstractCookbookTest {
                 .setServices(new ImageService3(IMAGE_INFO_SERVICE_ID, ImageService3.Profile.LEVEL_ZERO));
 
         myCanvas.setWidthHeight(WIDTH, HEIGHT).paintWith(image);
-        assertEquals(normalizeIDs(getExpected("canvas-image.json")), normalizeIDs(toJson(myCanvas)));
+        TestUtils.assertEquals(myTestName, normalizeIDs(getExpected("canvas-image.json")),
+                normalizeIDs(toJson(myCanvas)));
     }
 
     /**
@@ -736,7 +747,8 @@ public class CanvasTest extends AbstractCookbookTest {
                         sound1, sound2)
                 .paintWith(new MediaFragmentSelector(
                         StringUtils.format(URI_FRAG_T_TEMPLATE, DURATION, DURATION + DURATION)), sound3);
-        assertEquals(normalizeIDs(getExpected(MULTI_SOUND_CHOICE_FIXTURE)), normalizeIDs(toJson(myCanvas)));
+        TestUtils.assertEquals(myTestName, normalizeIDs(getExpected(MULTI_SOUND_CHOICE_FIXTURE)),
+                normalizeIDs(toJson(myCanvas)));
     }
 
     /**
@@ -759,7 +771,8 @@ public class CanvasTest extends AbstractCookbookTest {
                         new MediaFragmentSelector(
                                 StringUtils.format(URI_FRAG_T_TEMPLATE, DURATION, DURATION + DURATION)),
                         List.of(sound3));
-        assertEquals(normalizeIDs(getExpected(MULTI_SOUND_CHOICE_FIXTURE)), normalizeIDs(toJson(myCanvas)));
+        TestUtils.assertEquals(myTestName, normalizeIDs(getExpected(MULTI_SOUND_CHOICE_FIXTURE)),
+                normalizeIDs(toJson(myCanvas)));
     }
 
     /**
@@ -778,7 +791,8 @@ public class CanvasTest extends AbstractCookbookTest {
         myCanvas.setDuration(CANVAS_DURATION)
                 .paintWith(StringUtils.format(URI_FRAG_T_TEMPLATE, 0, DURATION), true, sound1, sound2)
                 .paintWith(StringUtils.format(URI_FRAG_T_TEMPLATE, DURATION, DURATION + DURATION), sound3);
-        assertEquals(normalizeIDs(getExpected(MULTI_SOUND_CHOICE_FIXTURE)), normalizeIDs(toJson(myCanvas)));
+        TestUtils.assertEquals(myTestName, normalizeIDs(getExpected(MULTI_SOUND_CHOICE_FIXTURE)),
+                normalizeIDs(toJson(myCanvas)));
     }
 
     /**
@@ -797,7 +811,8 @@ public class CanvasTest extends AbstractCookbookTest {
         myCanvas.setDuration(CANVAS_DURATION)
                 .paintWith(StringUtils.format(URI_FRAG_T_TEMPLATE, 0, DURATION), true, List.of(sound1, sound2))
                 .paintWith(StringUtils.format(URI_FRAG_T_TEMPLATE, DURATION, DURATION + DURATION), List.of(sound3));
-        assertEquals(normalizeIDs(getExpected(MULTI_SOUND_CHOICE_FIXTURE)), normalizeIDs(toJson(myCanvas)));
+        TestUtils.assertEquals(myTestName, normalizeIDs(getExpected(MULTI_SOUND_CHOICE_FIXTURE)),
+                normalizeIDs(toJson(myCanvas)));
     }
 
     /**
@@ -1227,7 +1242,8 @@ public class CanvasTest extends AbstractCookbookTest {
     @Test
     public final void testPaintSoundSerialization() throws IOException {
         myCanvas.setDuration(CANVAS_DURATION).paintWith(new SoundContent(SOUND_1_ID).setDuration(DURATION));
-        assertEquals(normalizeIDs(getExpected(CANVAS_SOUND)), normalizeIDs(TestUtils.toJson(myCanvas)));
+        TestUtils.assertEquals(myTestName, normalizeIDs(getExpected(CANVAS_SOUND)),
+                normalizeIDs(TestUtils.toJson(myCanvas)));
     }
 
     /**
@@ -1238,7 +1254,8 @@ public class CanvasTest extends AbstractCookbookTest {
     @Test
     public final void testPaintSoundSerializationList() throws IOException {
         myCanvas.setDuration(CANVAS_DURATION).paintWith(List.of(new SoundContent(SOUND_1_ID).setDuration(DURATION)));
-        assertEquals(normalizeIDs(getExpected(CANVAS_SOUND)), normalizeIDs(TestUtils.toJson(myCanvas)));
+        TestUtils.assertEquals(myTestName, normalizeIDs(getExpected(CANVAS_SOUND)),
+                normalizeIDs(TestUtils.toJson(myCanvas)));
     }
 
     /**
@@ -1268,7 +1285,8 @@ public class CanvasTest extends AbstractCookbookTest {
 
         myCanvas.setWidthHeight(WIDTH, HEIGHT).setDuration(CANVAS_DURATION).paintWith(selector1, video1)
                 .paintWith(selector2, video2);
-        assertEquals(normalizeIDs(getExpected(MULTI_VIDEO_CANVAS_FIXTURE)), normalizeIDs(toJson(myCanvas)));
+        TestUtils.assertEquals(myTestName, normalizeIDs(getExpected(MULTI_VIDEO_CANVAS_FIXTURE)),
+                normalizeIDs(toJson(myCanvas)));
     }
 
     /**
@@ -1288,7 +1306,8 @@ public class CanvasTest extends AbstractCookbookTest {
 
         myCanvas.setWidthHeight(WIDTH, HEIGHT).setDuration(CANVAS_DURATION).paintWith(selector1, video1)
                 .paintWith(selector2, video2);
-        assertEquals(normalizeIDs(getExpected(MULTI_VIDEO_CANVAS_FIXTURE)), normalizeIDs(toJson(myCanvas)));
+        TestUtils.assertEquals(myTestName, normalizeIDs(getExpected(MULTI_VIDEO_CANVAS_FIXTURE)),
+                normalizeIDs(toJson(myCanvas)));
     }
 
     /**
@@ -1543,7 +1562,8 @@ public class CanvasTest extends AbstractCookbookTest {
     public final void testPaintVideoSerialization() throws IOException {
         myCanvas.setWidthHeight(WIDTH, HEIGHT).setDuration(CANVAS_DURATION)
                 .paintWith(new VideoContent(VIDEO_1_ID).setWidthHeight(WIDTH, HEIGHT).setDuration(DURATION));
-        assertEquals(normalizeIDs(getExpected("canvas-video.json")), normalizeIDs(toJson(myCanvas)));
+        TestUtils.assertEquals(myTestName, normalizeIDs(getExpected("canvas-video.json")),
+                normalizeIDs(toJson(myCanvas)));
     }
 
     /**
@@ -1570,7 +1590,9 @@ public class CanvasTest extends AbstractCookbookTest {
         myCanvas.setPaintingPages(new AnnotationPage<PaintingAnnotation>(IMAGE_PAGE_ID).setAnnotations(pAnno));
         myCanvas.setSupplementingPages(new AnnotationPage<SupplementingAnnotation>(TEXT_PAGE_ID).setAnnotations(sAnno));
 
-        assertEquals(format(normalizeIDs(getExpected(FULL_CANVAS_FIXTURE))), format(normalizeIDs(toJson(myCanvas))));
+        TestUtils.assertEquals(myTestName, normalizeIDs(getExpected(FULL_CANVAS_FIXTURE)),
+
+                normalizeIDs(toJson(myCanvas)));
     }
 
     /**
@@ -1587,7 +1609,8 @@ public class CanvasTest extends AbstractCookbookTest {
                 .setServices(new ImageService3(IMAGE_INFO_SERVICE_ID, ImageService3.Profile.LEVEL_ZERO));
 
         myCanvas.setWidthHeight(WIDTH, HEIGHT).setThumbnails(thumbnail).paintWith(image).supplementWith(text);
-        assertEquals(normalizeIDs(getExpected(FULL_CANVAS_FIXTURE)), normalizeIDs(toJson(myCanvas)));
+        TestUtils.assertEquals(myTestName, normalizeIDs(getExpected(FULL_CANVAS_FIXTURE)),
+                normalizeIDs(toJson(myCanvas)));
     }
 
     /**

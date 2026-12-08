@@ -6,15 +6,13 @@ import static org.junit.Assert.fail;
 
 import org.junit.Test;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import info.freelibrary.iiif.presentation.v3.Manifest;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 
 import io.avaje.jsonb.Jsonb;
 
 /**
- * Tests the avaje manifest adapter against the Jackson output.
+ * Tests the avaje manifest adapter's round trips.
  */
 public class ManifestAdapterTest {
 
@@ -74,7 +72,13 @@ public class ManifestAdapterTest {
             + "\",\"type\":\"SpecificResource\",\"source\":\"" + START_SOURCE + "\",\"selector\":{\"type\":"
             + "\"FragmentSelector\",\"value\":\"" + FRAGMENT + "\"}}" + ITEMS_OPEN + CANVAS + CLOSE_BOTH;
 
-    /** A manifest with a range, which is still bound by Jackson. */
+    /** The type of a fragment selector. */
+    private static final String FRAGMENT_SELECTOR_TYPE = "\"type\":\"FragmentSelector\",";
+
+    /** The media fragments specification a fragment selector is written as conforming to. */
+    private static final String CONFORMS_TO = "\"conformsTo\":\"http://www.w3.org/TR/media-frags/\",";
+
+    /** A manifest with a range. */
     private static final String STRUCTURES_JSON = MANIFEST_OPEN + LABEL + ITEMS_OPEN + CANVAS + "],"
             + "\"structures\":[{\"id\":\"https://example.org/range/1\",\"type\":\"Range\",\"label\":{\"en\":[\"Top\"]},"
             + "\"items\":[{\"id\":\"" + CANVAS_ID + "\",\"type\":\"Canvas\"}]}]}";
@@ -93,13 +97,13 @@ public class ManifestAdapterTest {
     private static final String BEHAVIOR_MESSAGE = "behavior";
 
     /**
-     * Checks that a minimal manifest, with a single string context, matches Jackson.
+     * Checks that a minimal manifest, with a single string context, round-trips.
      *
      * @throws Exception If the JSON cannot be read or written
      */
     @Test
     public void testMinimalManifestParity() throws Exception {
-        assertParity(MINIMAL_JSON);
+        assertRoundTrip(MINIMAL_JSON);
     }
 
     /**
@@ -109,39 +113,41 @@ public class ManifestAdapterTest {
      */
     @Test
     public void testSingleContextIsAString() throws Exception {
-        final JsonNode output = JSON.readTree(roundTrip(MINIMAL_JSON, IIIFJsonb.standard()));
+        final JsonTree output = TestJson.readTree(roundTrip(MINIMAL_JSON, IIIFJsonb.standard()));
 
         assertEquals(PRESENTATION_CONTEXT, output.get(CONTEXT).asText());
     }
 
     /**
-     * Checks that a manifest with a canvas start and a viewing direction matches Jackson.
+     * Checks that a manifest with a canvas start and a viewing direction round-trips.
      *
      * @throws Exception If the JSON cannot be read or written
      */
     @Test
     public void testCanvasStartAndDirectionParity() throws Exception {
-        assertParity(START_JSON);
+        assertRoundTrip(START_JSON, withContext(START_JSON));
     }
 
     /**
-     * Checks that a specific resource start with a selector matches Jackson.
+     * Checks that a specific resource start with a selector round-trips.
      *
      * @throws Exception If the JSON cannot be read or written
      */
     @Test
     public void testSpecificResourceStartParity() throws Exception {
-        assertParity(SPECIFIC_START_JSON);
+        // A fragment selector is written with the media fragments specification it conforms to
+        assertRoundTrip(SPECIFIC_START_JSON, withContext(SPECIFIC_START_JSON).replace(FRAGMENT_SELECTOR_TYPE,
+                FRAGMENT_SELECTOR_TYPE + CONFORMS_TO));
     }
 
     /**
-     * Checks that a manifest's ranges survive the Jackson bridge and match Jackson.
+     * Checks that a manifest's ranges round-trip.
      *
      * @throws Exception If the JSON cannot be read or written
      */
     @Test
     public void testStructuresParity() throws Exception {
-        assertParity(STRUCTURES_JSON);
+        assertRoundTrip(STRUCTURES_JSON, withContext(STRUCTURES_JSON));
     }
 
     /**
@@ -171,16 +177,24 @@ public class ManifestAdapterTest {
     }
 
     /**
-     * Compares the avaje output for a manifest with the Jackson output.
+     * Asserts that a manifest read and written by avaje is the same JSON as the input.
      *
      * @param aJson The manifest JSON
      * @throws Exception If the JSON cannot be read or written
      */
-    private static void assertParity(final String aJson) throws Exception {
-        final JsonNode expected = JSON.readTree(JSON.writeValueAsString(JSON.readValue(aJson, Manifest.class)));
-        final JsonNode actual = JSON.readTree(roundTrip(aJson, IIIFJsonb.standard()));
+    private static void assertRoundTrip(final String aJson) throws Exception {
+        assertRoundTrip(aJson, aJson);
+    }
 
-        assertEquals(expected, actual);
+    /**
+     * Asserts that a manifest read and written by avaje gives the expected JSON, for input the library normalizes.
+     *
+     * @param aJson The manifest JSON
+     * @param aExpected The JSON expected back
+     * @throws Exception If the JSON cannot be read or written
+     */
+    private static void assertRoundTrip(final String aJson, final String aExpected) throws Exception {
+        assertEquals(TestJson.readTree(aExpected), TestJson.readTree(roundTrip(aJson, IIIFJsonb.standard())));
     }
 
     /**
@@ -192,5 +206,15 @@ public class ManifestAdapterTest {
      */
     private static String roundTrip(final String aJson, final Jsonb aJsonb) {
         return aJsonb.type(Manifest.class).toJson(aJsonb.type(Manifest.class).fromJson(aJson));
+    }
+
+    /**
+     * Adds the presentation context a top-level resource is written with to JSON that has none.
+     *
+     * @param aJson A resource's JSON, without a context
+     * @return The JSON with the context
+     */
+    private static String withContext(final String aJson) {
+        return "{\"" + CONTEXT + "\":\"" + PRESENTATION_CONTEXT + "\"," + aJson.substring(1);
     }
 }

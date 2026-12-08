@@ -11,7 +11,6 @@ import java.util.stream.Stream;
 
 import org.junit.Test;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import info.freelibrary.iiif.presentation.v3.Manifest;
 
@@ -42,8 +41,8 @@ public class CookbookManifestTest {
     private static final String AVAJE_LABEL = " (avaje: ";
 
     /**
-     * The one fixture whose root ID has a trailing space. The public constructor's ID check rejects it, while Jackson
-     * accepts it. It is reported as a known deviation rather than failing the sweep.
+     * The one fixture whose root ID has a trailing space. The public constructor's ID check rejects it (the old Jackson
+     * reader accepted it), so it is reported as a known deviation rather than failing the sweep.
      */
     private static final String TRAILING_SPACE_ID = "0229-behavior-ranges/manifest.json";
 
@@ -64,7 +63,7 @@ public class CookbookManifestTest {
 
         try (Stream<Path> paths = Files.walk(COOKBOOK_PATH)) {
             for (final Path path : paths.filter(file -> file.toString().endsWith(".json")).toList()) {
-                final JsonNode root = TestJson.readTree(Files.readString(path));
+                final JsonTree root = TestJson.readTree(Files.readString(path));
 
                 if (MANIFEST.equals(root.path(TYPE).asText())) {
                     compareManifest(root, path.toString());
@@ -88,9 +87,9 @@ public class CookbookManifestTest {
      * @param aPath Its fixture path
      * @throws IOException If the fixture cannot be converted to JSON
      */
-    private void compareManifest(final JsonNode aNode, final String aPath) throws IOException {
+    private void compareManifest(final JsonTree aNode, final String aPath) throws IOException {
         final String json = aNode.toString();
-        final JsonNode avajeOutput;
+        final JsonTree avajeOutput;
 
         try {
             avajeOutput = TestJson.readTree(roundTripAvaje(json));

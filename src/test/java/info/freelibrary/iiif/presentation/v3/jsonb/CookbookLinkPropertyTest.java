@@ -2,7 +2,6 @@ package info.freelibrary.iiif.presentation.v3.jsonb;
 
 import static org.junit.Assert.assertEquals;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import info.freelibrary.iiif.presentation.v3.properties.Homepage;
 import info.freelibrary.iiif.presentation.v3.properties.Rendering;
 import info.freelibrary.iiif.presentation.v3.properties.SeeAlso;
@@ -62,14 +61,14 @@ public class CookbookLinkPropertyTest {
      * @param aPath The current fixture path
      * @throws IOException If a link property cannot be converted to JSON
      */
-    private void inspect(final JsonNode aNode, final String aPath) throws IOException {
+    private void inspect(final JsonTree aNode, final String aPath) throws IOException {
         if (aNode.isObject()) {
-            for (final Map.Entry<String, JsonNode> field : aNode.properties()) {
+            for (final Map.Entry<String, JsonTree> field : TestJson.properties(aNode)) {
                 final String key = field.getKey();
 
                 if (HOMEPAGE.equals(key) || SEE_ALSO.equals(key) || RENDERING.equals(key)) {
-                    final JsonNode value = field.getValue();
-                    final List<JsonNode> entries = value.isArray() ? toList(value) : List.of(value);
+                    final JsonTree value = field.getValue();
+                    final List<JsonTree> entries = value.isArray() ? toList(value) : List.of(value);
 
                     for (int index = 0; index < entries.size(); index++) {
                         compareLink(key, entries.get(index), aPath + SLASH + key + SLASH + index);
@@ -93,13 +92,13 @@ public class CookbookLinkPropertyTest {
      * @param aPath Its JSON path
      * @throws IOException If the fragment cannot be converted to JSON
      */
-    private void compareLink(final String aKey, final JsonNode aNode, final String aPath) throws IOException {
+    private void compareLink(final String aKey, final JsonTree aNode, final String aPath) throws IOException {
         if (!aNode.isObject()) {
             return;
         }
 
         final String json = aNode.toString();
-        final JsonNode avajeOutput;
+        final JsonTree avajeOutput;
 
         if (HOMEPAGE.equals(aKey)) {
             avajeOutput = roundTripAvaje(Homepage.class, json);
@@ -115,7 +114,7 @@ public class CookbookLinkPropertyTest {
     }
 
     /**
-     * Reads a link property with avaje and writes it back as a Jackson tree.
+     * Reads a link property with avaje and writes it back as a tree.
      *
      * @param <T> A link property type
      * @param aType The link property class
@@ -123,7 +122,7 @@ public class CookbookLinkPropertyTest {
      * @return The avaje round trip as a tree
      * @throws IOException If the output cannot be parsed as JSON
      */
-    private static <T> JsonNode roundTripAvaje(final Class<T> aType, final String aJson) throws IOException {
+    private static <T> JsonTree roundTripAvaje(final Class<T> aType, final String aJson) throws IOException {
         final T value = IIIFJsonb.standard().type(aType).fromJson(aJson);
 
         return TestJson.readTree(IIIFJsonb.standard().type(aType).toJson(value));
@@ -135,10 +134,10 @@ public class CookbookLinkPropertyTest {
      * @param aNode A JSON array
      * @return The array's items
      */
-    private static List<JsonNode> toList(final JsonNode aNode) {
-        final List<JsonNode> items = new ArrayList<>();
+    private static List<JsonTree> toList(final JsonTree aNode) {
+        final List<JsonTree> items = new ArrayList<>();
 
-        for (final JsonNode item : aNode) {
+        for (final JsonTree item : aNode) {
             items.add(item);
         }
 

@@ -2,7 +2,6 @@ package info.freelibrary.iiif.presentation.v3.jsonb;
 
 import static org.junit.Assert.assertEquals;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import info.freelibrary.iiif.presentation.v3.properties.Provider;
 import org.junit.Test;
 
@@ -61,11 +60,11 @@ public class CookbookProviderTest {
      * @param aPath The current fixture path
      * @throws IOException If a provider cannot be converted to JSON
      */
-    private void inspect(final JsonNode aNode, final String aPath) throws IOException {
+    private void inspect(final JsonTree aNode, final String aPath) throws IOException {
         if (aNode.isObject()) {
-            for (final Map.Entry<String, JsonNode> field : aNode.properties()) {
+            for (final Map.Entry<String, JsonTree> field : TestJson.properties(aNode)) {
                 if (PROVIDER.equals(field.getKey())) {
-                    final List<JsonNode> providers = elements(field.getValue());
+                    final List<JsonTree> providers = elements(field.getValue());
 
                     for (int index = 0; index < providers.size(); index++) {
                         compareProvider(providers.get(index), aPath + SLASH + PROVIDER + SLASH + index);
@@ -88,14 +87,14 @@ public class CookbookProviderTest {
      * @param aPath Its JSON path
      * @throws IOException If the fragment cannot be converted to JSON
      */
-    private void compareProvider(final JsonNode aNode, final String aPath) throws IOException {
+    private void compareProvider(final JsonTree aNode, final String aPath) throws IOException {
         final String json = aNode.toString();
         final String output = roundTripAvaje(json);
-        final JsonNode avajeOutput;
+        final JsonTree avajeOutput;
 
         try {
             avajeOutput = TestJson.readTree(output);
-        } catch (final IOException details) {
+        } catch (final RuntimeException details) {
             myFailures.add(aPath + " (avaje output is not JSON: " + output + CLOSE_PAREN);
             return;
         }
@@ -111,8 +110,8 @@ public class CookbookProviderTest {
      * @param aNode The provider field value
      * @return The provider objects
      */
-    private static List<JsonNode> elements(final JsonNode aNode) {
-        final List<JsonNode> items = new ArrayList<>();
+    private static List<JsonTree> elements(final JsonTree aNode) {
+        final List<JsonTree> items = new ArrayList<>();
 
         if (aNode.isArray()) {
             aNode.forEach(items::add);

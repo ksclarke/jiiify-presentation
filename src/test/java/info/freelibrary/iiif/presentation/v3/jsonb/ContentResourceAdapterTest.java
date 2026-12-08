@@ -3,7 +3,6 @@ package info.freelibrary.iiif.presentation.v3.jsonb;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
-import com.fasterxml.jackson.databind.JsonNode;
 
 import info.freelibrary.iiif.presentation.v3.Annotation;
 import info.freelibrary.iiif.presentation.v3.utils.JSON;
@@ -46,7 +45,8 @@ public class ContentResourceAdapterTest {
                 + "\"@type\":\"ImageService3\",\"profile\":\"level2\"}]},"
                 + TARGET_TAIL;
 
-        assertEquals(jacksonRoundTrip(json), readBack(json));
+        // A version 3 image service is written with the version 3 ID and type keys
+        assertEquals(expected(json.replace("\"@id\"", "\"id\"").replace("\"@type\"", "\"type\"")), readBack(json));
         assertTrue(readBack(json).get(BODY).has("service"));
     }
 
@@ -61,12 +61,12 @@ public class ContentResourceAdapterTest {
                 + "\"body\":{\"id\":\"https://example.org/video.mp4\",\"type\":\"Video\",\"format\":\"video/mp4\","
                 + "\"width\":1920,\"height\":1080,\"duration\":12.5},"
                 + TARGET_TAIL;
-        final JsonNode body = readBack(json).get(BODY);
+        final JsonTree body = readBack(json).get(BODY);
 
         assertEquals(1920, body.get("width").asInt());
         assertEquals(1080, body.get("height").asInt());
         assertEquals(12.5, body.get("duration").asDouble(), 0.0);
-        assertEquals(jacksonRoundTrip(json), readBack(json));
+        assertEquals(expected(json), readBack(json));
     }
 
     /**
@@ -89,7 +89,7 @@ public class ContentResourceAdapterTest {
     }
 
     /**
-     * Checks that a text resource with only an identifier is written as a bare string, as Jackson does.
+     * Checks that a text resource with only an identifier is written as a bare string.
      *
      * @throws Exception If the test JSON cannot be read
      */
@@ -100,7 +100,8 @@ public class ContentResourceAdapterTest {
                 + TARGET_TAIL;
 
         assertTrue(readBack(json).get(BODY).isTextual());
-        assertEquals(jacksonRoundTrip(json), readBack(json));
+        assertEquals(expected(json.replace("{\"id\":\"https://example.org/text/1\",\"type\":\"Text\"}",
+                "\"https://example.org/text/1\"")), readBack(json));
     }
 
     /**
@@ -113,14 +114,14 @@ public class ContentResourceAdapterTest {
         final String json = ANNOTATION_HEAD + "6\"," + ANNOTATION_TAIL
                 + "\"body\":{\"id\":\"https://example.org/x\",\"type\":\"Nonsense\",\"custom\":\"kept\"},"
                 + TARGET_TAIL;
-        final JsonNode body = readBack(json).get(BODY);
+        final JsonTree body = readBack(json).get(BODY);
 
         assertEquals("kept", body.get("custom").asText());
         assertEquals("Nonsense", body.get("type").asText());
     }
 
     /**
-     * Checks that a canvas used as an annotation body, with a label, round trips with Jackson parity.
+     * Checks that a canvas used as an annotation body, with a label, round trips.
      *
      * @throws Exception If the test JSON cannot be read
      */
@@ -131,19 +132,18 @@ public class ContentResourceAdapterTest {
                 + "\"label\":{\"en\":[\"Second canvas\"]}},"
                 + TARGET_TAIL;
 
-        assertEquals(jacksonRoundTrip(json), readBack(json));
+        assertEquals(expected(json), readBack(json));
         assertTrue(readBack(json).get(BODY).has("label"));
     }
 
     /**
-     * Reads an annotation with Jackson and writes it back, so the avaje output can be compared with Jackson's.
+     * Parses the JSON an annotation is expected to be written as.
      *
-     * @param aJson The annotation JSON
-     * @return Jackson's round trip of the annotation as a tree
-     * @throws Exception If the annotation cannot be read or written
+     * @param aJson The expected annotation JSON
+     * @return The JSON as a tree
      */
-    private static JsonNode jacksonRoundTrip(final String aJson) throws Exception {
-        return JSON.readTree(JSON.writeValueAsString(JSON.readValue(aJson, Annotation.class)));
+    private static JsonTree expected(final String aJson) {
+        return TestJson.readTree(aJson);
     }
 
     /**
@@ -153,8 +153,8 @@ public class ContentResourceAdapterTest {
      * @return The avaje round trip of the annotation as a tree
      * @throws Exception If the annotation cannot be read or written
      */
-    private static JsonNode readBack(final String aJson) throws Exception {
-        return JSON.readTree(IIIFJsonb.standard().type(Annotation.class).toJson(
+    private static JsonTree readBack(final String aJson) throws Exception {
+        return TestJson.readTree(IIIFJsonb.standard().type(Annotation.class).toJson(
                 IIIFJsonb.standard().type(Annotation.class).fromJson(aJson)));
     }
 }

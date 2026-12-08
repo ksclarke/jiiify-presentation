@@ -2,7 +2,6 @@ package info.freelibrary.iiif.presentation.v3.jsonb;
 
 import static org.junit.Assert.assertEquals;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import info.freelibrary.iiif.presentation.v3.properties.Label;
 import info.freelibrary.iiif.presentation.v3.properties.Metadata;
 import info.freelibrary.iiif.presentation.v3.properties.RequiredStatement;
@@ -71,9 +70,9 @@ public class CookbookI18nTest {
      * @param aPath The current fixture path
      * @throws IOException If a property cannot be converted to JSON
      */
-    private void inspect(final JsonNode aNode, final String aPath) throws IOException {
+    private void inspect(final JsonTree aNode, final String aPath) throws IOException {
         if (aNode.isObject()) {
-            for (final Map.Entry<String, JsonNode> field : aNode.properties()) {
+            for (final Map.Entry<String, JsonTree> field : TestJson.properties(aNode)) {
                 final String key = field.getKey();
                 final String path = aPath + SLASH + key;
 
@@ -100,13 +99,13 @@ public class CookbookI18nTest {
      * @param aPath Its JSON path
      * @throws IOException If the fragment cannot be converted to JSON
      */
-    private void compareI18n(final String aKey, final JsonNode aNode, final String aPath) throws IOException {
+    private void compareI18n(final String aKey, final JsonTree aNode, final String aPath) throws IOException {
         if (!aNode.isObject()) {
             return;
         }
 
         final String json = aNode.toString();
-        final JsonNode avajeOutput;
+        final JsonTree avajeOutput;
 
         if (LABEL.equals(aKey)) {
             avajeOutput = roundTripAvaje(Label.class, json);
@@ -129,18 +128,18 @@ public class CookbookI18nTest {
      * @param aPath Its JSON path
      * @throws IOException If a fragment cannot be converted to JSON
      */
-    private void compareLabelValues(final String aKey, final JsonNode aNode, final String aPath) throws IOException {
-        final List<JsonNode> entries = aNode.isArray() ? toList(aNode) : List.of(aNode);
+    private void compareLabelValues(final String aKey, final JsonTree aNode, final String aPath) throws IOException {
+        final List<JsonTree> entries = aNode.isArray() ? toList(aNode) : List.of(aNode);
 
         for (int index = 0; index < entries.size(); index++) {
-            final JsonNode entry = entries.get(index);
+            final JsonTree entry = entries.get(index);
 
             if (!entry.isObject() || !entry.has(LABEL) || !entry.has(VALUE)) {
                 continue;
             }
 
             final String json = entry.toString();
-            final JsonNode avajeOutput;
+            final JsonTree avajeOutput;
 
             if (METADATA.equals(aKey)) {
                 avajeOutput = roundTripAvaje(Metadata.class, json);
@@ -155,7 +154,7 @@ public class CookbookI18nTest {
     }
 
     /**
-     * Reads a property with avaje and writes it back as a Jackson tree.
+     * Reads a property with avaje and writes it back as a tree.
      *
      * @param <T> A property type
      * @param aType The property class
@@ -163,7 +162,7 @@ public class CookbookI18nTest {
      * @return The avaje round trip as a tree
      * @throws IOException If the output cannot be parsed as JSON
      */
-    private static <T> JsonNode roundTripAvaje(final Class<T> aType, final String aJson) throws IOException {
+    private static <T> JsonTree roundTripAvaje(final Class<T> aType, final String aJson) throws IOException {
         final T value = IIIFJsonb.standard().type(aType).fromJson(aJson);
 
         return TestJson.readTree(IIIFJsonb.standard().type(aType).toJson(value));
@@ -175,10 +174,10 @@ public class CookbookI18nTest {
      * @param aNode A JSON array
      * @return The array's items
      */
-    private static List<JsonNode> toList(final JsonNode aNode) {
-        final List<JsonNode> items = new ArrayList<>();
+    private static List<JsonTree> toList(final JsonTree aNode) {
+        final List<JsonTree> items = new ArrayList<>();
 
-        for (final JsonNode item : aNode) {
+        for (final JsonTree item : aNode) {
             items.add(item);
         }
 
