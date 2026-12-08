@@ -2,17 +2,11 @@
 package info.freelibrary.iiif.presentation.v3.content;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-
 import info.freelibrary.iiif.presentation.v3.properties.MediaType;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 
 /**
  * Tests the {@code OtherContent}.
@@ -24,27 +18,21 @@ public class OtherContentTest {
      */
     @Test
     public void testGetFormatAlwaysJson() {
-        final ObjectNode json = JsonNodeFactory.instance.objectNode();
-        final OtherContent content = new OtherContent(json);
+        final OtherContent content = new OtherContent("{}");
 
         assertTrue(content.getFormat().isPresent());
         assertEquals(MediaType.APPLICATION_JSON, content.getFormat().get());
     }
 
     /**
-     * Tests that the JsonNode is deep copied and does not reflect modifications.
+     * Tests that the JSON is returned as compact text.
      */
     @Test
-    public void testJsonDeepCopy() {
-        final String key = "key";
-        final String value = "value";
-        final ObjectNode json = JsonNodeFactory.instance.objectNode().put(key, value);
-        final OtherContent content = new OtherContent(json);
-        final JsonNode copy = content.getJSON();
+    public void testGetJsonIsCompact() {
+        final OtherContent content = new OtherContent("{ \"key\" : \"value\" }");
 
-        assertEquals(value, copy.get(key).textValue());
-        ((ObjectNode) copy).put(key, "newValue");
-        assertEquals(value, content.getJSON().get(key).textValue());
+        assertEquals("{\"key\":\"value\"}", content.getJSON());
+        assertEquals(content.toJSON(), content.getJSON());
     }
 
     /**
@@ -53,10 +41,8 @@ public class OtherContentTest {
     @Test
     public void testSetAndGetID() {
         final String id = "https://example.org/content.json";
-        final ObjectNode json = JsonNodeFactory.instance.objectNode().put(JsonKeys.ID, id);
-        final OtherContent content = new OtherContent(json);
 
-        assertEquals(id, content.getID());
+        assertEquals(id, new OtherContent("{\"id\":\"" + id + "\"}").getID());
     }
 
     /**
@@ -64,18 +50,22 @@ public class OtherContentTest {
      */
     @Test
     public void testSetJsonUpdatesInternalContent() {
-        final String key1 = "key1";
-        final String key2 = "key2";
-        final String value1 = "value1";
-        final String value2 = "value2";
-        final ObjectNode json1 = JsonNodeFactory.instance.objectNode().put(key1, value1);
-        final OtherContent content = new OtherContent(json1);
-        final ObjectNode json2 = JsonNodeFactory.instance.objectNode().put(key2, value2);
+        final OtherContent content = new OtherContent("{\"key1\":\"value1\"}");
 
-        content.setJSON(json2);
+        content.setJSON("{\"key2\":\"value2\"}");
+        assertEquals("{\"key2\":\"value2\"}", content.getJSON());
+    }
 
-        assertTrue(content.getJSON().has(key2));
-        assertFalse(content.getJSON().has(key1));
+    /**
+     * Tests that setJSON keeps the ID when the new JSON doesn't have one.
+     */
+    @Test
+    public void testSetJsonKeepsIdWhenAbsent() {
+        final String id = "https://example.org/content.json";
+        final OtherContent content = new OtherContent("{\"id\":\"" + id + "\"}");
+
+        content.setJSON("{\"key\":\"value\"}");
+        assertEquals(id, content.getID());
     }
 
     /**
@@ -83,12 +73,10 @@ public class OtherContentTest {
      */
     @Test
     public void testTypeExtractionFromJson() {
-        final String type = "ExampleType";
-        final ObjectNode json = JsonNodeFactory.instance.objectNode().put(JsonKeys.TYPE, type);
-        final OtherContent content = new OtherContent(json);
+        final OtherContent content = new OtherContent("{\"type\":\"ExampleType\"}");
 
         assertTrue(content.getType().isPresent());
-        assertEquals(type, content.getType().get());
+        assertEquals("ExampleType", content.getType().get());
     }
 
     /**
@@ -102,6 +90,24 @@ public class OtherContentTest {
         assertEquals("https://example.org/other.json", content.getID());
         assertEquals("Other", content.getType().get());
         assertEquals(json, content.toJSON());
+    }
+
+    /**
+     * Tests that values are kept as written: nulls, empty values and the form of numbers.
+     */
+    @Test
+    public void testValuesAreKept() {
+        final String json = "{\"a\":1.0,\"b\":[1,2.50,true,null,{},[]],\"c\":12345678901234,\"d\":null}";
+
+        assertEquals(json, new OtherContent(json).toJSON());
+    }
+
+    /**
+     * Tests that JSON that isn't an object, such as a bare string, is kept.
+     */
+    @Test
+    public void testNonObjectJson() {
+        assertEquals("\"https://example.org/x\"", new OtherContent("\"https://example.org/x\"").toJSON());
     }
 
     /**

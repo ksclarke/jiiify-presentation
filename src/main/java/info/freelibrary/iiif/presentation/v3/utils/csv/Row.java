@@ -9,7 +9,6 @@ import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 import info.freelibrary.util.I18nRuntimeException;
 import info.freelibrary.util.warnings.PMD;
 
@@ -1191,7 +1190,7 @@ public final class Row {
     @Override
     public String toString() {
         try {
-            return JSON.writeValueAsString(this).trim();
+            return MAPPER.writeValueAsString(this).trim();
         } catch (final IOException details) {
             throw new I18nRuntimeException(details);
         }

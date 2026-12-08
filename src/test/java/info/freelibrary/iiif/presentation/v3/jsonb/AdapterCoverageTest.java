@@ -39,8 +39,7 @@ public class AdapterCoverageTest {
      * Classes that still need an adapter. Remove a class from this set when it gets one; the test fails if the missing
      * classes don't match {@link #NESTED_ONLY} plus this set exactly, so it can only shrink.
      */
-    private static final Set<String> KNOWN_GAPS = Set.of( //
-            P + "content.OtherContent"); // Its public API changes from JsonNode to a JSON string in a later step
+    private static final Set<String> KNOWN_GAPS = Set.of();
 
     /**
      * Tests that each listed class has an adapter in both JSONB configurations, apart from the known gaps.

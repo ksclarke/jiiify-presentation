@@ -1,34 +1,27 @@
 
 package info.freelibrary.iiif.presentation.v3.content;
 
-import java.io.IOException;
-
-import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.fasterxml.jackson.annotation.JsonSetter;
-import com.fasterxml.jackson.annotation.JsonValue;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonNode;
 import info.freelibrary.iiif.presentation.v3.id.UriUtils;
 import info.freelibrary.iiif.presentation.v3.properties.MediaType;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
-import info.freelibrary.util.warnings.PMD;
+import io.avaje.json.JsonException;
+import io.avaje.json.JsonReader;
+import io.avaje.json.JsonWriter;
+import io.avaje.jsonb.Jsonb;
 
-import java.util.Map;
+import java.io.StringWriter;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
  * A content resource for other types of resources than those described by the
  * <a href="http://iiif.io/api/presentation/3/">IIIF Presentation API</a> specification. The format returned by this
- * class is always JSON. Look in the {@link JsonNode} if the wrapped context has a format in its JSON representation.
+ * class is always JSON. Look in the resource's JSON if the wrapped content has a format in its JSON representation.
  */
-@JsonPropertyOrder({ JsonKeys.ID, JsonKeys.TYPE })
-@JsonInclude(Include.NON_EMPTY)
 public class OtherContent implements ContentResource<OtherContent> {
+
+    /** Reads and writes the wrapped JSON, keeping nulls and empty values. */
+    private static final Jsonb JSONB = Jsonb.builder().serializeNulls(true).serializeEmpty(true).build();
 
     /**
      * The ID for other content.
@@ -36,23 +29,14 @@ public class OtherContent implements ContentResource<OtherContent> {
     private String myID;
 
     /**
-     * The other content's JSON wrapped in a JsonNode.
+     * The other content's JSON, as compact JSON text.
      */
-    private JsonNode myJsonNode;
+    private String myJSON;
 
     /**
      * The type for other content.
      */
     private String myType;
-
-    /**
-     * Creates a generic content resource.
-     *
-     * @param aJsonNode Unspecified JSON
-     */
-    public OtherContent(final JsonNode aJsonNode) {
-        myJsonNode = initializeObject(aJsonNode);
-    }
 
     /**
      * Creates a generic content resource from JSON text.
@@ -61,26 +45,20 @@ public class OtherContent implements ContentResource<OtherContent> {
      * @throws IllegalArgumentException If the text isn't valid JSON
      */
     public OtherContent(final String aJson) {
-        try {
-            myJsonNode = initializeObject(JSON.readTree(aJson));
-        } catch (final IOException details) {
-            throw new IllegalArgumentException(details);
-        }
+        myJSON = initializeObject(aJson);
     }
 
     @Override
     public OtherContent copy() {
-        return new OtherContent(myJsonNode);
+        return new OtherContent(myJSON);
     }
 
     @Override
-    @JsonInclude(Include.NON_EMPTY)
     public Optional<MediaType> getFormat() {
         return Optional.of(MediaType.APPLICATION_JSON);
     }
 
     @Override
-    @JsonGetter(JsonKeys.ID)
     public String getID() {
         return myID;
     }
@@ -91,95 +69,126 @@ public class OtherContent implements ContentResource<OtherContent> {
      * @return The JSON text of this content resource
      */
     public String toJSON() {
-        return myJsonNode.toString();
+        return myJSON;
     }
 
     /**
-     * Gets a JSON representation of this resource. Changes to the returned JsonNode are not automatically propagated
-     * back to this resource. If the JsonNode is modified, you must use the <code>setJSON(JsonNode)</code> method to
-     * persist those modifications.
+     * Gets the JSON of this resource, as compact JSON text. This is the same as {@link #toJSON()}.
      *
-     * @return A JSON representation of this content resource
+     * @return The JSON text of this content resource
      */
-    @JsonIgnore
-    public JsonNode getJSON() {
-        return myJsonNode.deepCopy();
+    public String getJSON() {
+        return myJSON;
     }
 
     @Override
-    @JsonIgnore
     public Optional<String> getType() {
         return Optional.ofNullable(myType);
     }
 
     @Override
-    @JsonSetter(JsonKeys.FORMAT)
     public OtherContent setFormat(final MediaType aMediaType) {
         // Our other content is always JSON because it's just a wrapper for JSON
         return this;
     }
 
     @Override
-    @JsonSetter(JsonKeys.ID)
     public OtherContent setID(final String aID) {
         myID = UriUtils.checkID(aID, false);
         return this;
     }
 
     /**
-     * Updates the content of this resource with the supplied JSON content. Changes to the JsonNode after it's been used
-     * to update this resource are not persisted. Another call to <code>setJSON(JsonNode)</code> is required to persist
-     * any additional changes.
+     * Replaces the content of this resource with the supplied JSON text.
      *
-     * @param aJsonNode A JSON node
+     * @param aJson JSON text
      * @return This content
+     * @throws IllegalArgumentException If the text isn't valid JSON
      */
-    @JsonIgnore
-    public OtherContent setJSON(final JsonNode aJsonNode) {
-        myJsonNode = initializeObject(aJsonNode.deepCopy());
+    public OtherContent setJSON(final String aJson) {
+        myJSON = initializeObject(aJson);
         return this;
     }
 
     /**
-     * Gets the format as a string for Jackson's deserialization process.
+     * Copies the supplied JSON text as compact JSON, reading the ID and type, if there are any, along the way. The copy
+     * keeps every value as written, including nulls and the form of numbers. An ID or type that the JSON doesn't have
+     * is left as it was.
      *
-     * @return The format
+     * @param aJson JSON text
+     * @return The JSON as compact text
+     * @throws IllegalArgumentException If the text isn't valid JSON
      */
-    @JsonGetter(JsonKeys.FORMAT)
-    private Optional<String> getFormatAsString() {
-        return Optional.of(MediaType.APPLICATION_JSON.toString());
+    private String initializeObject(final String aJson) {
+        final StringWriter text = new StringWriter();
+
+        try (JsonReader reader = JSONB.reader(Objects.requireNonNull(aJson)); JsonWriter writer = JSONB.writer(text)) {
+            writer.serializeNulls(true);
+            writer.serializeEmpty(true);
+            copy(reader, writer, true);
+        } catch (final JsonException details) {
+            throw new IllegalArgumentException(details.getMessage(), details);
+        }
+
+        return text.toString();
     }
 
     /**
-     * Initializes this object with content from the supplied JsonNode.
+     * Copies the value at the reader's position to the writer.
      *
-     * @param aJsonNode JSON content
-     * @return The supplied JsonNode
+     * @param aReader A JSON reader positioned at a value
+     * @param aWriter A JSON writer
+     * @param aTopLevel Whether the value is the resource itself, whose ID and type are read
      */
-    private JsonNode initializeObject(final JsonNode aJsonNode) {
-        final JsonNode idNode = aJsonNode.get(JsonKeys.ID);
-        final JsonNode typeNode = aJsonNode.get(JsonKeys.TYPE);
+    private void copy(final JsonReader aReader, final JsonWriter aWriter, final boolean aTopLevel) {
+        switch (aReader.currentToken()) {
+            case BEGIN_OBJECT -> {
+                aReader.beginObject();
+                aWriter.beginObject();
 
-        if (idNode != null && idNode.isTextual()) {
-            myID = UriUtils.checkID(idNode.textValue(), true);
+                while (aReader.hasNextField()) {
+                    final String name = aReader.nextField();
+
+                    aWriter.name(name);
+
+                    if (aTopLevel && aReader.currentToken() == JsonReader.Token.STRING
+                            && (JsonKeys.ID.equals(name) || JsonKeys.TYPE.equals(name))) {
+                        final String value = aReader.readString();
+
+                        if (JsonKeys.ID.equals(name)) {
+                            myID = UriUtils.checkID(value, true);
+                        } else {
+                            myType = value;
+                        }
+
+                        aWriter.value(value);
+                    } else {
+                        copy(aReader, aWriter, false);
+                    }
+                }
+
+                aReader.endObject();
+                aWriter.endObject();
+            }
+            case BEGIN_ARRAY -> {
+                aReader.beginArray();
+                aWriter.beginArray();
+
+                while (aReader.hasNextElement()) {
+                    copy(aReader, aWriter, false);
+                }
+
+                aReader.endArray();
+                aWriter.endArray();
+            }
+            case STRING -> aWriter.value(aReader.readString());
+            case NUMBER -> aWriter.value(aReader.readDecimal());
+            case BOOLEAN -> aWriter.value(aReader.readBoolean());
+            case NULL -> {
+                aReader.skipValue();
+                aWriter.nullValue();
+            }
         }
-
-        if (typeNode != null && typeNode.isTextual()) {
-            myType = typeNode.textValue();
-        }
-
-        return aJsonNode;
-    }
-
-    /**
-     * Gets the generic content as an object map for Jackson.
-     *
-     * @return An object map representing the other content
-     */
-    @JsonValue
-    @SuppressWarnings(PMD.UNUSED_PRIVATE_METHOD) // It's used by Jackson's serialization processes
-    private Map<String, Object> toObjectMap() {
-        return JSON.convertValue(myJsonNode, new TypeReference<>() {});
     }
 
 }

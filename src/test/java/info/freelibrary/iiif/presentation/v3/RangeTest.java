@@ -99,7 +99,7 @@ public class RangeTest extends AbstractTest {
     }
 
     /**
-     * Tests reading using {@link JSON}.
+     * Tests reading a range and writing it back.
      */
     @Test
     public void testFromStringCanvasArray() {
@@ -110,7 +110,7 @@ public class RangeTest extends AbstractTest {
     }
 
     /**
-     * Tests reading using {@link JSON}.
+     * Tests reading a range and writing it back.
      */
     @Test
     public void testFromStringCanvasRef() {
@@ -121,7 +121,7 @@ public class RangeTest extends AbstractTest {
     }
 
     /**
-     * Tests reading using {@link JSON}.
+     * Tests reading a range and writing it back.
      */
     @Test
     public void testFromStringRange() {
@@ -132,7 +132,7 @@ public class RangeTest extends AbstractTest {
     }
 
     /**
-     * Tests reading using {@link JSON}.
+     * Tests reading a range and writing it back.
      */
     @Test
     public void testFromStringSpecificResource() throws IOException {

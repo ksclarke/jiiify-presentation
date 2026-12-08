@@ -10,14 +10,16 @@ import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.MappingIterator;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectReader;
 import com.fasterxml.jackson.dataformat.csv.CsvMapper;
 import com.fasterxml.jackson.dataformat.csv.CsvParser;
 import com.fasterxml.jackson.dataformat.csv.CsvSchema;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
+import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import info.freelibrary.util.StringUtils;
 import org.junit.After;
 import org.junit.Before;
@@ -33,6 +35,12 @@ import java.util.List;
 
 /** Tests of the Row class. */
 public class RowTest {
+
+    /** A Jackson mapper for reading rows, until the CSV code moves off Jackson. */
+    private static final ObjectMapper MAPPER = new ObjectMapper().registerModule(new Jdk8Module())
+            .configure(DeserializationFeature.ACCEPT_EMPTY_ARRAY_AS_NULL_OBJECT, true)
+            .configure(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY, true)
+            .configure(DeserializationFeature.ACCEPT_EMPTY_STRING_AS_NULL_OBJECT, true);
 
     /** The CSV file to test with. */
     private static final Path CSV_FILE = Path.of("src/test/resources/csv/jbu-collection.csv");
@@ -87,8 +95,8 @@ public class RowTest {
      */
     @Test
     public void testToString() throws IOException {
-        final JsonNode node = JSON.readTree(StringUtils.read(JSON_FILE.toFile()));
-        final List<Row> rows = JSON.convertValue(node, new TypeReference<>() {});
+        final JsonNode node = MAPPER.readTree(StringUtils.read(JSON_FILE.toFile()));
+        final List<Row> rows = MAPPER.convertValue(node, new TypeReference<>() {});
         final String expected = StringUtils.format("""
             {
               "{}" : "Collection",
@@ -104,7 +112,7 @@ public class RowTest {
     /** Verifies that a freshly deserialized Row has empty Optionals/OptionalInts. */
     @Test
     public void testGettersInitiallyEmpty() throws Exception {
-        final Row row = JSON.readValue(MESSAGE_SLOT, Row.class);
+        final Row row = MAPPER.readValue(MESSAGE_SLOT, Row.class);
 
         assertFalse(row.getFileName().isPresent());
         assertFalse(row.getObjectType().isPresent());
@@ -126,7 +134,7 @@ public class RowTest {
     /** Verifies setters populate values and getters return the expected Optionals. */
     @Test
     public void testSettersAndGettersReturnValues() throws Exception {
-        final Row row = JSON.readValue(MESSAGE_SLOT, Row.class);
+        final Row row = MAPPER.readValue(MESSAGE_SLOT, Row.class);
         final URL url = URI.create("https://example.org/iiif/access").toURL();
         final String fileName = "image/file.jpg";
         final String pageObjType = "Page";
@@ -169,7 +177,7 @@ public class RowTest {
     /** Verifies that blank strings set via setters produce empty Optionals in getters. */
     @Test
     public void testBlankValuesReturnEmptyOptionals() throws Exception {
-        final Row row = JSON.readValue(MESSAGE_SLOT, Row.class);
+        final Row row = MAPPER.readValue(MESSAGE_SLOT, Row.class);
 
         row.setTitle("   ").setFileName("\t").setObjectType("").setNotes("  ");
 
@@ -182,7 +190,7 @@ public class RowTest {
     /** Verifies that setter methods are fluent and return the same instance. */
     @Test
     public void testSetterFluentChaining() throws Exception {
-        final Row row = JSON.readValue(MESSAGE_SLOT, Row.class);
+        final Row row = MAPPER.readValue(MESSAGE_SLOT, Row.class);
         assertSame(row, row.setTitle("T").setItemID("ID").setParentID("PID").setMediaHeight(1).setMediaWidth(2));
     }
 

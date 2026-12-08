@@ -12,9 +12,6 @@ import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
 
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-
 import info.freelibrary.iiif.presentation.v3.Canvas;
 import info.freelibrary.iiif.presentation.v3.content.ContentResource;
 import info.freelibrary.iiif.presentation.v3.content.OtherContent;
@@ -67,8 +64,7 @@ public class ContentStateAnnotationTest {
      */
     @Test
     public void testSetAndGetBody() {
-        final ObjectNode json = JsonNodeFactory.instance.objectNode();
-        final ContentResource resource = new OtherContent(json);
+        final ContentResource<?> resource = new OtherContent("{}");
         final ContentStateAnnotation annotation = new ContentStateAnnotation(ID, myCanvas);
 
         annotation.setBody(resource);

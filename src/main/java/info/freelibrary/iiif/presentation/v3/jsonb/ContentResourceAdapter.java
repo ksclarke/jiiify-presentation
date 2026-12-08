@@ -6,6 +6,7 @@ import info.freelibrary.iiif.presentation.v3.content.ContentResource;
 import info.freelibrary.iiif.presentation.v3.content.DatasetContent;
 import info.freelibrary.iiif.presentation.v3.content.ImageContent;
 import info.freelibrary.iiif.presentation.v3.content.ModelContent;
+import info.freelibrary.iiif.presentation.v3.content.OtherContent;
 import info.freelibrary.iiif.presentation.v3.content.SoundContent;
 import info.freelibrary.iiif.presentation.v3.content.TextContent;
 import info.freelibrary.iiif.presentation.v3.content.TextualBody;
@@ -53,6 +54,7 @@ public final class ContentResourceAdapter<T extends ContentResource<?>> implemen
           .add(ModelContent.class, jsonb -> new ContentResourceAdapter<>(jsonb, ModelContent.class))
           .add(CanvasContent.class, jsonb -> new ContentResourceAdapter<>(jsonb, CanvasContent.class))
           .add(TextualBody.class, jsonb -> new ContentResourceAdapter<>(jsonb, TextualBody.class))
+          .add(OtherContent.class, jsonb -> new ContentResourceAdapter<>(jsonb, OtherContent.class))
           .add(ContentResource.class, AnyContentResourceAdapter::new);
     }
 
