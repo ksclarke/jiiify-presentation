@@ -1,15 +1,11 @@
 
-package info.freelibrary.iiif.presentation.v3;
+package info.freelibrary.iiif.presentation.v3.jsonb;
 
 import static info.freelibrary.iiif.presentation.v3.utils.TestUtils.assertOptEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
 
 import org.junit.Test;
-
-import com.fasterxml.jackson.core.JsonParseException;
-import com.fasterxml.jackson.core.JsonProcessingException;
 
 import info.freelibrary.iiif.presentation.v3.services.ClickthroughCookieService1;
 import info.freelibrary.iiif.presentation.v3.services.ExternalCookieService1;
@@ -21,22 +17,20 @@ import info.freelibrary.iiif.presentation.v3.services.LoginCookieService1;
 import info.freelibrary.iiif.presentation.v3.services.OtherService2;
 import info.freelibrary.iiif.presentation.v3.services.OtherService3;
 import info.freelibrary.iiif.presentation.v3.services.PhysicalDimsService;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
-import info.freelibrary.iiif.presentation.v3.utils.json.ServiceDeserializer;
 
 /**
- * Tests {@code ServiceDeserializer}.
+ * Tests reading services with avaje.
  */
-public class ServiceDeserializerTest {
+public class ServiceFromJsonTest {
 
     /**
      * Tests deserializing a {@code ClickthroughCookieService1}.
      *
-     * @throws JsonProcessingException If there is trouble deserializing the JSON input
      */
     @Test
-    public void testDeserializeAuthClickthrough() throws JsonProcessingException {
-        final ClickthroughCookieService1 service = JSON.getReader(ClickthroughCookieService1.class).readValue("""
+    public void testDeserializeAuthClickthrough() {
+        final ClickthroughCookieService1 service =
+                IIIFJsonb.standard().type(ClickthroughCookieService1.class).fromJson("""
             {
                 "@context": "http://iiif.io/api/auth/1/context.json",
                 "@id": "https://authentication.example.org/clickthrough",
@@ -56,11 +50,10 @@ public class ServiceDeserializerTest {
     /**
      * Tests deserializing a {@code ClickthroughCookieService1} without an ID.
      *
-     * @throws JsonProcessingException If there is trouble deserializing the JSON input
      */
-    @Test(expected = JsonParseException.class)
-    public void testDeserializeAuthClickthroughNoID() throws JsonProcessingException {
-        JSON.getReader(ClickthroughCookieService1.class).readValue("""
+    @Test(expected = IllegalArgumentException.class)
+    public void testDeserializeAuthClickthroughNoID() {
+        IIIFJsonb.standard().type(ClickthroughCookieService1.class).fromJson("""
             {
                 "@context": "http://iiif.io/api/auth/1/context.json",
                 "profile": "http://iiif.io/api/auth/1/clickthrough",
@@ -77,11 +70,10 @@ public class ServiceDeserializerTest {
     /**
      * Tests deserializing a {@code ClickthroughCookieService1} without a label.
      *
-     * @throws JsonProcessingException If there is trouble deserializing the JSON input
      */
-    @Test(expected = JsonParseException.class)
-    public void testDeserializeAuthClickthroughNoLabel() throws JsonProcessingException {
-        JSON.getReader(ClickthroughCookieService1.class).readValue("""
+    @Test(expected = IllegalArgumentException.class)
+    public void testDeserializeAuthClickthroughNoLabel() {
+        IIIFJsonb.standard().type(ClickthroughCookieService1.class).fromJson("""
             {
                 "@context": "http://iiif.io/api/auth/1/context.json",
                 "@id": "https://authentication.example.org/clickthrough",
@@ -98,11 +90,10 @@ public class ServiceDeserializerTest {
     /**
      * Tests deserializing a {@code ExternalCookieService1}.
      *
-     * @throws JsonProcessingException If there is trouble deserializing the JSON input
      */
     @Test
-    public void testDeserializeAuthExternal() throws JsonProcessingException {
-        final ExternalCookieService1 service = JSON.getReader(ExternalCookieService1.class).readValue("""
+    public void testDeserializeAuthExternal() {
+        final ExternalCookieService1 service = IIIFJsonb.standard().type(ExternalCookieService1.class).fromJson("""
             {
                 "@context": "http://iiif.io/api/auth/1/context.json",
                 "profile": "http://iiif.io/api/auth/1/external",
@@ -118,11 +109,10 @@ public class ServiceDeserializerTest {
     /**
      * Tests deserializing a {@code LoginCookieService1}.
      *
-     * @throws JsonProcessingException If there is trouble deserializing the JSON input
      */
     @Test
-    public void testDeserializeAuthKiosk() throws JsonProcessingException {
-        final KioskCookieService1 service = JSON.getReader(KioskCookieService1.class).readValue("""
+    public void testDeserializeAuthKiosk() {
+        final KioskCookieService1 service = IIIFJsonb.standard().type(KioskCookieService1.class).fromJson("""
             {
                 "@context": "http://iiif.io/api/auth/1/context.json",
                 "@id": "https://authentication.example.org/cookiebaker",
@@ -139,11 +129,10 @@ public class ServiceDeserializerTest {
     /**
      * Tests deserializing a {@code KioskCookieService1}.
      *
-     * @throws JsonProcessingException If there is trouble deserializing the JSON input
      */
-    @Test(expected = JsonParseException.class)
-    public void testDeserializeAuthKioskNoID() throws JsonProcessingException {
-        JSON.getReader(KioskCookieService1.class).readValue("""
+    @Test(expected = IllegalArgumentException.class)
+    public void testDeserializeAuthKioskNoID() {
+        IIIFJsonb.standard().type(KioskCookieService1.class).fromJson("""
             {
                 "@context": "http://iiif.io/api/auth/1/context.json",
                 "profile": "http://iiif.io/api/auth/1/kiosk",
@@ -157,11 +146,10 @@ public class ServiceDeserializerTest {
     /**
      * Tests deserializing a {@code LoginCookieService1}.
      *
-     * @throws JsonProcessingException If there is trouble deserializing the JSON input
      */
     @Test
-    public void testDeserializeAuthLogin() throws JsonProcessingException {
-        final LoginCookieService1 service = JSON.getReader(LoginCookieService1.class).readValue("""
+    public void testDeserializeAuthLogin() {
+        final LoginCookieService1 service = IIIFJsonb.standard().type(LoginCookieService1.class).fromJson("""
             {
                 "@context": "http://iiif.io/api/auth/1/context.json",
                 "@id": "https://authentication.example.org/login",
@@ -185,11 +173,10 @@ public class ServiceDeserializerTest {
     /**
      * Tests deserializing a {@code LoginCookieService1} without an ID.
      *
-     * @throws JsonProcessingException If there is trouble deserializing the JSON input
      */
-    @Test(expected = JsonParseException.class)
-    public void testDeserializeAuthLoginNoID() throws JsonProcessingException {
-        JSON.getReader(LoginCookieService1.class).readValue("""
+    @Test(expected = IllegalArgumentException.class)
+    public void testDeserializeAuthLoginNoID() {
+        IIIFJsonb.standard().type(LoginCookieService1.class).fromJson("""
             {
                 "@context": "http://iiif.io/api/auth/1/context.json",
                 "profile": "http://iiif.io/api/auth/1/login",
@@ -206,11 +193,10 @@ public class ServiceDeserializerTest {
     /**
      * Tests deserializing a {@code GeoJsonService}.
      *
-     * @throws JsonProcessingException If there is trouble deserializing the JSON input
      */
     @Test
-    public void testDeserializeGeoJsonService() throws JsonProcessingException {
-        final GeoJsonService service = JSON.getReader(GeoJsonService.class).readValue("""
+    public void testDeserializeGeoJsonService() {
+        final GeoJsonService service = IIIFJsonb.standard().type(GeoJsonService.class).fromJson("""
             {
                 "@context" : "http://geojson.org/geojson-ld/geojson-context.jsonld",
                 "@id" : "http://www.example.org/geojson/paris.json",
@@ -229,11 +215,10 @@ public class ServiceDeserializerTest {
     /**
      * Tests deserializing a {@code GeoJsonService} that just links to the external service.
      *
-     * @throws JsonProcessingException If there is trouble deserializing the JSON input
      */
     @Test
-    public void testDeserializeGeoJsonServiceLinked() throws JsonProcessingException {
-        final GeoJsonService service = JSON.getReader(GeoJsonService.class).readValue("""
+    public void testDeserializeGeoJsonServiceLinked() {
+        final GeoJsonService service = IIIFJsonb.standard().type(GeoJsonService.class).fromJson("""
             {
                 "@context" : "http://geojson.org/geojson-ld/geojson-context.jsonld",
                 "@id" : "http://www.example.org/geojson/paris-linked.json"
@@ -247,8 +232,8 @@ public class ServiceDeserializerTest {
      * Tests deserializing an {@code ImageService2}.
      */
     @Test
-    public void testDeserializeImageService2() throws JsonProcessingException {
-        final ImageService2 service = JSON.getReader(ImageService2.class).readValue("""
+    public void testDeserializeImageService2() {
+        final ImageService2 service = IIIFJsonb.standard().type(ImageService2.class).fromJson("""
             {
                 "@context" : "http://iiif.io/api/image/2/context.json",
                 "@id" : "http://www.example.org/image-service/abcd1234/1E34750D-38DA-4825-A38A-B60A345E591C",
@@ -275,8 +260,8 @@ public class ServiceDeserializerTest {
      * Tests deserializing an {@code ImageService3}.
      */
     @Test
-    public void testDeserializeImageService3() throws JsonProcessingException {
-        final ImageService3 service = JSON.getReader(ImageService3.class).readValue("""
+    public void testDeserializeImageService3() {
+        final ImageService3 service = IIIFJsonb.standard().type(ImageService3.class).fromJson("""
             {
                 "@context": "http://iiif.io/api/image/3/context.json",
                 "id": "https://example.org/image-service/abcd1234/1E34750D-38DB-4825-A38A-B60A345E591C",
@@ -299,8 +284,8 @@ public class ServiceDeserializerTest {
      * Tests deserializing an {@code ImageService3} with {@code extraFormats}.
      */
     @Test
-    public void testDeserializeImageService3ExtraFormatsEmpty() throws JsonProcessingException {
-        final ImageService3 service = JSON.getReader(ImageService3.class).readValue("""
+    public void testDeserializeImageService3ExtraFormatsEmpty() {
+        final ImageService3 service = IIIFJsonb.standard().type(ImageService3.class).fromJson("""
             {
                 "@context": "http://iiif.io/api/image/3/context.json",
                 "id": "https://example.org/image-service/abc333",
@@ -321,8 +306,8 @@ public class ServiceDeserializerTest {
      * Tests deserializing an {@code ImageService3} with {@code extraFormats}.
      */
     @Test
-    public void testDeserializeImageService3ExtraFormatsNoArray() throws JsonProcessingException {
-        final ImageService3 service = JSON.getReader(ImageService3.class).readValue("""
+    public void testDeserializeImageService3ExtraFormatsNoArray() {
+        final ImageService3 service = IIIFJsonb.standard().type(ImageService3.class).fromJson("""
             {
                 "@context": "http://iiif.io/api/image/3/context.json",
                 "id": "https://example.org/image-service/abc334",
@@ -343,8 +328,8 @@ public class ServiceDeserializerTest {
      * Tests deserializing an {@code ImageService3} with {@code extraQualities}.
      */
     @Test
-    public void testDeserializeImageService3ExtraQualitiesEmpty() throws JsonProcessingException {
-        final ImageService3 service = JSON.getReader(ImageService3.class).readValue("""
+    public void testDeserializeImageService3ExtraQualitiesEmpty() {
+        final ImageService3 service = IIIFJsonb.standard().type(ImageService3.class).fromJson("""
             {
                 "@context": "http://iiif.io/api/image/3/context.json",
                 "id": "https://example.org/image-service/abc363",
@@ -366,8 +351,8 @@ public class ServiceDeserializerTest {
      * Tests deserializing an {@code ImageService3} with {@code extraQualities}.
      */
     @Test
-    public void testDeserializeImageService3ExtraQualitiesNoArray() throws JsonProcessingException {
-        final ImageService3 service = JSON.getReader(ImageService3.class).readValue("""
+    public void testDeserializeImageService3ExtraQualitiesNoArray() {
+        final ImageService3 service = IIIFJsonb.standard().type(ImageService3.class).fromJson("""
             {
                 "@context": "http://iiif.io/api/image/3/context.json",
                 "id": "https://example.org/image-service/abc636",
@@ -389,8 +374,8 @@ public class ServiceDeserializerTest {
      * Tests deserializing an {@code ImageService3} with an empty sizes array.
      */
     @Test
-    public void testDeserializeImageService3SizesEmpty() throws JsonProcessingException {
-        final ImageService3 service = JSON.getReader(ImageService3.class).readValue("""
+    public void testDeserializeImageService3SizesEmpty() {
+        final ImageService3 service = IIIFJsonb.standard().type(ImageService3.class).fromJson("""
             {
                 "@context": "http://iiif.io/api/image/3/context.json",
                 "id": "https://example.org/image-service/abc222",
@@ -411,8 +396,8 @@ public class ServiceDeserializerTest {
      * Tests deserializing an {@code ImageService3} with sizes not an array.
      */
     @Test
-    public void testDeserializeImageService3SizesNoArray() throws JsonProcessingException {
-        final ImageService3 service = JSON.getReader(ImageService3.class).readValue("""
+    public void testDeserializeImageService3SizesNoArray() {
+        final ImageService3 service = IIIFJsonb.standard().type(ImageService3.class).fromJson("""
             {
                 "@context": "http://iiif.io/api/image/3/context.json",
                 "id": "https://example.org/image-service/abc111",
@@ -433,8 +418,8 @@ public class ServiceDeserializerTest {
      * Tests deserializing an {@code ImageService3} with an empty tiles array.
      */
     @Test
-    public void testDeserializeImageService3TilesEmpty() throws JsonProcessingException {
-        final ImageService3 service = JSON.getReader(ImageService3.class).readValue("""
+    public void testDeserializeImageService3TilesEmpty() {
+        final ImageService3 service = IIIFJsonb.standard().type(ImageService3.class).fromJson("""
             {
                 "@context": "http://iiif.io/api/image/3/context.json",
                 "id": "https://example.org/image-service/abc888",
@@ -455,8 +440,8 @@ public class ServiceDeserializerTest {
      * Tests deserializing an {@code ImageService3} with tiles not an array.
      */
     @Test
-    public void testDeserializeImageService3TilesNoArray() throws JsonProcessingException {
-        final ImageService3 service = JSON.getReader(ImageService3.class).readValue("""
+    public void testDeserializeImageService3TilesNoArray() {
+        final ImageService3 service = IIIFJsonb.standard().type(ImageService3.class).fromJson("""
             {
                 "@context": "http://iiif.io/api/image/3/context.json",
                 "id": "https://example.org/image-service/abc000",
@@ -477,8 +462,8 @@ public class ServiceDeserializerTest {
      * Tests deserializing an {@code OtherService2}.
      */
     @Test
-    public void testDeserializeOtherService2() throws JsonProcessingException {
-        final OtherService2 service = JSON.getReader(OtherService2.class).readValue("""
+    public void testDeserializeOtherService2() {
+        final OtherService2 service = IIIFJsonb.standard().type(OtherService2.class).fromJson("""
             {
                 "@id": "https://example.org/service2",
                 "@type": "ExampleExtensionService2",
@@ -496,8 +481,8 @@ public class ServiceDeserializerTest {
      * Tests deserializing an {@code OtherService2} without a profile property.
      */
     @Test
-    public void testDeserializeOtherService2EmptyProfile() throws JsonProcessingException {
-        final OtherService2 service = JSON.getReader(OtherService2.class).readValue("""
+    public void testDeserializeOtherService2EmptyProfile() {
+        final OtherService2 service = IIIFJsonb.standard().type(OtherService2.class).fromJson("""
             {
                 "@id": "https://example.org/service2NoProfile",
                 "@type": "ExampleExtensionService2NoProfile",
@@ -514,8 +499,8 @@ public class ServiceDeserializerTest {
      * Tests deserializing an {@code OtherService2} without a type.
      */
     @Test
-    public void testDeserializeOtherService2NoType() throws JsonProcessingException {
-        final OtherService2 service = JSON.getReader(OtherService2.class).readValue("""
+    public void testDeserializeOtherService2NoType() {
+        final OtherService2 service = IIIFJsonb.standard().type(OtherService2.class).fromJson("""
             {
                 "id": "https://example.org/service2NoType",
                 "profile": "https://example.org/docs/service2NoType"
@@ -533,8 +518,8 @@ public class ServiceDeserializerTest {
      * Tests deserializing an {@code OtherService2} without a type or profile.
      */
     @Test
-    public void testDeserializeOtherService2NoTypeOrProfile() throws JsonProcessingException {
-        final OtherService2 service = JSON.getReader(OtherService2.class).readValue("""
+    public void testDeserializeOtherService2NoTypeOrProfile() {
+        final OtherService2 service = IIIFJsonb.standard().type(OtherService2.class).fromJson("""
             {
                 "id": "https://example.org/service2NoTypeNoProfile"
             }
@@ -550,8 +535,8 @@ public class ServiceDeserializerTest {
      * Tests deserializing an {@code OtherService3}.
      */
     @Test
-    public void testDeserializeOtherService3() throws JsonProcessingException {
-        final OtherService3 service = JSON.getReader(OtherService3.class).readValue("""
+    public void testDeserializeOtherService3() {
+        final OtherService3 service = IIIFJsonb.standard().type(OtherService3.class).fromJson("""
             {
                 "id": "https://example.org/service3",
                 "type": "ExampleExtensionService3",
@@ -570,8 +555,8 @@ public class ServiceDeserializerTest {
      * Tests deserializing an {@code OtherService3} without a profile.
      */
     @Test
-    public void testDeserializeOtherService3NoProfile() throws JsonProcessingException {
-        final OtherService3 service = JSON.getReader(OtherService3.class).readValue("""
+    public void testDeserializeOtherService3NoProfile() {
+        final OtherService3 service = IIIFJsonb.standard().type(OtherService3.class).fromJson("""
             {
                 "id": "https://example.org/service3NoProfile",
                 "type": "ExampleExtensionService3NoProfile"
@@ -588,8 +573,8 @@ public class ServiceDeserializerTest {
      * Tests deserializing a textual {@code OtherService3}.
      */
     @Test
-    public void testDeserializeOtherService3Textual() throws JsonProcessingException {
-        final OtherService3 service = JSON.getReader(OtherService3.class).readValue("""
+    public void testDeserializeOtherService3Textual() {
+        final OtherService3 service = IIIFJsonb.standard().type(OtherService3.class).fromJson("""
             "https://example.org/service3text"
             """);
 
@@ -601,8 +586,8 @@ public class ServiceDeserializerTest {
      * Tests deserializing an {@code PhysicalDimsService}.
      */
     @Test
-    public void testDeserializePhysicalDimsService() throws JsonProcessingException {
-        final PhysicalDimsService service = JSON.getReader(PhysicalDimsService.class).readValue("""
+    public void testDeserializePhysicalDimsService() {
+        final PhysicalDimsService service = IIIFJsonb.standard().type(PhysicalDimsService.class).fromJson("""
             {
                 "@context": "http://iiif.io/api/annex/services/physdim/1/context.json",
                 "profile": "http://iiif.io/api/annex/services/physdim",
@@ -621,9 +606,9 @@ public class ServiceDeserializerTest {
     /**
      * Tests deserializing an {@code PhysicalDimsService} without physical scale.
      */
-    @Test(expected = JsonParseException.class)
-    public void testDeserializePhysicalDimsServiceNoScale() throws JsonProcessingException {
-        JSON.getReader(PhysicalDimsService.class).readValue("""
+    @Test(expected = IllegalArgumentException.class)
+    public void testDeserializePhysicalDimsServiceNoScale() {
+        IIIFJsonb.standard().type(PhysicalDimsService.class).fromJson("""
             {
                 "@context": "http://iiif.io/api/annex/services/physdim/1/context.json",
                 "profile": "http://iiif.io/api/annex/services/physdim",
@@ -635,9 +620,9 @@ public class ServiceDeserializerTest {
     /**
      * Tests deserializing an {@code PhysicalDimsService} without physical units.
      */
-    @Test(expected = JsonParseException.class)
-    public void testDeserializePhysicalDimsServiceNoUnits() throws JsonProcessingException {
-        JSON.getReader(PhysicalDimsService.class).readValue("""
+    @Test(expected = IllegalArgumentException.class)
+    public void testDeserializePhysicalDimsServiceNoUnits() {
+        IIIFJsonb.standard().type(PhysicalDimsService.class).fromJson("""
             {
                 "@context": "http://iiif.io/api/annex/services/physdim/1/context.json",
                 "profile": "http://iiif.io/api/annex/services/physdim",
@@ -645,29 +630,4 @@ public class ServiceDeserializerTest {
             }
             """);
     }
-
-    /**
-     * Test method for {@link ServiceDeserializer#ServiceDeserializer()}.
-     */
-    @Test
-    public void testServiceDeserializer() {
-        try {
-            new ServiceDeserializer();
-        } catch (final Throwable aThrowable) {
-            fail(aThrowable.getMessage());
-        }
-    }
-
-    /**
-     * Test method for {@link ServiceDeserializer#ServiceDeserializer(Class)}.
-     */
-    @Test
-    public void testServiceDeserializerClassOfQ() {
-        try {
-            new ServiceDeserializer(Service.class);
-        } catch (final Throwable aThrowable) {
-            fail(aThrowable.getMessage());
-        }
-    }
-
 }

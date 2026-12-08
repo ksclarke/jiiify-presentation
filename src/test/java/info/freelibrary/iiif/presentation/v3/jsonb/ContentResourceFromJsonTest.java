@@ -1,39 +1,20 @@
 
-package info.freelibrary.iiif.presentation.v3.utils.json;
+package info.freelibrary.iiif.presentation.v3.jsonb;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import java.io.IOException;
 
-import org.junit.Before;
 import org.junit.Test;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.module.SimpleModule;
 
 import info.freelibrary.iiif.presentation.v3.content.ContentResource;
 import info.freelibrary.iiif.presentation.v3.content.ImageContent;
 
 /**
- * Unit tests for {@link ContentResourceDeserializer}.
+ * Tests reading content resources whose class isn't known in advance with avaje.
  */
-public class ContentResourceDeserializerTest {
-
-    /** The tests' object mapper. */
-    private ObjectMapper myMapper;
-
-    /**
-     * Sets up a custom ObjectMapper with the ContentResourceDeserializer.
-     */
-    @Before
-    public void setUp() {
-        final SimpleModule module = new SimpleModule();
-
-        myMapper = new ObjectMapper();
-        module.addDeserializer(ContentResource.class, new ContentResourceDeserializer());
-        myMapper.registerModule(module);
-    }
+public class ContentResourceFromJsonTest {
 
     /**
      * Tests deserialization of a valid ImageContent resource.
@@ -47,7 +28,8 @@ public class ContentResourceDeserializerTest {
             }
             """;
 
-        final ContentResource resource = myMapper.readValue(json, ContentResource.class);
+        final ContentResource<?> resource = IIIFJsonb.standard().type(ContentResource.class).fromJson(json);
+
         assertTrue(resource instanceof ImageContent);
         assertEquals("https://example.org/image.jpg", resource.getID());
     }
@@ -55,7 +37,7 @@ public class ContentResourceDeserializerTest {
     /**
      * Tests deserialization with an unsupported type.
      */
-    @Test(expected = com.fasterxml.jackson.core.JsonParseException.class)
+    @Test(expected = IllegalArgumentException.class)
     public void testDeserializeUnsupportedType() throws IOException {
         final String json = """
             {
@@ -64,6 +46,6 @@ public class ContentResourceDeserializerTest {
             }
             """;
 
-        myMapper.readValue(json, ContentResource.class);
+        IIIFJsonb.standard().type(ContentResource.class).fromJson(json);
     }
 }

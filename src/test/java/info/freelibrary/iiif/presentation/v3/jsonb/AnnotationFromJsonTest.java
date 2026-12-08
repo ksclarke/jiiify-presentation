@@ -1,5 +1,5 @@
 
-package info.freelibrary.iiif.presentation.v3.utils.json;
+package info.freelibrary.iiif.presentation.v3.jsonb;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -7,19 +7,16 @@ import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.module.SimpleModule;
-
 import info.freelibrary.iiif.presentation.v3.Annotation;
 import info.freelibrary.iiif.presentation.v3.annotation.ContentStateAnnotation;
 
 /**
- * Unit tests for the {@link AnnotationDeserializer} class.
+ * Tests reading annotations with avaje.
  */
-public class AnnotationDeserializerTest {
+public class AnnotationFromJsonTest {
 
     /**
-     * Tests the AnnotationDeserializer with a known motivation type.
+     * Tests reading an annotation with a known motivation.
      */
     @Test
     public void testDeserializeKnownMotivation() throws Exception {
@@ -31,13 +28,7 @@ public class AnnotationDeserializerTest {
             }
             """;
 
-        final ObjectMapper mapper = new ObjectMapper();
-        final SimpleModule module = new SimpleModule();
-        final Annotation<?> result;
-
-        module.addDeserializer(Annotation.class, new AnnotationDeserializer());
-        mapper.registerModule(module);
-        result = mapper.readValue(json, Annotation.class);
+        final Annotation<?> result = IIIFJsonb.standard().type(Annotation.class).fromJson(json);
 
         assertNotNull(result);
         assertTrue(result instanceof ContentStateAnnotation);

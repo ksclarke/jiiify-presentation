@@ -1,26 +1,18 @@
 
-package info.freelibrary.iiif.presentation.v3.utils.json;
+package info.freelibrary.iiif.presentation.v3.jsonb;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
-import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.module.SimpleModule;
-
 import info.freelibrary.iiif.presentation.v3.annotation.SpecificResource;
 import info.freelibrary.iiif.presentation.v3.annotation.Target;
 
 /**
- * Unit tests for {@link AnnotationTargetDeserializer}.
+ * Tests reading annotation targets with avaje.
  */
-public class AnnotationTargetDeserializerTest {
-
-    /** An object mapper for this test. */
-    private final ObjectMapper myMapper = new ObjectMapper()
-            .registerModule(new SimpleModule().addDeserializer(Target.class, new AnnotationTargetDeserializer()));
+public class TargetFromJsonTest {
 
     /**
      * Tests deserialization of a CanvasTarget with a single partOf.
@@ -38,13 +30,13 @@ public class AnnotationTargetDeserializerTest {
             }
             """;
 
-        assertEquals("https://example.org/canvas", myMapper.readValue(json, Target.class).getID());
+        assertEquals("https://example.org/canvas", IIIFJsonb.standard().type(Target.class).fromJson(json).getID());
     }
 
     /**
      * Tests that an exception is thrown if required fields are missing for a SpecificResource.
      */
-    @Test(expected = JsonMappingException.class)
+    @Test(expected = IllegalArgumentException.class)
     public void testDeserializeMissingSourceThrowsException() throws Exception {
         final String json = """
             {
@@ -53,7 +45,7 @@ public class AnnotationTargetDeserializerTest {
             }
             """;
 
-        myMapper.readValue(json, Target.class);
+        IIIFJsonb.standard().type(Target.class).fromJson(json);
     }
 
     /**
@@ -76,7 +68,7 @@ public class AnnotationTargetDeserializerTest {
             }
             """;
 
-        final Target target = myMapper.readValue(json, Target.class);
+        final Target target = IIIFJsonb.standard().type(Target.class).fromJson(json);
         final SpecificResource specificResource;
 
         assertTrue(target instanceof SpecificResource);
@@ -92,7 +84,7 @@ public class AnnotationTargetDeserializerTest {
     @Test
     public void testDeserializeTextualTarget() throws Exception {
         final String json = "\"https://example.org/simple-target\"";
-        final Target target = myMapper.readValue(json, Target.class);
+        final Target target = IIIFJsonb.standard().type(Target.class).fromJson(json);
 
         assertEquals("https://example.org/simple-target", target.getID());
     }

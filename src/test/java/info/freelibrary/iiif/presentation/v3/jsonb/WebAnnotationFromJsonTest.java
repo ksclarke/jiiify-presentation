@@ -1,13 +1,9 @@
 
-package info.freelibrary.iiif.presentation.v3.utils.json;
+package info.freelibrary.iiif.presentation.v3.jsonb;
 
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
-
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationContext;
 
 import info.freelibrary.iiif.presentation.v3.annotation.AssessingAnnotation;
 import info.freelibrary.iiif.presentation.v3.annotation.BookmarkingAnnotation;
@@ -24,19 +20,18 @@ import info.freelibrary.iiif.presentation.v3.annotation.QuestioningAnnotation;
 import info.freelibrary.iiif.presentation.v3.annotation.ReplyingAnnotation;
 import info.freelibrary.iiif.presentation.v3.annotation.TaggingAnnotation;
 import info.freelibrary.iiif.presentation.v3.annotation.WebAnnotation;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 
 /**
- * Tests of the {@code WebAnnotationDeserializer}.
+ * Tests reading web annotations with avaje.
  */
-public class WebAnnotationDeserializerTest {
+public class WebAnnotationFromJsonTest {
 
     /**
-     * Test method for {@link WebAnnotationDeserializer#deserialize(JsonParser, DeserializationContext)}.
+     * Tests reading the annotation with avaje.
      */
     @Test
-    public void testDeserializeAssessingAnnotation() throws JsonProcessingException {
-        final AssessingAnnotation annotation = JSON.getReader(AssessingAnnotation.class).readValue("""
+    public void testDeserializeAssessingAnnotation() {
+        final AssessingAnnotation annotation = IIIFJsonb.standard().type(AssessingAnnotation.class).fromJson("""
             {
                 "id": "https://example.org/asdf/anno-1",
                 "type": "Annotation",
@@ -55,11 +50,11 @@ public class WebAnnotationDeserializerTest {
     }
 
     /**
-     * Test method for {@link WebAnnotationDeserializer#deserialize(JsonParser, DeserializationContext)}.
+     * Tests reading the annotation with avaje.
      */
     @Test
-    public void testDeserializeBookmarkingAnnotation() throws JsonProcessingException {
-        final BookmarkingAnnotation annotation = JSON.getReader(BookmarkingAnnotation.class).readValue("""
+    public void testDeserializeBookmarkingAnnotation() {
+        final BookmarkingAnnotation annotation = IIIFJsonb.standard().type(BookmarkingAnnotation.class).fromJson("""
             {
                 "id": "https://example.org/asdf/anno-1",
                 "type": "Annotation",
@@ -78,11 +73,11 @@ public class WebAnnotationDeserializerTest {
     }
 
     /**
-     * Test method for {@link WebAnnotationDeserializer#deserialize(JsonParser, DeserializationContext)}.
+     * Tests reading the annotation with avaje.
      */
     @Test
-    public void testDeserializeClassifyingAnnotation() throws JsonProcessingException {
-        final ClassifyingAnnotation annotation = JSON.getReader(ClassifyingAnnotation.class).readValue("""
+    public void testDeserializeClassifyingAnnotation() {
+        final ClassifyingAnnotation annotation = IIIFJsonb.standard().type(ClassifyingAnnotation.class).fromJson("""
             {
                 "id": "https://example.org/asdf/anno-1",
                 "type": "Annotation",
@@ -101,11 +96,11 @@ public class WebAnnotationDeserializerTest {
     }
 
     /**
-     * Test method for {@link WebAnnotationDeserializer#deserialize(JsonParser, DeserializationContext)}.
+     * Tests reading the annotation with avaje.
      */
     @Test
-    public void testDeserializeCommentingAnnotation() throws JsonProcessingException {
-        final CommentingAnnotation annotation = JSON.getReader(CommentingAnnotation.class).readValue("""
+    public void testDeserializeCommentingAnnotation() {
+        final CommentingAnnotation annotation = IIIFJsonb.standard().type(CommentingAnnotation.class).fromJson("""
             {
                 "id": "https://example.org/asdf/anno-1",
                 "type": "Annotation",
@@ -124,11 +119,11 @@ public class WebAnnotationDeserializerTest {
     }
 
     /**
-     * Test method for {@link WebAnnotationDeserializer#deserialize(JsonParser, DeserializationContext)}.
+     * Tests reading the annotation with avaje.
      */
     @Test
-    public void testDeserializeDescribingAnnotation() throws JsonProcessingException {
-        final DescribingAnnotation annotation = JSON.getReader(DescribingAnnotation.class).readValue("""
+    public void testDeserializeDescribingAnnotation() {
+        final DescribingAnnotation annotation = IIIFJsonb.standard().type(DescribingAnnotation.class).fromJson("""
             {
                 "id": "https://example.org/asdf/anno-1",
                 "type": "Annotation",
@@ -147,11 +142,11 @@ public class WebAnnotationDeserializerTest {
     }
 
     /**
-     * Test method for {@link WebAnnotationDeserializer#deserialize(JsonParser, DeserializationContext)}.
+     * Tests reading the annotation with avaje.
      */
     @Test
-    public void testDeserializeEditingAnnotation() throws JsonProcessingException {
-        final EditingAnnotation annotation = JSON.getReader(EditingAnnotation.class).readValue("""
+    public void testDeserializeEditingAnnotation() {
+        final EditingAnnotation annotation = IIIFJsonb.standard().type(EditingAnnotation.class).fromJson("""
             {
                 "id": "https://example.org/asdf/anno-1",
                 "type": "Annotation",
@@ -170,11 +165,11 @@ public class WebAnnotationDeserializerTest {
     }
 
     /**
-     * Test method for {@link WebAnnotationDeserializer#deserialize(JsonParser, DeserializationContext)}.
+     * Tests reading the annotation with avaje.
      */
     @Test
-    public void testDeserializeHighlightingAnnotation() throws JsonProcessingException {
-        final HighlightingAnnotation annotation = JSON.getReader(HighlightingAnnotation.class).readValue("""
+    public void testDeserializeHighlightingAnnotation() {
+        final HighlightingAnnotation annotation = IIIFJsonb.standard().type(HighlightingAnnotation.class).fromJson("""
             {
                 "id": "https://example.org/asdf/anno-1",
                 "type": "Annotation",
@@ -193,11 +188,11 @@ public class WebAnnotationDeserializerTest {
     }
 
     /**
-     * Test method for {@link WebAnnotationDeserializer#deserialize(JsonParser, DeserializationContext)}.
+     * Tests reading the annotation with avaje.
      */
     @Test
-    public void testDeserializeIdentifyingAnnotation() throws JsonProcessingException {
-        final IdentifyingAnnotation annotation = JSON.getReader(IdentifyingAnnotation.class).readValue("""
+    public void testDeserializeIdentifyingAnnotation() {
+        final IdentifyingAnnotation annotation = IIIFJsonb.standard().type(IdentifyingAnnotation.class).fromJson("""
             {
                 "id": "https://example.org/asdf/anno-1",
                 "type": "Annotation",
@@ -216,11 +211,11 @@ public class WebAnnotationDeserializerTest {
     }
 
     /**
-     * Test method for {@link WebAnnotationDeserializer#deserialize(JsonParser, DeserializationContext)}.
+     * Tests reading the annotation with avaje.
      */
     @Test
-    public void testDeserializeLinkingAnnotation() throws JsonProcessingException {
-        final LinkingAnnotation annotation = JSON.getReader(LinkingAnnotation.class).readValue("""
+    public void testDeserializeLinkingAnnotation() {
+        final LinkingAnnotation annotation = IIIFJsonb.standard().type(LinkingAnnotation.class).fromJson("""
             {
                 "id": "https://example.org/asdf/anno-1",
                 "type": "Annotation",
@@ -239,11 +234,11 @@ public class WebAnnotationDeserializerTest {
     }
 
     /**
-     * Test method for {@link WebAnnotationDeserializer#deserialize(JsonParser, DeserializationContext)}.
+     * Tests reading the annotation with avaje.
      */
     @Test
-    public void testDeserializeModeratingAnnotation() throws JsonProcessingException {
-        final ModeratingAnnotation annotation = JSON.getReader(ModeratingAnnotation.class).readValue("""
+    public void testDeserializeModeratingAnnotation() {
+        final ModeratingAnnotation annotation = IIIFJsonb.standard().type(ModeratingAnnotation.class).fromJson("""
             {
                 "id": "https://example.org/asdf/anno-1",
                 "type": "Annotation",
@@ -262,11 +257,11 @@ public class WebAnnotationDeserializerTest {
     }
 
     /**
-     * Test method for {@link WebAnnotationDeserializer#deserialize(JsonParser, DeserializationContext)}.
+     * Tests reading the annotation with avaje.
      */
     @Test
-    public void testDeserializeQuestioningAnnotation() throws JsonProcessingException {
-        final QuestioningAnnotation annotation = JSON.getReader(QuestioningAnnotation.class).readValue("""
+    public void testDeserializeQuestioningAnnotation() {
+        final QuestioningAnnotation annotation = IIIFJsonb.standard().type(QuestioningAnnotation.class).fromJson("""
             {
                 "id": "https://example.org/asdf/anno-1",
                 "type": "Annotation",
@@ -285,11 +280,11 @@ public class WebAnnotationDeserializerTest {
     }
 
     /**
-     * Test method for {@link WebAnnotationDeserializer#deserialize(JsonParser, DeserializationContext)}.
+     * Tests reading the annotation with avaje.
      */
     @Test
-    public void testDeserializeReplyingAnnotation() throws JsonProcessingException {
-        final ReplyingAnnotation annotation = JSON.getReader(ReplyingAnnotation.class).readValue("""
+    public void testDeserializeReplyingAnnotation() {
+        final ReplyingAnnotation annotation = IIIFJsonb.standard().type(ReplyingAnnotation.class).fromJson("""
             {
                 "id": "https://example.org/asdf/anno-1",
                 "type": "Annotation",
@@ -308,11 +303,11 @@ public class WebAnnotationDeserializerTest {
     }
 
     /**
-     * Test method for {@link WebAnnotationDeserializer#deserialize(JsonParser, DeserializationContext)}.
+     * Tests reading the annotation with avaje.
      */
     @Test
-    public void testDeserializeTaggingAnnotation() throws JsonProcessingException {
-        final TaggingAnnotation annotation = JSON.getReader(TaggingAnnotation.class).readValue("""
+    public void testDeserializeTaggingAnnotation() {
+        final TaggingAnnotation annotation = IIIFJsonb.standard().type(TaggingAnnotation.class).fromJson("""
             {
                 "id": "https://example.org/asdf/anno-1",
                 "type": "Annotation",
@@ -331,11 +326,11 @@ public class WebAnnotationDeserializerTest {
     }
 
     /**
-     * Test method for {@link WebAnnotationDeserializer#deserialize(JsonParser, DeserializationContext)}.
+     * Tests reading the annotation with avaje.
      */
     @Test
-    public void testDeserializeWebAnnotation() throws JsonProcessingException {
-        final WebAnnotation annotation = JSON.getReader(WebAnnotation.class).readValue("""
+    public void testDeserializeWebAnnotation() {
+        final WebAnnotation annotation = IIIFJsonb.standard().type(WebAnnotation.class).fromJson("""
             {
                 "@context": "http://www.w3.org/ns/anno.jsonld",
                 "id": "http://example.org/anno9",
