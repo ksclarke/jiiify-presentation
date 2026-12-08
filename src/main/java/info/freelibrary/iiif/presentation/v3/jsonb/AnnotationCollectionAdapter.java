@@ -56,6 +56,7 @@ public final class AnnotationCollectionAdapter implements JsonAdapter<Annotation
         aWriter.value(ResourceTypes.ANNOTATION_COLLECTION);
         ContentResourceWriter.writeLabelAndLinks(myJsonb, aWriter, aCollection);
         ContentResourceWriter.writeProviders(myJsonb, aWriter, aCollection);
+        ContentResourceWriter.writeServices(myJsonb, aWriter, aCollection);
         writePage(aWriter, JsonKeys.FIRST, aCollection.<WebAnnotation>getFirstPage());
         writePage(aWriter, JsonKeys.LAST, aCollection.<WebAnnotation>getLastPage());
 
@@ -84,6 +85,7 @@ public final class AnnotationCollectionAdapter implements JsonAdapter<Annotation
 
         ContentLinks.applyLabelAndLinks(myJsonb, collection, aNode, ResourceBehavior::fromLabel);
         ContentBridged.applyProviders(myJsonb, collection, aNode);
+        ContentBridged.applyServices(collection, aNode);
 
         if (ContentResourceFactory.has(aNode.get(JsonKeys.TOTAL))) {
             collection.setTotal(aNode.get(JsonKeys.TOTAL).asInt());

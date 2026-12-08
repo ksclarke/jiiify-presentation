@@ -27,6 +27,7 @@ import info.freelibrary.util.warnings.PMD;
 
 import info.freelibrary.iiif.presentation.v3.Service;
 import info.freelibrary.iiif.presentation.v3.properties.MediaType;
+import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.utils.json.ContextFilterProvider;
 import info.freelibrary.iiif.presentation.v3.utils.json.JsonParsingException;
 import info.freelibrary.iiif.presentation.v3.utils.json.MediaTypeDeserializer;
@@ -39,7 +40,7 @@ import info.freelibrary.iiif.presentation.v3.utils.json.ServiceDeserializer;
 public final class JSON {
 
     /** A constant indicating all referenced resources should use URIs instead of objects. */
-    public static final String URI_LINKS = "IIIF_URI_REFS";
+    public static final String URI_LINKS = IIIFJsonb.URI_LINKS;
 
     /** A mapper that converts objects into JSON and vice versa. */
     private static final ObjectMapper MAPPER = new ObjectMapper() //

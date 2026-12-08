@@ -10,7 +10,6 @@ import info.freelibrary.iiif.presentation.v3.Resource;
 import info.freelibrary.iiif.presentation.v3.ResourceTypes;
 import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.properties.PartOf;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
 import info.freelibrary.iiif.presentation.v3.utils.json.AnnotationTargetDeserializer;
 import info.freelibrary.iiif.presentation.v3.utils.json.AnnotationTargetSerializer;
@@ -346,10 +345,6 @@ public sealed class Target permits SpecificResource {
      */
     @Override
     public String toString() {
-        if (Boolean.parseBoolean(System.getenv(JSON.URI_LINKS))) {
-            return IIIFJsonb.uriLinks().toJsonPretty(this);
-        }
-
-        return IIIFJsonb.standard().toJsonPretty(this);
+        return IIIFJsonb.fromEnvironment().toJsonPretty(this);
     }
 }

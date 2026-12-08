@@ -33,18 +33,12 @@ final class ContentBridged {
      */
     @SuppressWarnings({ JDK.UNCHECKED })
     static void apply(final Jsonb aJsonb, final AbstractResource<?> aResource, final JsonTree aNode) {
-        final List<Service> services = new ArrayList<>();
         final List<AnnotationPage<WebAnnotation>> pages = new ArrayList<>();
 
         applyProviders(aJsonb, aResource, aNode);
-        ContentResourceFactory.elements(aNode.get(JsonKeys.SERVICE)).forEach(item -> services.add(
-                ServiceAdapter.fromTree(item)));
+        applyServices(aResource, aNode);
         ContentResourceFactory.elements(aNode.get(JsonKeys.ANNOTATIONS)).forEach(item -> pages.add(
                 JsonTrees.bind(aJsonb, AnnotationPage.class, item)));
-
-        if (!services.isEmpty()) {
-            aResource.setServices(services);
-        }
 
         if (!pages.isEmpty() && aResource instanceof AbstractContentResource<?> content) {
             content.setAnnotations(pages);
@@ -65,6 +59,23 @@ final class ContentBridged {
 
         if (!providers.isEmpty()) {
             aResource.setProviders(providers);
+        }
+    }
+
+    /**
+     * Sets the services of a resource (its {@code service} property), if the input has any.
+     *
+     * @param aResource The resource
+     * @param aNode The resource tree
+     */
+    static void applyServices(final AbstractResource<?> aResource, final JsonTree aNode) {
+        final List<Service> services = new ArrayList<>();
+
+        ContentResourceFactory.elements(aNode.get(JsonKeys.SERVICE)).forEach(item -> services.add(
+                ServiceAdapter.fromTree(item)));
+
+        if (!services.isEmpty()) {
+            aResource.setServices(services);
         }
     }
 }

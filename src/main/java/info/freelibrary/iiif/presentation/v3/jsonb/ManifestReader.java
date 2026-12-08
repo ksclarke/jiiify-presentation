@@ -67,7 +67,8 @@ final class ManifestReader {
         ContentLinks.applyLabelAndLinks(aJsonb, manifest, aNode, ManifestBehavior::fromLabel);
         ContentBridged.applyProviders(aJsonb, manifest, aNode);
         applyStructures(manifest, aNode.get(STRUCTURES));
-        applyServices(manifest, aNode.get(SERVICES));
+        ContentBridged.applyServices(manifest, aNode);
+        applyServiceDefinitions(manifest, aNode.get(SERVICES));
         applyAnnotations(manifest, aNode.get(JsonKeys.ANNOTATIONS));
 
         return manifest;
@@ -210,12 +211,12 @@ final class ManifestReader {
     }
 
     /**
-     * Sets the manifest-level services.
+     * Sets the manifest's service definitions (its {@code services} property).
      *
      * @param aManifest The manifest
      * @param aNode The services node, which may be {@code null}
      */
-    private static void applyServices(final Manifest aManifest, final JsonTree aNode) {
+    private static void applyServiceDefinitions(final Manifest aManifest, final JsonTree aNode) {
         final List<Service> services = new ArrayList<>();
 
         for (final JsonTree item : ContentResourceFactory.elements(aNode)) {
@@ -223,7 +224,7 @@ final class ManifestReader {
         }
 
         if (!services.isEmpty()) {
-            aManifest.setServices(services);
+            aManifest.setServiceDefinitions(services);
         }
     }
 

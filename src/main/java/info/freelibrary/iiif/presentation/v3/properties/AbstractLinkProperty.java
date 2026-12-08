@@ -11,7 +11,6 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import info.freelibrary.iiif.presentation.v3.id.UriUtils;
 import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
 import info.freelibrary.iiif.presentation.v3.utils.json.MediaTypeDeserializer;
@@ -281,11 +280,7 @@ abstract class AbstractLinkProperty<T extends AbstractLinkProperty<T>> implement
      */
     @Override
     public String toString() {
-        if (Boolean.parseBoolean(System.getenv(JSON.URI_LINKS))) {
-            return IIIFJsonb.uriLinks().toJsonPretty(this);
-        }
-
-        return IIIFJsonb.standard().toJsonPretty(this);
+        return IIIFJsonb.fromEnvironment().toJsonPretty(this);
     }
 
     /**

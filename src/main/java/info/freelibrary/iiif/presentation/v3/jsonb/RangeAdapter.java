@@ -199,6 +199,7 @@ public final class RangeAdapter implements JsonAdapter<Range> {
         writeSupplementary(aWriter, aRange);
         writeCanvases(aWriter, aRange);
         writeNavigation(aWriter, aRange);
+        ContentResourceWriter.writeServices(myJsonb, aWriter, aRange);
         aWriter.endObject();
     }
 
@@ -221,6 +222,7 @@ public final class RangeAdapter implements JsonAdapter<Range> {
 
         ContentLinks.applyLabelAndLinks(myJsonb, range, aNode, RangeBehavior::fromLabel);
         ContentBridged.applyProviders(myJsonb, range, aNode);
+        ContentBridged.applyServices(range, aNode);
         applyStart(range, aNode.get(JsonKeys.START));
         applyDirection(range, aNode.get(JsonKeys.VIEWING_DIRECTION));
         applyItems(range, aNode.get(ITEMS));

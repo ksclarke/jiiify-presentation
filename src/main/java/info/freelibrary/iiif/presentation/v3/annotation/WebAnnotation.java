@@ -14,7 +14,6 @@ import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.properties.Label;
 import info.freelibrary.iiif.presentation.v3.properties.TimeMode;
 import info.freelibrary.iiif.presentation.v3.properties.selectors.MediaFragmentSelector;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.iiif.presentation.v3.utils.json.WebAnnotationDeserializer;
 import info.freelibrary.iiif.presentation.v3.utils.json.WebAnnotationSerializer;
@@ -414,11 +413,7 @@ public class WebAnnotation implements Annotation<WebAnnotation> {
      */
     @Override
     public String toString() {
-        if (Boolean.parseBoolean(System.getenv(JSON.URI_LINKS))) {
-            return IIIFJsonb.uriLinks().toJsonPretty(this);
-        }
-
-        return IIIFJsonb.standard().toJsonPretty(this);
+        return IIIFJsonb.fromEnvironment().toJsonPretty(this);
     }
 
     /**

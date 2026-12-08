@@ -5,17 +5,14 @@ import static info.freelibrary.util.Constants.*;
 import static org.slf4j.Logger.ROOT_LOGGER_NAME;
 
 import ch.qos.logback.classic.Level;
-import com.fasterxml.jackson.core.JsonFactory;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonToken;
 import info.freelibrary.iiif.presentation.v3.Annotation;
 import info.freelibrary.iiif.presentation.v3.AnnotationCollection;
 import info.freelibrary.iiif.presentation.v3.AnnotationPage;
 import info.freelibrary.iiif.presentation.v3.Collection;
 import info.freelibrary.iiif.presentation.v3.Manifest;
 import info.freelibrary.iiif.presentation.v3.ResourceTypes;
+import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.properties.MediaType;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
 import info.freelibrary.iiif.presentation.v3.utils.csv.Keys;
 import info.freelibrary.iiif.presentation.v3.utils.csv.Row;
@@ -23,6 +20,7 @@ import info.freelibrary.util.Logger;
 import info.freelibrary.util.LoggerFactory;
 import info.freelibrary.util.warnings.Checkstyle;
 import info.freelibrary.util.warnings.PMD;
+import io.avaje.json.JsonReader;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -117,18 +115,10 @@ public final class JPv3Utils {
      * @throws IOException If there is trouble parsing the JSON in the supplied file
      */
     public static Optional<String> findValue(final Path aFilePath, final String aKey) throws IOException {
-        final JsonFactory factory = new JsonFactory();
-
-        try (JsonParser parser = factory.createParser(aFilePath.toFile())) {
-            while (!parser.isClosed()) {
-                if (JsonToken.FIELD_NAME == parser.nextToken() && aKey.equals(parser.currentName())) {
-                    parser.nextToken(); // Increment the parser to the property value token
-                    return Optional.ofNullable(parser.getValueAsString());
-                }
-            }
+        try (InputStream inStream = Files.newInputStream(aFilePath);
+                JsonReader reader = IIIFJsonb.standard().reader(inStream)) {
+            return findValue(reader, aKey);
         }
-
-        return Optional.empty();
     }
 
     /**
@@ -187,11 +177,11 @@ public final class JPv3Utils {
     public static String read(final Path aPath, final String aType) throws IOException {
         final String content = Files.readString(aPath);
         return switch (aType) {
-            case ResourceTypes.MANIFEST -> JSON.readValue(content, Manifest.class).toString();
-            case ResourceTypes.COLLECTION -> JSON.readValue(content, Collection.class).toString();
-            case ResourceTypes.ANNOTATION -> JSON.readValue(content, Annotation.class).toString();
-            case ResourceTypes.ANNOTATION_COLLECTION -> JSON.readValue(content, AnnotationCollection.class).toString();
-            case ResourceTypes.ANNOTATION_PAGE -> JSON.readValue(content, AnnotationPage.class).toString();
+            case ResourceTypes.MANIFEST -> readValue(content, Manifest.class);
+            case ResourceTypes.COLLECTION -> readValue(content, Collection.class);
+            case ResourceTypes.ANNOTATION -> readValue(content, Annotation.class);
+            case ResourceTypes.ANNOTATION_COLLECTION -> readValue(content, AnnotationCollection.class);
+            case ResourceTypes.ANNOTATION_PAGE -> readValue(content, AnnotationPage.class);
             default -> LOGGER.getMessage(LOGGER.getMessage(MessageCodes.JPA_159, aType));
         };
     }
@@ -277,5 +267,82 @@ public final class JPv3Utils {
 
             return null;
         }
+    }
+
+    /**
+     * Reads a IIIF Presentation resource and returns its string form.
+     *
+     * @param aJson The resource's JSON
+     * @param aClass The resource's class
+     * @return The resource's string form
+     */
+    private static String readValue(final String aJson, final Class<?> aClass) {
+        return IIIFJsonb.standard().type(aClass).fromJson(aJson).toString();
+    }
+
+    /**
+     * Searches the value at the reader's position, depth first in document order, for the first property with the
+     * supplied key.
+     *
+     * @param aReader A JSON reader positioned at a value
+     * @param aKey A JSON property key
+     * @return The property's value, which will be empty if it wasn't found or isn't a string, number or boolean
+     */
+    private static Optional<String> findValue(final JsonReader aReader, final String aKey) {
+        switch (aReader.currentToken()) {
+            case BEGIN_OBJECT -> {
+                aReader.beginObject();
+
+                while (aReader.hasNextField()) {
+                    final Optional<String> value;
+
+                    if (aKey.equals(aReader.nextField())) {
+                        return Optional.ofNullable(readScalar(aReader));
+                    }
+
+                    value = findValue(aReader, aKey);
+
+                    if (value.isPresent()) {
+                        return value;
+                    }
+                }
+
+                aReader.endObject();
+            }
+            case BEGIN_ARRAY -> {
+                aReader.beginArray();
+
+                while (aReader.hasNextElement()) {
+                    final Optional<String> value = findValue(aReader, aKey);
+
+                    if (value.isPresent()) {
+                        return value;
+                    }
+                }
+
+                aReader.endArray();
+            }
+            default -> aReader.skipValue();
+        }
+
+        return Optional.empty();
+    }
+
+    /**
+     * Reads a string, number or boolean value as a string. Any other value is skipped.
+     *
+     * @param aReader A JSON reader positioned at a value
+     * @return The value as a string, or null if it isn't a string, number or boolean
+     */
+    private static String readScalar(final JsonReader aReader) {
+        return switch (aReader.currentToken()) {
+            case STRING -> aReader.readString();
+            case NUMBER -> aReader.readDecimal().toString();
+            case BOOLEAN -> String.valueOf(aReader.readBoolean());
+            default -> {
+                aReader.skipValue();
+                yield null;
+            }
+        };
     }
 }

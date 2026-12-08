@@ -1,13 +1,12 @@
 
 package info.freelibrary.iiif.presentation.v3.utils;
 
-import com.fasterxml.jackson.core.JsonFactory;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonToken;
 import info.freelibrary.iiif.presentation.v3.Collection;
 import info.freelibrary.iiif.presentation.v3.Manifest;
+import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.utils.json.JsonParsingException;
 import info.freelibrary.util.StringUtils;
+import io.avaje.json.JsonReader;
 
 import java.io.BufferedWriter;
 import java.io.ByteArrayInputStream;
@@ -24,9 +23,6 @@ import java.util.Optional;
  * The manifestor serializes and deserializes {@link Manifest}s and {@link Collection}s to and from files.
  */
 public class Manifestor {
-
-    /** A reusable instance of {@link JsonFactory} used for creating JSON parser and generator instances. */
-    private final JsonFactory myJsonFactory = new JsonFactory();
 
     /**
      * Creates a new manifest and collection document manifestor.
@@ -67,7 +63,7 @@ public class Manifestor {
      * @throws JsonParsingException If the JSON string cannot be parsed into a valid collection
      */
     public Collection readCollection(final String aJsonString) {
-        return JSON.readValue(aJsonString, Collection.class);
+        return read(aJsonString, Collection.class);
     }
 
     /**
@@ -92,7 +88,7 @@ public class Manifestor {
      * @throws JsonParsingException If the collection isn't valid
      */
     public Collection readCollection(final File aJsonFile, final Charset aCharset) throws IOException {
-        return JSON.readValue(StringUtils.read(aJsonFile, aCharset), Collection.class);
+        return read(StringUtils.read(aJsonFile, aCharset), Collection.class);
     }
 
     /**
@@ -103,7 +99,7 @@ public class Manifestor {
      * @throws JsonParsingException If the JSON string cannot be parsed into a valid manifest
      */
     public Manifest readManifest(final String aJsonString) {
-        return JSON.readValue(aJsonString, Manifest.class);
+        return read(aJsonString, Manifest.class);
     }
 
     /**
@@ -128,7 +124,7 @@ public class Manifestor {
      * @throws JsonParsingException If the manifest isn't valid
      */
     public Manifest readManifest(final File aJsonFile, final Charset aCharset) throws IOException {
-        return JSON.readValue(StringUtils.read(aJsonFile, aCharset), Manifest.class);
+        return read(StringUtils.read(aJsonFile, aCharset), Manifest.class);
     }
 
     /**
@@ -211,31 +207,45 @@ public class Manifestor {
      * @throws IllegalStateException If the input stream does not represent a valid JSON object
      */
     private Optional<String> getType(final InputStream aInStream) throws IOException {
-        try (JsonParser parser = myJsonFactory.createParser(aInStream)) {
-            if (parser.nextToken() != JsonToken.START_OBJECT) {
+        try (InputStream inStream = aInStream; JsonReader reader = IIIFJsonb.standard().reader(inStream)) {
+            if (reader.currentToken() != JsonReader.Token.BEGIN_OBJECT) {
                 // If there isn't a JSON object at the root, we can't find the type
                 throw new IllegalStateException("Expected JSON object at root");
             }
 
-            while (parser.nextToken() != JsonToken.END_OBJECT) {
-                final String fieldName = parser.currentName();
+            reader.beginObject();
 
-                if (fieldName == null) {
-                    continue;
+            while (reader.hasNextField()) {
+                if (JsonKeys.TYPE.equals(reader.nextField())
+                        && reader.currentToken() == JsonReader.Token.STRING) {
+                    return Optional.of(reader.readString());
                 }
 
-                if (JsonKeys.TYPE.equals(fieldName)) {
-                    parser.nextToken();
-                    return Optional.of(parser.getValueAsString());
-                } else {
-                    // Skip value for fields we don't care about
-                    parser.nextToken();
-                    parser.skipChildren();
-                }
+                // Skip values for fields we don't care about
+                reader.skipValue();
             }
         }
 
         return Optional.empty();
+    }
+
+    /**
+     * Reads a resource from a JSON string, reporting any problem with the JSON as a {@link JsonParsingException}.
+     *
+     * @param <T> The type of resource
+     * @param aJsonString A JSON string
+     * @param aClass The class of resource
+     * @return The resource
+     * @throws JsonParsingException If the JSON can't be read as the requested resource
+     */
+    private static <T> T read(final String aJsonString, final Class<T> aClass) {
+        try {
+            return IIIFJsonb.standard().type(aClass).fromJson(aJsonString);
+        } catch (final JsonParsingException details) {
+            throw details;
+        } catch (final RuntimeException details) { // avaje's data errors and the model's validation errors
+            throw new JsonParsingException(details);
+        }
     }
 
 }

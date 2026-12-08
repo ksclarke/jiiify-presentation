@@ -22,7 +22,6 @@ import info.freelibrary.iiif.presentation.v3.properties.NavDate;
 import info.freelibrary.iiif.presentation.v3.properties.ViewingDirection;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.BehaviorList;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.CollectionBehavior;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.iiif.presentation.v3.utils.json.ContentResourceDeserializer;
 import info.freelibrary.util.Labeled;
@@ -702,11 +701,7 @@ public class Collection extends NavigableResource<Collection> {
          */
         @Override
         public String toString() {
-            if (Boolean.parseBoolean(System.getenv(JSON.URI_LINKS))) {
-                return IIIFJsonb.uriLinks().toJsonPretty(this);
-            }
-
-            return IIIFJsonb.standard().toJsonPretty(this);
+            return IIIFJsonb.fromEnvironment().toJsonPretty(this);
         }
 
         /**

@@ -65,6 +65,7 @@ final class CollectionReader {
         ContentLinks.applyLabelAndLinks(myJsonb, collection, aNode, CollectionBehavior::fromLabel);
         ContentBridged.applyProviders(myJsonb, collection, aNode);
         applyItems(collection, aNode.get(JsonKeys.ITEMS));
+        ContentBridged.applyServices(collection, aNode);
         applyServices(collection, aNode.get(SERVICES));
         applyAnnotations(collection, aNode.get(JsonKeys.ANNOTATIONS));
 

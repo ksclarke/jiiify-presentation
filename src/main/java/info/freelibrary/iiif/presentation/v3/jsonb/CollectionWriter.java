@@ -87,6 +87,7 @@ final class CollectionWriter {
         writeNavigation(aWriter, aCollection);
         writeCanvases(aWriter, aCollection);
         writeItems(aWriter, aCollection);
+        ContentResourceWriter.writeServices(myJsonb, aWriter, aCollection);
         writeServices(aWriter, aCollection);
         writeAnnotations(aWriter, aCollection);
         aWriter.endObject();

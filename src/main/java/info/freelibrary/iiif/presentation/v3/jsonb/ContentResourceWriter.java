@@ -227,6 +227,16 @@ final class ContentResourceWriter {
     private static void writeBridged(final Jsonb aJsonb, final JsonWriter aWriter,
       final AbstractResource<?> aResource) {
         writeList(aWriter, JsonKeys.PROVIDER, aResource.getProviders(), aJsonb.adapter(Provider.class));
+        writeServices(aJsonb, aWriter, aResource);
+    }
+
+    /**
+     * Writes the services of a resource (its {@code service} property), if there are any.
+     *
+     * @param aWriter The JSON writer
+     * @param aResource The resource
+     */
+    static void writeServices(final Jsonb aJsonb, final JsonWriter aWriter, final AbstractResource<?> aResource) {
         writeList(aWriter, JsonKeys.SERVICE, aResource.getServices(), aJsonb.adapter(Service.class));
     }
 

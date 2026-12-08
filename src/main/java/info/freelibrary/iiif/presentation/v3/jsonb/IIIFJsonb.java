@@ -33,6 +33,12 @@ import java.util.List;
  */
 public final class IIIFJsonb {
 
+    /**
+     * The environment variable that, when set to {@code true}, makes {@code toString()} write eligible references as
+     * URI strings instead of objects.
+     */
+    public static final String URI_LINKS = "IIIF_URI_REFS";
+
     /** A configuration that writes reference links as objects. */
     private static final Jsonb STANDARD_JSONB = create(false);
 
@@ -62,6 +68,16 @@ public final class IIIFJsonb {
      */
     public static Jsonb uriLinks() {
         return URI_LINKS_JSONB;
+    }
+
+    /**
+     * Gets the JSONB instance selected by the {@link #URI_LINKS} environment variable: {@link #uriLinks()} if it's set
+     * to {@code true}; else, {@link #standard()}.
+     *
+     * @return A JSONB instance
+     */
+    public static Jsonb fromEnvironment() {
+        return Boolean.parseBoolean(System.getenv(URI_LINKS)) ? URI_LINKS_JSONB : STANDARD_JSONB;
     }
 
     /**
