@@ -7,17 +7,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-
-import info.freelibrary.iiif.presentation.v3.Manifest;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
-
 /**
- * The benchmark inputs. {@link #main} prepares them once on the JVM, using Jackson to check that both libraries read
- * each input. The loaders used by the benchmarks only read files, so the native benchmark doesn't need Jackson at run
- * time.
+ * The benchmark inputs. {@link #main} prepares them once on the JVM, checking that avaje reads each input. The loaders
+ * used by the benchmarks only read files.
  */
 final class BenchmarkCorpus {
 
@@ -27,7 +19,7 @@ final class BenchmarkCorpus {
     /** The directory for prepared benchmark inputs. */
     static final Path OUTPUT = Path.of("target/jmh");
 
-    /** The list of cookbook manifest files that both libraries read. */
+    /** The list of cookbook manifest files that avaje reads. */
     static final Path MANIFEST_LIST = OUTPUT.resolve("cookbook-manifests.txt");
 
     /** The synthetic large manifest. */
@@ -76,19 +68,19 @@ final class BenchmarkCorpus {
         Files.createDirectories(OUTPUT);
 
         final List<String> manifests = new ArrayList<>();
-        final List<JsonNode> canvases = new ArrayList<>();
-        JsonNode template = null;
+        final List<JsonTree> canvases = new ArrayList<>();
+        JsonTree template = null;
 
         try (Stream<Path> paths = Files.walk(COOKBOOK)) {
             for (final Path path : paths.filter(file -> file.toString().endsWith(".json")).sorted().toList()) {
                 final String text = Files.readString(path);
-                final JsonNode root = JSON.readTree(text);
+                final JsonTree root = JsonTrees.parse(text);
 
                 if (!MANIFEST.equals(root.path(TYPE).asText()) || path.toString().contains(TRAILING_SPACE_FIXTURE)) {
                     continue;
                 }
 
-                if (!bothLibrariesRead(text)) {
+                if (!avajeReads(text)) {
                     continue;
                 }
 
@@ -98,7 +90,7 @@ final class BenchmarkCorpus {
                     template = root;
                 }
 
-                for (final JsonNode item : root.path(ITEMS)) {
+                for (final JsonTree item : root.path(ITEMS)) {
                     if (CANVAS.equals(item.path(TYPE).asText())) {
                         canvases.add(item);
                     }
@@ -111,14 +103,14 @@ final class BenchmarkCorpus {
         }
 
         Files.write(MANIFEST_LIST, manifests);
-        Files.writeString(LARGE_MANIFEST, JSON.writeValueAsString(largeManifest(template, canvases)));
+        Files.writeString(LARGE_MANIFEST, largeManifest(template, canvases).toString());
 
         System.out.println("Cookbook manifests: " + manifests.size() + ", canvases available: " + canvases.size());
         System.out.println("Wrote " + MANIFEST_LIST + " and " + LARGE_MANIFEST);
     }
 
     /**
-     * Reads the cookbook manifests that both libraries accept, for the benchmark list.
+     * Reads the cookbook manifests that avaje accepts, for the benchmark list.
      *
      * @return The manifest JSON texts
      * @throws IOException If the list or a manifest cannot be read
@@ -144,14 +136,13 @@ final class BenchmarkCorpus {
     }
 
     /**
-     * Checks that both libraries read a manifest.
+     * Checks that avaje reads a manifest.
      *
      * @param aJson A manifest JSON text
-     * @return True if Jackson and avaje both read it
+     * @return True if avaje reads it
      */
-    private static boolean bothLibrariesRead(final String aJson) {
+    private static boolean avajeReads(final String aJson) {
         try {
-            JSON.readValue(aJson, Manifest.class);
             BenchmarkOps.avajeRead(aJson);
             return true;
         } catch (final RuntimeException details) {
@@ -166,16 +157,16 @@ final class BenchmarkCorpus {
      * @param aCanvases The cookbook canvases to repeat
      * @return The large manifest
      */
-    private static ObjectNode largeManifest(final JsonNode aTemplate, final List<JsonNode> aCanvases) {
-        final ObjectNode large = ((ObjectNode) aTemplate).deepCopy();
-        final ArrayNode items = JSON.createArrayNode();
+    private static JsonTree largeManifest(final JsonTree aTemplate, final List<JsonTree> aCanvases) {
+        final JsonTree large = JsonTrees.parse(aTemplate.toString()); // A copy, so the template isn't changed
+        final JsonTree items = JsonTree.array();
 
         for (final String key : OMITTED) {
             large.remove(key);
         }
 
         for (int index = 0; index < LARGE_CANVAS_COUNT; index++) {
-            final ObjectNode canvas = ((ObjectNode) aCanvases.get(index % aCanvases.size())).deepCopy();
+            final JsonTree canvas = JsonTrees.parse(aCanvases.get(index % aCanvases.size()).toString());
 
             canvas.put(ID, canvas.path(ID).asText() + "-" + index);
             items.add(canvas);

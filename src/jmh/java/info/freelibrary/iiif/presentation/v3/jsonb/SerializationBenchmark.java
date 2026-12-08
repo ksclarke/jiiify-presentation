@@ -19,8 +19,8 @@ import org.openjdk.jmh.annotations.Warmup;
 import info.freelibrary.iiif.presentation.v3.Manifest;
 
 /**
- * Compares avaje-jsonb with Jackson on reading, writing and tree building. Two datasets are used: the cookbook manifests
- * (many small documents) and one large synthetic manifest (one document with 1,000 canvases).
+ * Measures avaje-jsonb reading, writing and tree building. Two datasets are used: the cookbook manifests (many small
+ * documents) and one large synthetic manifest (one document with 1,000 canvases).
  */
 @BenchmarkMode(Mode.AverageTime)
 @OutputTimeUnit(TimeUnit.MICROSECONDS)
@@ -34,7 +34,7 @@ public class SerializationBenchmark {
     @Param({ "cookbook", "large" })
     public String myDataset;
 
-    /** The cookbook manifest texts, as read by both libraries. */
+    /** The cookbook manifest texts. */
     private String[] myTexts;
 
     /** The manifests read from the texts, for the write benchmarks. */
@@ -65,16 +65,6 @@ public class SerializationBenchmark {
     }
 
     /**
-     * Reads the dataset with Jackson.
-     */
-    @Benchmark
-    public void jacksonRead() {
-        for (final String text : texts()) {
-            BenchmarkOps.jacksonRead(text);
-        }
-    }
-
-    /**
      * Reads the dataset with avaje.
      */
     @Benchmark
@@ -85,46 +75,12 @@ public class SerializationBenchmark {
     }
 
     /**
-     * Writes the dataset with Jackson, compact output.
-     */
-    @Benchmark
-    public void jacksonWriteCompact() {
-        for (final Manifest manifest : manifests()) {
-            BenchmarkOps.jacksonWriteCompact(manifest);
-        }
-    }
-
-    /**
-     * Writes the dataset with Jackson, using the default indented output of the public API.
-     *
-     * @throws IOException If a manifest cannot be written
-     */
-    @Benchmark
-    public void jacksonWriteIndented() throws IOException {
-        for (final Manifest manifest : manifests()) {
-            BenchmarkOps.jacksonWriteIndented(manifest);
-        }
-    }
-
-    /**
      * Writes the dataset with avaje.
      */
     @Benchmark
     public void avajeWrite() {
         for (final Manifest manifest : manifests()) {
             BenchmarkOps.avajeWrite(manifest);
-        }
-    }
-
-    /**
-     * Builds a Jackson tree for each document in the dataset.
-     *
-     * @throws IOException If a document cannot be parsed
-     */
-    @Benchmark
-    public void jacksonTree() throws IOException {
-        for (final String text : texts()) {
-            BenchmarkOps.jacksonTree(text);
         }
     }
 

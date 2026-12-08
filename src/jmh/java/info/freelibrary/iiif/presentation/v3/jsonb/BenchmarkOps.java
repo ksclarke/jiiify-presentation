@@ -1,6 +1,5 @@
 package info.freelibrary.iiif.presentation.v3.jsonb;
 
-import java.io.IOException;
 import java.io.StringWriter;
 
 import io.avaje.jsonb.Jsonb;
@@ -8,11 +7,10 @@ import io.avaje.json.JsonReader;
 import io.avaje.json.JsonWriter;
 
 import info.freelibrary.iiif.presentation.v3.Manifest;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 
 /**
- * The operations that the benchmarks time. Each library gets the same read, write and tree-building operations, so the
- * numbers compare like with like.
+ * The operations that the benchmarks time: reading, writing and tree building with avaje, plus floors for the raw
+ * parsing and writing costs.
  */
 final class BenchmarkOps {
 
@@ -26,16 +24,6 @@ final class BenchmarkOps {
     }
 
     /**
-     * Reads a manifest with Jackson.
-     *
-     * @param aJson The manifest JSON
-     * @return The manifest
-     */
-    static Manifest jacksonRead(final String aJson) {
-        return JSON.readValue(aJson, Manifest.class);
-    }
-
-    /**
      * Reads a manifest with avaje.
      *
      * @param aJson The manifest JSON
@@ -46,31 +34,6 @@ final class BenchmarkOps {
     }
 
     /**
-     * Writes a manifest with Jackson, compact.
-     *
-     * @param aManifest The manifest
-     * @return The JSON text
-     */
-    static String jacksonWriteCompact(final Manifest aManifest) {
-        try {
-            return JSON.getWriter().writeValueAsString(aManifest);
-        } catch (final IOException details) {
-            throw new IllegalStateException(details);
-        }
-    }
-
-    /**
-     * Writes a manifest with Jackson, using the default indented output of the public API.
-     *
-     * @param aManifest The manifest
-     * @return The JSON text
-     * @throws IOException If the manifest cannot be written
-     */
-    static String jacksonWriteIndented(final Manifest aManifest) throws IOException {
-        return JSON.writeValueAsString(aManifest);
-    }
-
-    /**
      * Writes a manifest with avaje.
      *
      * @param aManifest The manifest
@@ -78,17 +41,6 @@ final class BenchmarkOps {
      */
     static String avajeWrite(final Manifest aManifest) {
         return AVAJE.type(Manifest.class).toJson(aManifest);
-    }
-
-    /**
-     * Parses a document into a Jackson tree.
-     *
-     * @param aJson The JSON text
-     * @return The tree
-     * @throws IOException If the text cannot be parsed
-     */
-    static Object jacksonTree(final String aJson) throws IOException {
-        return JSON.readTree(aJson);
     }
 
     /**
