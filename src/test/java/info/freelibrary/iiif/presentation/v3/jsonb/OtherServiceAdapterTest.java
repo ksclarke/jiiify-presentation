@@ -2,12 +2,12 @@ package info.freelibrary.iiif.presentation.v3.jsonb;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
-
 import info.freelibrary.iiif.presentation.v3.Service;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
+import info.freelibrary.iiif.presentation.v3.services.PhysicalDimsService;
 
 import io.avaje.jsonb.Jsonb;
 
@@ -44,7 +44,7 @@ public class OtherServiceAdapterTest {
 
     /** The physical dimensions service JSON. */
     private static final String DIMS_JSON = "{\"id\":\"https://example.org/dims\","
-            + "\"profile\":\"http://iiif.io/api/annex/services/physdim/v1/\",\"physicalScale\":0.0005,"
+            + "\"profile\":\"http://iiif.io/api/annex/services/physdim\",\"physicalScale\":0.0005,"
             + "\"physicalUnits\":\"in\"}";
 
     /** The GeoJSON service JSON. */
@@ -76,8 +76,7 @@ public class OtherServiceAdapterTest {
      */
     @Test
     public void testClickthroughCookieParity() throws Exception {
-        // Questionable, as in the old Jackson output: an empty service array is written
-        assertRoundTrip(CLICKTHROUGH_JSON, CLICKTHROUGH_JSON.replace("}", ",\"service\":[]}"));
+        assertRoundTrip(CLICKTHROUGH_JSON);
     }
 
     /**
@@ -103,10 +102,8 @@ public class OtherServiceAdapterTest {
      */
     @Test
     public void testPhysicalDimsParity() throws Exception {
-        // Questionable, as in the old Jackson output: without a context or type, the service isn't recognized as a
-        // physical dimensions service, so it's read as a generic one and loses its scale and units
-        assertRoundTrip(DIMS_JSON,
-                "{\"@id\":\"https://example.org/dims\",\"profile\":\"http://iiif.io/api/annex/services/physdim/v1/\"}");
+        assertTrue(readAvaje(DIMS_JSON) instanceof PhysicalDimsService);
+        assertRoundTrip(DIMS_JSON);
     }
 
     /**

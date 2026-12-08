@@ -8,7 +8,6 @@ import static org.junit.Assert.fail;
 
 import info.freelibrary.iiif.presentation.v3.Annotation;
 import info.freelibrary.iiif.presentation.v3.annotation.CommentingAnnotation;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 
 import org.junit.Test;
 

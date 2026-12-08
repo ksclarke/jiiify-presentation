@@ -70,7 +70,8 @@ public class AnnotationAdapterTest {
         final Annotation<?> annotation = IIIFJsonb.standard().type(Annotation.class).fromJson(json);
 
         assertTrue(annotation instanceof CommentingAnnotation);
-        // A text body is written as its bare ID, which drops its format
+        // A text body whose format is the one its ID's extension implies is written as its bare ID; reading the ID
+        // back infers the same format
         assertEquals(expected(json.replace(body, "\"https://example.org/text.txt\"")), readBack(annotation));
     }
 

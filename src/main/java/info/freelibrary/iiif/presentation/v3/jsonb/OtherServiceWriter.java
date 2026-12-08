@@ -13,7 +13,6 @@ import info.freelibrary.iiif.presentation.v3.services.PhysicalDimsService;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import io.avaje.json.JsonWriter;
 
-import java.util.List;
 import java.util.Optional;
 
 /**
@@ -66,8 +65,8 @@ final class OtherServiceWriter {
     }
 
     /**
-     * Writes an auth cookie service. Login and clickthrough services carry a label and always write their nested
-     * services, while external and kiosk services don't.
+     * Writes an auth cookie service. Login and clickthrough services carry a label, while external and kiosk services
+     * don't.
      *
      * @param aWriter The JSON writer
      * @param aService The cookie service
@@ -80,7 +79,7 @@ final class OtherServiceWriter {
             writeText(aWriter, JsonKeys.LABEL, login.getLabel());
             writeUserMediatedText(aWriter, login.getHeader(), login.getDescription(), login.getConfirmLabel());
             writeCookieFailure(aWriter, login.getFailureHeader(), login.getFailureDescription());
-            writeAllServices(aWriter, login.getServices());
+            ServiceWriter.writeServices(aWriter, login.getServices());
         } else if (aService instanceof ClickthroughCookieService1 clickthrough) {
             writeCookieHeader(aWriter, clickthrough.getContext(), clickthrough.getID(), clickthrough.getType(),
                     clickthrough.getProfile());
@@ -88,7 +87,7 @@ final class OtherServiceWriter {
             writeUserMediatedText(aWriter, clickthrough.getHeader(), clickthrough.getDescription(),
                     clickthrough.getConfirmLabel());
             writeCookieFailure(aWriter, clickthrough.getFailureHeader(), clickthrough.getFailureDescription());
-            writeAllServices(aWriter, clickthrough.getServices());
+            ServiceWriter.writeServices(aWriter, clickthrough.getServices());
         } else if (aService instanceof ExternalCookieService1 external) {
             writeCookieHeader(aWriter, external.getContext(), external.getID(), external.getType(),
                     external.getProfile());
@@ -215,19 +214,6 @@ final class OtherServiceWriter {
         writeFormat(aWriter, aService);
 
         aWriter.endObject();
-    }
-
-    /**
-     * Writes the nested services of a cookie service. The array is always written, even when empty, as Jackson does.
-     *
-     * @param aWriter The JSON writer
-     * @param aServices The nested services
-     */
-    private static void writeAllServices(final JsonWriter aWriter, final List<Service> aServices) {
-        aWriter.name(JsonKeys.SERVICE);
-        aWriter.beginArray();
-        aServices.forEach(service -> ServiceWriter.write(aWriter, service));
-        aWriter.endArray();
     }
 
     /**

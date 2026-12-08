@@ -5,7 +5,6 @@ import static org.junit.Assert.assertTrue;
 
 
 import info.freelibrary.iiif.presentation.v3.Annotation;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 
 import org.junit.Test;
 

@@ -84,11 +84,9 @@ public class ServiceAdapterTest {
 
         assertNotNull(nested);
         assertEquals(1, nested.size());
-        // The nested service gains its auth context and, questionably as in the old Jackson output, an empty service
-        // array
-        assertRoundTrip(NESTED_JSON, NESTED_JSON
-                .replace("[{\"@id\"", "[{\"@context\":\"http://iiif.io/api/auth/1/context.json\",\"@id\"")
-                .replace("}]}", ",\"service\":[]}]}"));
+        // The nested service is written with its auth context
+        assertRoundTrip(NESTED_JSON, NESTED_JSON.replace("[{\"@id\"",
+                "[{\"@context\":\"http://iiif.io/api/auth/1/context.json\",\"@id\""));
     }
 
     /**

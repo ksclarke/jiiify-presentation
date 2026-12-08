@@ -6,7 +6,6 @@ import static org.junit.Assert.assertThrows;
 
 
 import info.freelibrary.iiif.presentation.v3.properties.Provider;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 
 import org.junit.Test;
 

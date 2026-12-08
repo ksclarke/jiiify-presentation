@@ -92,7 +92,8 @@ public class CanvasAdapterTest {
     public void testFullCanvasParity() throws Exception {
         final String textBody = "{\"id\":\"https://example.org/text.html\",\"type\":\"Text\",\"format\":\"text/html\"}";
 
-        // A text body is written as its bare ID, which drops its format
+        // A text body whose format is the one its ID's extension implies is written as its bare ID; reading the ID
+        // back infers the same format
         assertRoundTrip(FULL_CANVAS_JSON, FULL_CANVAS_JSON.replace(textBody, "\"https://example.org/text.html\""));
     }
 
