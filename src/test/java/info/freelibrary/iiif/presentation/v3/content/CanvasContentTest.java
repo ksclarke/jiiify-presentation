@@ -23,7 +23,7 @@ import info.freelibrary.iiif.presentation.v3.properties.behaviors.BehaviorList;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.CanvasBehavior;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.InvalidBehaviorException;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.ResourceBehavior;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
+import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 
 /**
  * Tests canvas content on an annotation.
@@ -57,7 +57,7 @@ public class CanvasContentTest {
     @Test
     public final void testDeSerialization() throws IOException {
         final String json = StringUtils.read(new File("src/test/resources/json/canvas-content.json"), UTF_8);
-        final Manifest manifest = JSON.readValue(json, Manifest.class);
+        final Manifest manifest = IIIFJsonb.standard().type(Manifest.class).fromJson(json);
         final Canvas canvas = manifest.getCanvases().get(0);
 
         assertEquals(1, canvas.getSupplementingPages().get(0).getAnnotations().size());

@@ -12,7 +12,7 @@ import info.freelibrary.iiif.presentation.v3.properties.behaviors.BehaviorList;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.CanvasBehavior;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.InvalidBehaviorException;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.ResourceBehavior;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
+import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
 import info.freelibrary.util.StringUtils;
 import org.junit.Before;
@@ -56,7 +56,7 @@ public class VideoContentTest {
     @Test
     public final void testFixture0003() throws IOException {
         final String expected = StringUtils.read(new File("src/test/resources/fixtures/0003-mvm-video.json"));
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         TestUtils.assertEquals(myTestName, expected, found);
     }

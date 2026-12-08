@@ -24,7 +24,7 @@ import info.freelibrary.iiif.presentation.v3.properties.behaviors.BehaviorList;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.CanvasBehavior;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.InvalidBehaviorException;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.ResourceBehavior;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
+import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 
 /**
  * Tests for {@link SoundContent}.
@@ -53,7 +53,7 @@ public class SoundContentTest extends AbstractTest {
     @Test
     public final void testFixture0003() throws IOException {
         final String expected = format(StringUtils.read(new File("src/test/resources/fixtures/0002-mvm-audio.json")));
-        final String found = JSON.readValue(expected, Manifest.class).toString();
+        final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(expected, format(found));
     }
