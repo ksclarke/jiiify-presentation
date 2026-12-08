@@ -166,13 +166,14 @@ final class OtherServiceWriter {
     }
 
     /**
-     * Writes a physical dimensions service, with its scale and units.
+     * Writes a physical dimensions service, with its context, scale and units.
      *
      * @param aWriter The JSON writer
      * @param aService The physical dimensions service
      */
     private static void writePhysicalDims(final JsonWriter aWriter, final PhysicalDimsService aService) {
         aWriter.beginObject();
+        writeText(aWriter, JsonKeys.CONTEXT, aService.getContext());
         writeOptional(aWriter, JsonKeys.ID, aService.getID());
         writeProfile(aWriter, aService.getProfile());
         aWriter.name(JsonKeys.PHYSICAL_SCALE);

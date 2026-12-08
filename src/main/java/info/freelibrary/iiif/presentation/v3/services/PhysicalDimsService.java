@@ -1,6 +1,7 @@
 
 package info.freelibrary.iiif.presentation.v3.services;
 
+import com.fasterxml.jackson.annotation.JsonGetter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
@@ -19,6 +20,9 @@ import java.util.Optional;
  */
 @JsonInclude(Include.NON_EMPTY)
 public class PhysicalDimsService extends AbstractService<PhysicalDimsService> implements Service {
+
+    /** The JSON-LD context of a physical dimensions service. */
+    public static final String CONTEXT = "http://iiif.io/api/annex/services/physdim/1/context.json";
 
     /** The physical scale of the service. */
     @JsonProperty(JsonKeys.PHYSICAL_SCALE)
@@ -76,6 +80,16 @@ public class PhysicalDimsService extends AbstractService<PhysicalDimsService> im
     @Override
     public PhysicalDimsService copy() {
         return new PhysicalDimsService(this);
+    }
+
+    /**
+     * Gets the physical dimensions service's JSON-LD context, which is always {@link #CONTEXT}.
+     *
+     * @return The service's context
+     */
+    @JsonGetter(JsonKeys.CONTEXT)
+    public String getContext() {
+        return CONTEXT;
     }
 
     /**

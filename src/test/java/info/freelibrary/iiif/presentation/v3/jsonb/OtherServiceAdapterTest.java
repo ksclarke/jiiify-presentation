@@ -103,7 +103,19 @@ public class OtherServiceAdapterTest {
     @Test
     public void testPhysicalDimsParity() throws Exception {
         assertTrue(readAvaje(DIMS_JSON) instanceof PhysicalDimsService);
-        assertRoundTrip(DIMS_JSON);
+        // The service is written with its context
+        assertRoundTrip(DIMS_JSON, "{\"@context\":\"" + PhysicalDimsService.CONTEXT + "\"," + DIMS_JSON.substring(1));
+    }
+
+    /**
+     * Checks that a physical dimensions service in the form of the specification's example, with a context and no ID,
+     * round-trips unchanged.
+     */
+    @Test
+    public void testPhysicalDimsSpecExample() throws Exception {
+        assertRoundTrip("{\"@context\":\"" + PhysicalDimsService.CONTEXT + "\","
+                + "\"profile\":\"http://iiif.io/api/annex/services/physdim\",\"physicalScale\":0.0025,"
+                + "\"physicalUnits\":\"in\"}");
     }
 
     /**

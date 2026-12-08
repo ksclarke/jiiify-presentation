@@ -165,7 +165,8 @@ final class OtherServiceReader {
     }
 
     /**
-     * Builds a physical dimensions service, which needs a scale and units.
+     * Builds a physical dimensions service, which needs a scale and units. The service's context is fixed, so any
+     * context in the input is ignored.
      *
      * @param aNode A service tree
      * @param aID The service ID, if any

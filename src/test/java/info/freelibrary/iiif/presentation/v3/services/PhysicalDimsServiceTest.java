@@ -54,6 +54,14 @@ public class PhysicalDimsServiceTest {
     }
 
     /**
+     * Tests that the service has the physical dimensions context.
+     */
+    @Test
+    public void testGetContext() {
+        assertEquals("http://iiif.io/api/annex/services/physdim/1/context.json", myService.getContext());
+    }
+
+    /**
      * Tests {@link PhysicalDimsService#setDims(double, String)}.
      */
     @Test
