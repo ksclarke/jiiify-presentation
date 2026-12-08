@@ -9,10 +9,10 @@ import java.util.UUID;
 import org.junit.Before;
 import org.junit.Test;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
+import info.freelibrary.iiif.presentation.v3.Service;
+import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
+import info.freelibrary.json.Json;
 
 /**
  * Tests of the authorization cookie service.
@@ -37,7 +37,6 @@ public class AuthCookieServiceTest {
     /**
      * Tests getting and setting the confirmation label.
      *
-     * @throws JsonProcessingException If there is trouble processing the service's JSON
      */
     @Test
     public final void testConfirmationLabel() {
@@ -46,18 +45,17 @@ public class AuthCookieServiceTest {
 
         service.setConfirmLabel(confirmLabel);
         assertEquals(confirmLabel, service.getConfirmLabel());
-        assertEquals(confirmLabel, JSON.valueToTree(service).get(JsonKeys.CONFIRM_LABEL).asText());
+        assertEquals(confirmLabel, field(service, JsonKeys.CONFIRM_LABEL));
     }
 
     /**
      * Tests getting the authorization cookie service's context.
      *
-     * @throws JsonProcessingException If there is trouble processing the service's JSON
      */
     @Test
     public final void testContext() {
         final LoginCookieService1 service = new LoginCookieService1(myID, UUID.randomUUID().toString());
-        final String context = JSON.valueToTree(service).get(JsonKeys.CONTEXT).asText();
+        final String context = field(service, JsonKeys.CONTEXT);
 
         assertEquals(AbstractCookieService.CONTEXT, context);
     }
@@ -65,7 +63,6 @@ public class AuthCookieServiceTest {
     /**
      * Tests getting and setting the description.
      *
-     * @throws JsonProcessingException If there is trouble processing the service's JSON
      */
     @Test
     public final void testDescription() {
@@ -74,13 +71,12 @@ public class AuthCookieServiceTest {
 
         service.setDescription(description);
         assertEquals(description, service.getDescription());
-        assertEquals(description, JSON.valueToTree(service).get(JsonKeys.DESCRIPTION).asText());
+        assertEquals(description, field(service, JsonKeys.DESCRIPTION));
     }
 
     /**
      * Tests getting and setting the failure description.
      *
-     * @throws JsonProcessingException If there is trouble processing the service's JSON
      */
     @Test
     public final void testFailureDescription() {
@@ -89,13 +85,12 @@ public class AuthCookieServiceTest {
 
         service.setFailureDescription(failureDescription);
         assertOptEquals(failureDescription, service.getFailureDescription());
-        assertEquals(failureDescription, JSON.valueToTree(service).get(JsonKeys.FAILURE_DESCRIPTION).asText());
+        assertEquals(failureDescription, field(service, JsonKeys.FAILURE_DESCRIPTION));
     }
 
     /**
      * Tests getting and setting the failure header.
      *
-     * @throws JsonProcessingException If there is trouble processing the service's JSON
      */
     @Test
     public final void testFailureHeader() {
@@ -104,13 +99,12 @@ public class AuthCookieServiceTest {
 
         service.setFailureHeader(failureHeader);
         assertOptEquals(failureHeader, service.getFailureHeader());
-        assertEquals(failureHeader, JSON.valueToTree(service).get(JsonKeys.FAILURE_HEADER).asText());
+        assertEquals(failureHeader, field(service, JsonKeys.FAILURE_HEADER));
     }
 
     /**
      * Tests getting and setting the header.
      *
-     * @throws JsonProcessingException If there is trouble processing the service's JSON
      */
     @Test
     public final void testHeader() {
@@ -119,48 +113,55 @@ public class AuthCookieServiceTest {
 
         service.setHeader(header);
         assertEquals(header, service.getHeader());
-        assertEquals(header, JSON.valueToTree(service).get(JsonKeys.HEADER).asText());
+        assertEquals(header, field(service, JsonKeys.HEADER));
     }
 
     /**
      * Tests getting and setting the authorization cookie service's ID.
      *
-     * @throws JsonProcessingException If there is trouble processing the service's JSON
      */
     @Test
     public final void testID() {
         final LoginCookieService1 service = new LoginCookieService1(myID, UUID.randomUUID().toString());
         final String newID = new StringBuilder(myID).reverse().toString();
 
-        assertEquals(myID, JSON.valueToTree(service).get(JsonKeys.V2_ID).asText());
+        assertEquals(myID, field(service, JsonKeys.V2_ID));
 
         service.setID(newID);
-        assertEquals(newID, JSON.valueToTree(service).get(JsonKeys.V2_ID).asText());
+        assertEquals(newID, field(service, JsonKeys.V2_ID));
         assertEquals(newID, service.getID().get());
     }
 
     /**
      * Tests getting service label.
      *
-     * @throws JsonProcessingException If there is trouble processing the service's JSON
      */
     @Test
     public final void testLabel() {
         final String label = "This is a test label";
         final LoginCookieService1 service = new LoginCookieService1(myID, label);
 
-        assertEquals(label, JSON.valueToTree(service).get(JsonKeys.LABEL).asText());
+        assertEquals(label, field(service, JsonKeys.LABEL));
         assertEquals(label, service.getLabel());
     }
 
     /**
      * Tests getting and setting the authorization cookie service's profile.
      *
-     * @throws JsonProcessingException If there is trouble processing the service's JSON
      */
     @Test
     public final void testProfile() {
         assertEquals(AuthCookieService.Profile.KIOSK, new KioskCookieService1(myID).getProfile().get());
     }
 
+    /**
+     * Writes a service as JSON and gets the text of one of its fields.
+     *
+     * @param aService A service
+     * @param aKey The name of a string field
+     * @return The field's text
+     */
+    private static String field(final Service aService, final String aKey) {
+        return Json.parse(IIIFJsonb.standard().toJson(aService)).asObject().getString(aKey).orElseThrow();
+    }
 }
