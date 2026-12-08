@@ -6,10 +6,8 @@ import static org.junit.Assert.assertEquals;
 
 import org.junit.Test;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-
 import info.freelibrary.iiif.presentation.v3.AbstractTest;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
+import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 
 /**
  * Tests related to the PointSelector.
@@ -20,9 +18,9 @@ public class PointSelectorTest extends AbstractTest {
      * Tests the JSON serialization is what we expect (e.g., nulls are ignored).
      */
     @Test
-    public final void testSerialization() throws JsonProcessingException {
+    public final void testSerialization() {
         assertEquals(format("{ \"type\" : \"PointSelector\", \"t\" : 10.0 }"),
-                format(JSON.getWriter(PointSelector.class).writeValueAsString(new PointSelector(10F))));
+                format(IIIFJsonb.standard().toJson(new PointSelector(10F))));
     }
 
     /**

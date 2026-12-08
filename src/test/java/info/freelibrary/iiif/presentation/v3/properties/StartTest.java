@@ -6,15 +6,14 @@ import static org.junit.Assert.assertEquals;
 
 import org.junit.Test;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-
+import info.freelibrary.json.Json;
+import info.freelibrary.json.JsonObject;
 import info.freelibrary.util.StringUtils;
 
 import info.freelibrary.iiif.presentation.v3.AbstractTest;
 import info.freelibrary.iiif.presentation.v3.ResourceTypes;
 import info.freelibrary.iiif.presentation.v3.properties.selectors.AudioContentSelector;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
+import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 
 /**
@@ -31,11 +30,11 @@ public class StartTest extends AbstractTest {
      * Tests the canvas start.
      */
     @Test
-    public final void testCanvasStart() throws JsonProcessingException {
+    public final void testCanvasStart() {
         final String idURL = getURL();
         final String expected = format(StringUtils.format(CANVAS_PATTERN, idURL));
 
-        assertEquals(expected, format(JSON.getWriter(Start.class).writeValueAsString(new Start(idURL))));
+        assertEquals(expected, format(IIIFJsonb.standard().toJson(new Start(idURL))));
     }
 
     /**
@@ -53,16 +52,14 @@ public class StartTest extends AbstractTest {
      * Tests the specific resources start.
      */
     @Test
-    public final void testSpecificResourceStart() throws JsonProcessingException {
+    public final void testSpecificResourceStart() {
         final AudioContentSelector selector = new AudioContentSelector();
-        final ObjectNode json = JSON.createObjectNode();
         final String sourceURL = getURL();
         final String idURL = getURL();
+        final JsonObject json = Json.object().add(JsonKeys.ID, idURL)
+                .add(JsonKeys.TYPE, ResourceTypes.SPECIFIC_RESOURCE).add(JsonKeys.SOURCE, sourceURL)
+                .add(JsonKeys.SELECTOR, Json.object().add(JsonKeys.TYPE, selector.getType()));
 
-        json.put(JsonKeys.ID, idURL).put(JsonKeys.TYPE, ResourceTypes.SPECIFIC_RESOURCE).put(JsonKeys.SOURCE, sourceURL)
-                .set(JsonKeys.SELECTOR, JSON.createObjectNode().put(JsonKeys.TYPE, selector.getType()));
-
-        assertEquals(JSON.getPrettyWriter().writeValueAsString(json),
-                JSON.getPrettyWriter().writeValueAsString(new Start(idURL, sourceURL, selector)));
+        assertEquals(json, Json.parse(IIIFJsonb.standard().toJson(new Start(idURL, sourceURL, selector))));
     }
 }

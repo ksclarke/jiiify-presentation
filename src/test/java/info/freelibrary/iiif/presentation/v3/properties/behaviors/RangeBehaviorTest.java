@@ -5,9 +5,7 @@ import static org.junit.Assert.assertEquals;
 
 import org.junit.Test;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
+import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.utils.TestConstants;
 
 /**
@@ -38,12 +36,11 @@ public class RangeBehaviorTest {
     /**
      * Tests the JSON serialization.
      *
-     * @throws JsonProcessingException If there is trouble serializing to JSON
      */
     @Test
-    public final void testJsonSerialization() throws JsonProcessingException {
+    public final void testJsonSerialization() {
         assertEquals(TestConstants.QUOTE + BehaviorConstants.SEQUENCE + TestConstants.QUOTE,
-                JSON.getWriter().writeValueAsString(RangeBehavior.SEQUENCE));
+                IIIFJsonb.standard().toJson(RangeBehavior.SEQUENCE));
     }
 
     /**

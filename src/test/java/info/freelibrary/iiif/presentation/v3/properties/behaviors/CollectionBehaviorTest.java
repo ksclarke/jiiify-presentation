@@ -9,12 +9,10 @@ import java.nio.charset.StandardCharsets;
 
 import org.junit.Test;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-
 import info.freelibrary.util.StringUtils;
 
-import info.freelibrary.iiif.presentation.v3.Collection;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
+import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
+import info.freelibrary.iiif.presentation.v3.utils.Manifestor;
 import info.freelibrary.iiif.presentation.v3.utils.TestConstants;
 import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
 import info.freelibrary.iiif.presentation.v3.utils.json.JsonParsingException;
@@ -50,18 +48,17 @@ public class CollectionBehaviorTest {
     @Test(expected = JsonParsingException.class)
     public final void testJsonDeserializationDisjoint() throws IOException {
         final String json = StringUtils.read(new File(TEST_MANIFEST), StandardCharsets.UTF_8);
-        JSON.readValue(json, Collection.class);
+        new Manifestor().readCollection(json);
     }
 
     /**
      * Tests the JSON serialization.
      *
-     * @throws JsonProcessingException If there is trouble serializing the behavior.
      */
     @Test
-    public final void testJsonSerialization() throws JsonProcessingException {
+    public final void testJsonSerialization() {
         assertEquals(TestConstants.QUOTE + BehaviorConstants.TOGETHER + TestConstants.QUOTE,
-                JSON.getWriter().writeValueAsString(CollectionBehavior.TOGETHER));
+                IIIFJsonb.standard().toJson(CollectionBehavior.TOGETHER));
     }
 
     /**

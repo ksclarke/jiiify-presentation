@@ -6,7 +6,7 @@ import static org.junit.Assert.fail;
 import info.freelibrary.iiif.presentation.v3.AbstractTest;
 import info.freelibrary.iiif.presentation.v3.Manifest;
 import info.freelibrary.iiif.presentation.v3.ResourceTypes;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
+import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
 import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
@@ -176,7 +176,7 @@ public class SeeAlsoTest extends AbstractTest {
     @Test
     public void testReadingWriting() throws IOException {
         final String json = Files.readString(Path.of("src/test/resources/json/seeAlso.json"));
-        final Manifest manifest = JSON.readValue(json, Manifest.class);
+        final Manifest manifest = IIIFJsonb.standard().type(Manifest.class).fromJson(json);
 
         TestUtils.assertEquals(myTestName, json, manifest.toString());
     }

@@ -1,8 +1,6 @@
 
 package info.freelibrary.iiif.presentation.v3.properties;
 
-import static info.freelibrary.iiif.presentation.v3.utils.TestUtils.format;
-import static info.freelibrary.iiif.presentation.v3.utils.TestUtils.toJson;
 import static org.junit.Assert.assertEquals;
 
 import java.io.File;
@@ -11,15 +9,16 @@ import java.util.Arrays;
 import java.util.List;
 
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TestName;
 
-import com.fasterxml.jackson.core.type.TypeReference;
 
 import info.freelibrary.util.StringUtils;
 
 import info.freelibrary.iiif.presentation.v3.Manifest;
 import info.freelibrary.iiif.presentation.v3.ResourceTypes;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
+import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
 
@@ -58,6 +57,10 @@ public class RenderingTest {
     /** A test URI. */
     private static final String TEST_URI_2 = "https://example.org/2.pdf";
 
+    /** The name of the running test. */
+    @Rule
+    public TestName myTestName = new TestName();
+
     /** A test manifest. */
     private Manifest myManifest;
 
@@ -76,7 +79,7 @@ public class RenderingTest {
      */
     @Test
     public final void testEquals() throws IOException {
-        final String json = JSON.readValue(getTestFixture(), Rendering.class).toString();
+        final String json = IIIFJsonb.standard().type(Rendering.class).fromJson(getTestFixture()).toString();
         assertEquals(json, json);
     }
 
@@ -102,8 +105,8 @@ public class RenderingTest {
      */
     @Test
     public final void testHashCode() throws IOException {
-        final Rendering rendering1 = JSON.readValue(getTestFixture(), Rendering.class);
-        final Rendering rendering2 = JSON.readValue(getTestFixture(), Rendering.class);
+        final Rendering rendering1 = IIIFJsonb.standard().type(Rendering.class).fromJson(getTestFixture());
+        final Rendering rendering2 = IIIFJsonb.standard().type(Rendering.class).fromJson(getTestFixture());
 
         assertEquals(rendering1.hashCode(), rendering2.hashCode());
     }
@@ -198,7 +201,9 @@ public class RenderingTest {
     @Test
     public final void testToFromString() throws IOException {
         final String json = getTestFixture();
-        assertEquals(format(json), format(JSON.readValue(json, Rendering.class).toString()));
+
+        TestUtils.assertEquals(myTestName, json,
+                IIIFJsonb.standard().type(Rendering.class).fromJson(json).toString());
     }
 
     /**
@@ -208,10 +213,8 @@ public class RenderingTest {
      * @throws IOException If there is trouble reading or deserializing the rendering file
      */
     private void checkDeserialization(final File aExpected) throws IOException {
-        final String json =
-                JSON.getReader().readTree(StringUtils.read(aExpected)).get(JsonKeys.RENDERING).toPrettyString();
-        final TypeReference<List<Rendering>> typeRef = new TypeReference<>() {};
-        final List<Rendering> expected = JSON.getReader(typeRef).readValue(json);
+        final String json = TestUtils.fixtureArray(aExpected, JsonKeys.RENDERING);
+        final List<Rendering> expected = IIIFJsonb.standard().type(Rendering.class).list().fromJson(json);
         final List<Rendering> found = myManifest.getRenderings();
 
         // Check that the lists contain the same number of elements
@@ -230,10 +233,10 @@ public class RenderingTest {
      * @throws IOException If there is trouble reading the rendering file or serializing the constructed rendering(s)
      */
     private void checkSerialization(final File aExpected) throws IOException {
-        final String expected = format(StringUtils.read(aExpected));
-        final String found = format(toJson(JsonKeys.RENDERING, myManifest.getRenderings(), true));
+        final String expected = StringUtils.read(aExpected);
+        final String found = TestUtils.toJson(JsonKeys.RENDERING, myManifest.getRenderings(), true);
 
-        assertEquals(expected, found);
+        TestUtils.assertEquals(myTestName, expected, found);
     }
 
     /**
@@ -243,7 +246,6 @@ public class RenderingTest {
      * @throws IOException If there is trouble reading the test fixture file
      */
     private String getTestFixture() throws IOException {
-        return JSON.getReader().readTree(StringUtils.read(RENDERING_FULL_ONE)).get(JsonKeys.RENDERING).get(0)
-                .toPrettyString();
+        return TestUtils.fixtureItem(RENDERING_FULL_ONE, JsonKeys.RENDERING, 0);
     }
 }

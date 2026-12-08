@@ -4,17 +4,10 @@ package info.freelibrary.iiif.presentation.v3.properties;
 import static info.freelibrary.iiif.presentation.v3.utils.TestUtils.toJson;
 import static org.junit.Assert.assertEquals;
 
-import com.fasterxml.jackson.core.type.TypeReference;
 import info.freelibrary.iiif.presentation.v3.Manifest;
 import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
-import info.freelibrary.json.Json;
-import info.freelibrary.json.JsonArray;
-import info.freelibrary.json.JsonObject;
-import info.freelibrary.json.JsonReader;
-import info.freelibrary.json.PrettyWriter;
 import info.freelibrary.util.StringUtils;
 import org.junit.Before;
 import org.junit.Rule;
@@ -23,7 +16,6 @@ import org.junit.rules.TestName;
 
 import java.io.File;
 import java.io.IOException;
-import java.io.StringWriter;
 import java.util.Arrays;
 import java.util.List;
 
@@ -84,7 +76,7 @@ public class HomepageTest {
      */
     @Test
     public final void testEquals() throws IOException {
-        final String homepage = JSON.readValue(getTestFixture(), Homepage.class).toString();
+        final String homepage = IIIFJsonb.standard().type(Homepage.class).fromJson(getTestFixture()).toString();
         assertEquals(homepage, homepage);
     }
 
@@ -110,8 +102,8 @@ public class HomepageTest {
      */
     @Test
     public final void testHashCode() throws IOException {
-        final Homepage homepage1 = JSON.readValue(getTestFixture(), Homepage.class);
-        final Homepage homepage2 = JSON.readValue(getTestFixture(), Homepage.class);
+        final Homepage homepage1 = IIIFJsonb.standard().type(Homepage.class).fromJson(getTestFixture());
+        final Homepage homepage2 = IIIFJsonb.standard().type(Homepage.class).fromJson(getTestFixture());
 
         assertEquals(homepage1.hashCode(), homepage2.hashCode());
     }
@@ -208,10 +200,8 @@ public class HomepageTest {
      * @throws IOException If there is trouble reading or deserializing the homepage file
      */
     private void checkDeserialization(final File aExpected) throws IOException {
-        final String json = JSON.getReader(Homepage.class).readTree(StringUtils.read(aExpected)).get(JsonKeys.HOMEPAGE)
-                .toPrettyString();
-        final TypeReference<List<Homepage>> typeRef = new TypeReference<>() {};
-        final List<Homepage> expected = JSON.getReader(typeRef).readValue(json);
+        final String json = TestUtils.fixtureArray(aExpected, JsonKeys.HOMEPAGE);
+        final List<Homepage> expected = IIIFJsonb.standard().type(Homepage.class).list().fromJson(json);
         final List<Homepage> found = myManifest.getHomepages();
 
         // Check that our lists contain the same number of elements
@@ -243,13 +233,6 @@ public class HomepageTest {
      * @throws IOException If there is trouble reading the test fixture file
      */
     private String getTestFixture() throws IOException {
-        try (JsonReader reader = new JsonReader(HOMEPAGE_FULL_ONE)) {
-            final JsonObject jsonObject = Json.parse(reader).asObject();
-            final JsonArray array = jsonObject.getJsonArray(JsonKeys.HOMEPAGE).orElseThrow();
-            final PrettyWriter output = new PrettyWriter(new StringWriter());
-
-            array.get(0).writeTo(output);
-            return output.toString();
-        }
+        return TestUtils.fixtureItem(HOMEPAGE_FULL_ONE, JsonKeys.HOMEPAGE, 0);
     }
 }

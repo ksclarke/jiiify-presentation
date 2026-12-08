@@ -5,9 +5,7 @@ import static org.junit.Assert.assertEquals;
 
 import org.junit.Test;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
+import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.utils.TestConstants;
 
 /**
@@ -21,12 +19,11 @@ public class TimeModeTest {
     /**
      * Tests the time mode's JSON serialization.
      *
-     * @throws JsonProcessingException If there is trouble serializing the time mode
      */
     @Test
-    public final void testJsonSerialization() throws JsonProcessingException {
+    public final void testJsonSerialization() {
         assertEquals(TestConstants.QUOTE + VALUES[0] + TestConstants.QUOTE,
-                JSON.getWriter().writeValueAsString(TimeMode.LOOP));
+                IIIFJsonb.standard().toJson(TimeMode.LOOP));
     }
 
     /**

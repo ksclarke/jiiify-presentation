@@ -8,12 +8,10 @@ import java.io.IOException;
 
 import org.junit.Test;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-
 import info.freelibrary.util.StringUtils;
 
-import info.freelibrary.iiif.presentation.v3.Manifest;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
+import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
+import info.freelibrary.iiif.presentation.v3.utils.Manifestor;
 import info.freelibrary.iiif.presentation.v3.utils.TestConstants;
 import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
 import info.freelibrary.iiif.presentation.v3.utils.json.JsonParsingException;
@@ -48,18 +46,17 @@ public class ManifestBehaviorTest {
     @Test(expected = JsonParsingException.class)
     public final void testJsonDeserializationDisjoint() throws IOException {
         final String json = StringUtils.read(new File(TEST_MANIFEST));
-        JSON.readValue(json, Manifest.class);
+        new Manifestor().readManifest(json);
     }
 
     /**
      * Tests the JSON serialization.
      *
-     * @throws JsonProcessingException If there is trouble serializing the behavior.
      */
     @Test
-    public final void testJsonSerialization() throws JsonProcessingException {
+    public final void testJsonSerialization() {
         assertEquals(TestConstants.QUOTE + BehaviorConstants.REPEAT + TestConstants.QUOTE,
-                JSON.getWriter().writeValueAsString(ManifestBehavior.REPEAT));
+                IIIFJsonb.standard().toJson(ManifestBehavior.REPEAT));
     }
 
     /**

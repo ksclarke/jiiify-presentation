@@ -7,18 +7,11 @@ import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
-import com.fasterxml.jackson.core.type.TypeReference;
 import info.freelibrary.iiif.presentation.v3.Manifest;
 import info.freelibrary.iiif.presentation.v3.ResourceTypes;
 import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
-import info.freelibrary.json.Json;
-import info.freelibrary.json.JsonArray;
-import info.freelibrary.json.JsonObject;
-import info.freelibrary.json.JsonReader;
-import info.freelibrary.json.PrettyWriter;
 import info.freelibrary.util.StringUtils;
 import org.junit.Before;
 import org.junit.Rule;
@@ -27,7 +20,6 @@ import org.junit.rules.TestName;
 
 import java.io.File;
 import java.io.IOException;
-import java.io.StringWriter;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -77,7 +69,7 @@ public class PartOfTest {
      */
     @Test
     public final void testEqualsHappyPath() throws IOException {
-        final String partOf = JSON.readValue(getTestFixture(), PartOf.class).toString();
+        final String partOf = IIIFJsonb.standard().type(PartOf.class).fromJson(getTestFixture()).toString();
         assertEquals(partOf, partOf);
     }
 
@@ -88,7 +80,7 @@ public class PartOfTest {
      */
     @Test
     public final void testEqualsNull() throws IOException {
-        final PartOf partOf = JSON.readValue(getTestFixture(), PartOf.class);
+        final PartOf partOf = IIIFJsonb.standard().type(PartOf.class).fromJson(getTestFixture());
         assertNotEquals(partOf, null);
     }
 
@@ -99,7 +91,7 @@ public class PartOfTest {
      */
     @Test
     public final void testEqualsReverseNull() throws IOException {
-        final PartOf partOf = JSON.readValue(getTestFixture(), PartOf.class);
+        final PartOf partOf = IIIFJsonb.standard().type(PartOf.class).fromJson(getTestFixture());
         assertNotEquals(null, partOf);
     }
 
@@ -110,7 +102,7 @@ public class PartOfTest {
      */
     @Test
     public final void testEqualsSame() throws IOException {
-        final PartOf partOf = JSON.readValue(getTestFixture(), PartOf.class);
+        final PartOf partOf = IIIFJsonb.standard().type(PartOf.class).fromJson(getTestFixture());
         assertEquals(partOf, partOf);
     }
 
@@ -121,7 +113,7 @@ public class PartOfTest {
      */
     @Test
     public final void testEqualsString() throws IOException {
-        final PartOf partOf = JSON.readValue(getTestFixture(), PartOf.class);
+        final PartOf partOf = IIIFJsonb.standard().type(PartOf.class).fromJson(getTestFixture());
         assertNotEquals(partOf, "partOf");
     }
 
@@ -130,7 +122,7 @@ public class PartOfTest {
      */
     @Test
     public final void testGetType() throws IOException {
-        final Optional<String> type = JSON.readValue(getTestFixture(), PartOf.class).getType();
+        final Optional<String> type = IIIFJsonb.standard().type(PartOf.class).fromJson(getTestFixture()).getType();
 
         if (type.isEmpty()) {
             fail();
@@ -160,8 +152,8 @@ public class PartOfTest {
      */
     @Test
     public final void testHashCode() throws IOException {
-        final PartOf partOf1 = JSON.readValue(getTestFixture(), PartOf.class);
-        final PartOf partOf2 = JSON.readValue(getTestFixture(), PartOf.class);
+        final PartOf partOf1 = IIIFJsonb.standard().type(PartOf.class).fromJson(getTestFixture());
+        final PartOf partOf2 = IIIFJsonb.standard().type(PartOf.class).fromJson(getTestFixture());
 
         assertEquals(partOf1.hashCode(), partOf2.hashCode());
     }
@@ -210,7 +202,7 @@ public class PartOfTest {
     @Test
     public final void testSetID() throws IOException {
         final String id = HTTPS + UUID.randomUUID().toString();
-        final PartOf partOf = JSON.readValue(getTestFixture(), PartOf.class);
+        final PartOf partOf = IIIFJsonb.standard().type(PartOf.class).fromJson(getTestFixture());
 
         assertEquals(id, partOf.setID(id).getID());
     }
@@ -231,7 +223,7 @@ public class PartOfTest {
      */
     @Test(expected = UnsupportedOperationException.class)
     public final void testSetType() throws IOException {
-        JSON.readValue(getTestFixture(), PartOf.class).setType(ResourceTypes.MANIFEST);
+        IIIFJsonb.standard().type(PartOf.class).fromJson(getTestFixture()).setType(ResourceTypes.MANIFEST);
     }
 
     /**
@@ -266,9 +258,8 @@ public class PartOfTest {
      * @throws IOException If there is trouble reading or deserializing the partOf file
      */
     private void checkDeserialization(final File aExpected) throws IOException {
-        final String json =
-                JSON.getReader().readTree(StringUtils.read(aExpected)).get(JsonKeys.PART_OF).toPrettyString();
-        final List<PartOf> expected = JSON.getReader(new TypeReference<List<PartOf>>() {}).readValue(json);
+        final String json = TestUtils.fixtureArray(aExpected, JsonKeys.PART_OF);
+        final List<PartOf> expected = IIIFJsonb.standard().type(PartOf.class).list().fromJson(json);
         final List<PartOf> found = myManifest.getPartOfs();
 
         // Check that both lists have the same number of elements
@@ -300,13 +291,6 @@ public class PartOfTest {
      * @throws IOException If there is trouble reading the test fixture file
      */
     private String getTestFixture() throws IOException {
-        try (JsonReader reader = new JsonReader(PART_OF_FULL_ONE)) {
-            final JsonObject jsonObject = Json.parse(reader).asObject();
-            final JsonArray array = jsonObject.getJsonArray(JsonKeys.PART_OF).orElseThrow();
-            final PrettyWriter output = new PrettyWriter(new StringWriter());
-
-            array.get(0).writeTo(output);
-            return output.toString();
-        }
+        return TestUtils.fixtureItem(PART_OF_FULL_ONE, JsonKeys.PART_OF, 0);
     }
 }

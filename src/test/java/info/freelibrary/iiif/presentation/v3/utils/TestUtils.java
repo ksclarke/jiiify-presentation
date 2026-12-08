@@ -21,6 +21,7 @@ import info.freelibrary.util.StringUtils;
 import org.junit.Assert;
 import org.junit.rules.TestName;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -165,6 +166,34 @@ public final class TestUtils {
         } catch (final RuntimeException details) { // magicfree's parse exception is unchecked
             throw new JsonParsingException(details);
         }
+    }
+
+    /**
+     * Gets the JSON of a top-level field in a test fixture.
+     *
+     * @param aFixture A fixture file containing a JSON object
+     * @param aKey The name of a field in the object
+     * @return The field's JSON
+     * @throws IOException If the fixture cannot be read
+     * @throws java.util.NoSuchElementException If the fixture doesn't have the field
+     */
+    public static String fixtureArray(final File aFixture, final String aKey) throws IOException {
+        return Json.parse(StringUtils.read(aFixture)).asObject().get(aKey).orElseThrow().toString();
+    }
+
+    /**
+     * Gets the JSON of one element of a top-level array field in a test fixture.
+     *
+     * @param aFixture A fixture file containing a JSON object
+     * @param aKey The name of an array field in the object
+     * @param aIndex The index of the element
+     * @return The element's JSON
+     * @throws IOException If the fixture cannot be read
+     * @throws java.util.NoSuchElementException If the fixture doesn't have the field
+     */
+    public static String fixtureItem(final File aFixture, final String aKey, final int aIndex) throws IOException {
+        return Json.parse(StringUtils.read(aFixture)).asObject().getJsonArray(aKey).orElseThrow().get(aIndex)
+                .toString();
     }
 
     /**

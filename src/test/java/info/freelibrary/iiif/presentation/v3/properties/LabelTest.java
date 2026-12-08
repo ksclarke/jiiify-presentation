@@ -1,20 +1,19 @@
 
 package info.freelibrary.iiif.presentation.v3.properties;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import info.freelibrary.iiif.presentation.v3.AbstractTest;
 import info.freelibrary.iiif.presentation.v3.Manifest;
 import info.freelibrary.iiif.presentation.v3.ResourceTypes;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
+import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
+import info.freelibrary.json.Json;
+import info.freelibrary.json.JsonValue;
 import info.freelibrary.util.Logger;
 import info.freelibrary.util.LoggerFactory;
 import org.junit.Before;
 import org.junit.Test;
 
-import static info.freelibrary.iiif.presentation.v3.utils.TestUtils.format;
 import static org.junit.Assert.assertEquals;
 
 import java.io.IOException;
@@ -36,9 +35,6 @@ public class LabelTest extends AbstractTest {
     /** A test value. */
     private static final String NONE = "none";
 
-    /** JSON input test fixture. */
-    private ObjectNode myJSON;
-
     /** The test manifest. */
     private Manifest myManifest;
 
@@ -46,7 +42,6 @@ public class LabelTest extends AbstractTest {
     @Before
     public void setUp() {
         myManifest = new Manifest(AAAA, new Label("bbbb"));
-        myJSON = JSON.createObjectNode().put(JsonKeys.CONTEXT, "http://iiif.io/api/presentation/3/context.json");
     }
 
     /**
@@ -57,11 +52,8 @@ public class LabelTest extends AbstractTest {
         final String labelText = myLoremIpsum.getWords(3, 6);
 
         myManifest.setLabel(new Label(labelText));
-        myJSON.put(JsonKeys.ID, AAAA).put(JsonKeys.TYPE, ResourceTypes.MANIFEST).set(JsonKeys.LABEL,
-                JSON.createObjectNode().set(NONE, JSON.createArrayNode().add(labelText)));
 
-        assertEquals(format(JSON.getWriter(JsonNode.class).writeValueAsString(myJSON)),
-                format(JSON.getWriter(Manifest.class).writeValueAsString(myManifest)));
+        assertEquals(expectedManifest(labelText), Json.parse(IIIFJsonb.standard().toJson(myManifest)));
     }
 
     /**
@@ -71,11 +63,8 @@ public class LabelTest extends AbstractTest {
     public void testSingleLabelObj() throws IOException {
         final String labelText = myLoremIpsum.getWords(3, 6);
 
-        myJSON.put(JsonKeys.ID, AAAA).put(JsonKeys.TYPE, ResourceTypes.MANIFEST).set(JsonKeys.LABEL,
-                JSON.createObjectNode().set(NONE, JSON.createArrayNode().add(labelText)));
-
-        assertEquals(JSON.getWriter(JsonNode.class).writeValueAsString(myJSON),
-                JSON.getWriter(Manifest.class).writeValueAsString(myManifest.setLabel(new Label(labelText))));
+        assertEquals(expectedManifest(labelText),
+                Json.parse(IIIFJsonb.standard().toJson(myManifest.setLabel(new Label(labelText)))));
     }
 
     /**
@@ -89,5 +78,17 @@ public class LabelTest extends AbstractTest {
         label.getFirstValue().ifPresentOrElse(value -> assertEquals(labelText, value), () -> {
             throw new AssertionError(LOGGER.getMessage(MessageCodes.JPA_161, Label.class.getSimpleName()));
         });
+    }
+
+    /**
+     * Builds the JSON expected for the test manifest with the supplied label.
+     *
+     * @param aLabelText The text of the manifest's label
+     * @return The expected manifest JSON
+     */
+    private static JsonValue expectedManifest(final String aLabelText) {
+        return Json.object().add(JsonKeys.CONTEXT, "http://iiif.io/api/presentation/3/context.json")
+                .add(JsonKeys.ID, AAAA).add(JsonKeys.TYPE, ResourceTypes.MANIFEST)
+                .add(JsonKeys.LABEL, Json.object().add(NONE, Json.array(aLabelText)));
     }
 }
