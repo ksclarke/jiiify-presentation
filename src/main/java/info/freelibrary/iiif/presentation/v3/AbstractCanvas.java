@@ -3,17 +3,7 @@ package info.freelibrary.iiif.presentation.v3;
 
 import static java.util.stream.Collectors.toCollection;
 
-import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.fasterxml.jackson.annotation.JsonSetter;
-import com.fasterxml.jackson.databind.JavaType;
-import com.fasterxml.jackson.databind.type.TypeFactory;
-import info.freelibrary.iiif.presentation.v3.annotation.AbstractCanvasAnnotation;
 import info.freelibrary.iiif.presentation.v3.annotation.PaintingAnnotation;
-import info.freelibrary.iiif.presentation.v3.annotation.Purpose;
 import info.freelibrary.iiif.presentation.v3.annotation.SupplementingAnnotation;
 import info.freelibrary.iiif.presentation.v3.annotation.WebAnnotation;
 import info.freelibrary.iiif.presentation.v3.content.ContentResource;
@@ -28,8 +18,6 @@ import info.freelibrary.iiif.presentation.v3.properties.behaviors.CanvasBehavior
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.InvalidBehaviorException;
 import info.freelibrary.iiif.presentation.v3.properties.selectors.MediaFragmentSelector;
 import info.freelibrary.iiif.presentation.v3.properties.selectors.SelectorOutOfBoundsException;
-import info.freelibrary.iiif.presentation.v3.utils.JSON;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
 import info.freelibrary.util.Constants;
 import info.freelibrary.util.Logger;
@@ -42,7 +30,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -54,9 +41,6 @@ import java.util.Optional;
  */
 @SuppressWarnings({ PMD.GOD_CLASS, PMD.EXCESSIVE_IMPORTS, PMD.CYCLOMATIC_COMPLEXITY, PMD.TOO_MANY_METHODS,
     PMD.COUPLING_BETWEEN_OBJECTS })
-@JsonPropertyOrder({ JsonKeys.ID, JsonKeys.TYPE, JsonKeys.LABEL, JsonKeys.HEIGHT, JsonKeys.WIDTH, JsonKeys.DURATION,
-    JsonKeys.THUMBNAIL, JsonKeys.PLACEHOLDER_CANVAS, JsonKeys.ACCOMPANYING_CANVAS, JsonKeys.METADATA, JsonKeys.ITEMS,
-    JsonKeys.ANNOTATIONS })
 public abstract class AbstractCanvas<T extends AbstractCanvas<T>> extends NavigableResource<T> {
 
     /** The abstract canvas' logger. */
@@ -205,8 +189,6 @@ public abstract class AbstractCanvas<T extends AbstractCanvas<T>> extends Naviga
      *
      * @return The duration of the canvas
      */
-    @JsonGetter(JsonKeys.DURATION)
-    @JsonInclude(Include.NON_DEFAULT)
     public float getDuration() {
         return myDuration;
     }
@@ -217,7 +199,6 @@ public abstract class AbstractCanvas<T extends AbstractCanvas<T>> extends Naviga
      * @param aDuration A canvas duration
      * @return The canvas
      */
-    @JsonSetter(JsonKeys.DURATION)
     @SuppressWarnings({ JDK.UNCHECKED })
     public T setDuration(final Number aDuration) {
         myDuration = convertToFinitePositiveFloat(aDuration);
@@ -229,22 +210,8 @@ public abstract class AbstractCanvas<T extends AbstractCanvas<T>> extends Naviga
      *
      * @return The height of the canvas
      */
-    @JsonGetter(JsonKeys.HEIGHT)
-    @JsonInclude(Include.NON_DEFAULT)
     public int getHeight() {
         return myHeight;
-    }
-
-    /**
-     * Sets the height of the canvas.
-     *
-     * @param aHeight The desired height of the canvas
-     * @return The canvas
-     */
-    @JsonSetter(JsonKeys.HEIGHT)
-    private AbstractCanvas<T> setHeight(final int aHeight) {
-        myHeight = aHeight;
-        return this;
     }
 
     /**
@@ -252,7 +219,6 @@ public abstract class AbstractCanvas<T extends AbstractCanvas<T>> extends Naviga
      *
      * @return An optional minter
      */
-    @JsonIgnore
     public Optional<Minter> getMinter() {
         return Optional.ofNullable(myMinter);
     }
@@ -263,7 +229,6 @@ public abstract class AbstractCanvas<T extends AbstractCanvas<T>> extends Naviga
      * @param aMinter An ID minter
      * @return This canvas
      */
-    @JsonIgnore
     @SuppressWarnings({ JDK.UNCHECKED })
     public T setMinter(final Minter aMinter) {
         myMinter = Objects.requireNonNull(aMinter);
@@ -275,8 +240,6 @@ public abstract class AbstractCanvas<T extends AbstractCanvas<T>> extends Naviga
      *
      * @return The canvas' annotation pages for painting annotations
      */
-    @JsonGetter(JsonKeys.ITEMS)
-    @JsonInclude(Include.NON_EMPTY)
     public List<AnnotationPage<PaintingAnnotation>> getPaintingPages() {
         if (myPaintingPageList == null) {
             myPaintingPageList = new ArrayList<>();
@@ -292,7 +255,6 @@ public abstract class AbstractCanvas<T extends AbstractCanvas<T>> extends Naviga
      * @return The canvas
      */
     @SafeVarargs
-    @JsonIgnore
     @SuppressWarnings({ JDK.UNCHECKED })
     public final T setPaintingPages(final AnnotationPage<PaintingAnnotation>... aPageArray) {
         if (myPaintingPageList != null) {
@@ -309,7 +271,6 @@ public abstract class AbstractCanvas<T extends AbstractCanvas<T>> extends Naviga
      * @param aPageList A list of painting pages
      * @return The canvas
      */
-    @JsonSetter(JsonKeys.ITEMS)
     @SuppressWarnings({ JDK.UNCHECKED })
     public T setPaintingPages(final List<AnnotationPage<PaintingAnnotation>> aPageList) {
         if (myPaintingPageList != null) {
@@ -325,7 +286,6 @@ public abstract class AbstractCanvas<T extends AbstractCanvas<T>> extends Naviga
      *
      * @return The canvas' non-painting annotation pages
      */
-    @JsonIgnore
     public List<AnnotationPage<SupplementingAnnotation>> getSupplementingPages() {
         if (mySupplementingPageList == null) {
             mySupplementingPageList = new ArrayList<>();
@@ -341,7 +301,6 @@ public abstract class AbstractCanvas<T extends AbstractCanvas<T>> extends Naviga
      * @return The canvas
      */
     @SafeVarargs
-    @JsonIgnore
     @SuppressWarnings({ JDK.UNCHECKED })
     public final T setSupplementingPages(final AnnotationPage<SupplementingAnnotation>... aPageArray) {
         if (mySupplementingPageList != null) {
@@ -358,7 +317,6 @@ public abstract class AbstractCanvas<T extends AbstractCanvas<T>> extends Naviga
      * @param aPageList A list of supplementing pages
      * @return The canvas
      */
-    @JsonIgnore
     @SuppressWarnings({ JDK.UNCHECKED })
     public T setSupplementingPages(final List<AnnotationPage<SupplementingAnnotation>> aPageList) {
         if (mySupplementingPageList != null) {
@@ -374,7 +332,6 @@ public abstract class AbstractCanvas<T extends AbstractCanvas<T>> extends Naviga
      *
      * @return The canvas' non-painting annotation pages
      */
-    @JsonIgnore
     public List<AnnotationPage<WebAnnotation>> getWebAnnotations() {
         if (myWebAnnotations == null) {
             myWebAnnotations = new ArrayList<>();
@@ -389,7 +346,6 @@ public abstract class AbstractCanvas<T extends AbstractCanvas<T>> extends Naviga
      * @param aAnnotationArray An array of annotation pages
      * @return The canvas
      */
-    @JsonIgnore
     @SafeVarargs
     public final T setWebAnnotations(final AnnotationPage<WebAnnotation>... aAnnotationArray) {
         return setWebAnnotations(Arrays.asList(aAnnotationArray));
@@ -401,7 +357,6 @@ public abstract class AbstractCanvas<T extends AbstractCanvas<T>> extends Naviga
      * @param aAnnotationList A list of annotation pages
      * @return The canvas
      */
-    @JsonIgnore
     @SuppressWarnings({ JDK.UNCHECKED })
     public T setWebAnnotations(final List<AnnotationPage<WebAnnotation>> aAnnotationList) {
         final List<AnnotationPage<WebAnnotation>> annotations = getWebAnnotations();
@@ -418,22 +373,8 @@ public abstract class AbstractCanvas<T extends AbstractCanvas<T>> extends Naviga
      *
      * @return The width of the canvas
      */
-    @JsonGetter(JsonKeys.WIDTH)
-    @JsonInclude(Include.NON_DEFAULT)
     public int getWidth() {
         return myWidth;
-    }
-
-    /**
-     * Sets the width of the canvas.
-     *
-     * @param aWidth The desired width of the canvas
-     * @return The canvas
-     */
-    @JsonSetter(JsonKeys.WIDTH)
-    private AbstractCanvas<T> setWidth(final int aWidth) {
-        myWidth = aWidth;
-        return this;
     }
 
     @Override
@@ -449,7 +390,6 @@ public abstract class AbstractCanvas<T extends AbstractCanvas<T>> extends Naviga
      * @return The canvas
      */
     @Override
-    @JsonIgnore
     public T setBehaviors(final Behavior... aBehaviorArray) {
         return setBehaviors(new BehaviorList(CanvasBehavior.class, aBehaviorArray));
     }
@@ -462,7 +402,6 @@ public abstract class AbstractCanvas<T extends AbstractCanvas<T>> extends Naviga
      * @throws InvalidBehaviorException If the supplied behaviors are not valid for a canvas resource
      */
     @Override
-    @JsonIgnore
     public T setBehaviors(final List<Behavior> aBehaviorList) {
         final T canvas;
 
@@ -484,7 +423,6 @@ public abstract class AbstractCanvas<T extends AbstractCanvas<T>> extends Naviga
      * @return The canvas
      * @throws IllegalArgumentException If the supplied width or height isn't valid
      */
-    @JsonIgnore
     @SuppressWarnings({ JDK.UNCHECKED })
     public T setWidthHeight(final int aWidth, final int aHeight) {
         if (aWidth <= 0 || aHeight <= 0) {
@@ -787,53 +725,6 @@ public abstract class AbstractCanvas<T extends AbstractCanvas<T>> extends Naviga
     }
 
     /**
-     * A method used by Jackson for serialization.
-     *
-     * @return A list of annotation pages
-     */
-    @JsonGetter(JsonKeys.ANNOTATIONS)
-    private List<AnnotationPage<?>> getAnnotations() {
-        final List<AnnotationPage<?>> annotations = new ArrayList<>();
-
-        annotations.addAll(getSupplementingPages());
-        annotations.addAll(getWebAnnotations());
-
-        return annotations;
-    }
-
-    /**
-     * A method used by Jackson for deserialization.
-     *
-     * @param aObject A object used by Jackson to deserialize
-     * @return This canvas
-     */
-    @SuppressWarnings(JDK.UNCHECKED)
-    @JsonSetter(JsonKeys.ANNOTATIONS)
-    private <A extends Annotation<A>> AbstractCanvas<T> setAnnotations(final Object aObject) {
-        final List<AnnotationPage<SupplementingAnnotation>> supplementingPages = getSupplementingPages();
-        final List<AnnotationPage<WebAnnotation>> otherAnnotations = getWebAnnotations();
-        final List<AnnotationPage<A>> annotationList = getDeserializedPageList(aObject);
-
-        supplementingPages.clear();
-        otherAnnotations.clear();
-
-        annotationList.forEach(page -> {
-            // Check all the annotations on the page to make sure they are all supplementing annotations
-            final List<A> annotations = page.getAnnotations();
-            final boolean supplementingAnnotations =
-                    annotations.stream().allMatch(SupplementingAnnotation.class::isInstance);
-
-            if (supplementingAnnotations) {
-                supplementingPages.add((AnnotationPage<SupplementingAnnotation>) page);
-            } else {
-                otherAnnotations.add((AnnotationPage<WebAnnotation>) page);
-            }
-        });
-
-        return this;
-    }
-
-    /**
      * Creates a temporary canvas for determining if a content resource can fit on a canvas fragment.
      *
      * @param aCanvasRegion A {@link MediaFragmentSelector} identifying a fragment of this canvas
@@ -915,78 +806,12 @@ public abstract class AbstractCanvas<T extends AbstractCanvas<T>> extends Naviga
     }
 
     /**
-     * Gets a AnnotationPage from a deserialized Jackson map.
-     *
-     * @param <A> An annotation type
-     * @param aAnnotationPageMap A map representing an AnnotationPage
-     * @return An AnnotationPage
-     */
-    @JsonIgnore
-    private <A extends Annotation<A>> AnnotationPage<A> getDeserializedPage(final Map<?, ?> aAnnotationPageMap) {
-        final List<?> items = (List<?>) aAnnotationPageMap.get(JsonKeys.ITEMS);
-        final TypeFactory typeFactory = JSON.getTypeFactory();
-        final JavaType javaType;
-
-        boolean supplementingAnnotations;
-
-        // If there are annotations, we can check whether they are supplementing or "other"
-        if (items == null) {
-            return JSON.convertValue(aAnnotationPageMap,
-                    typeFactory.constructParametricType(AnnotationPage.class, AbstractCanvasAnnotation.class));
-        }
-
-        supplementingAnnotations = true;
-
-        for (final Object item : items) {
-            final Map<?, ?> annotation = (Map<?, ?>) item;
-
-            if (annotation != null && !Purpose.SUPPLEMENTING.label().equals(annotation.get(JsonKeys.MOTIVATION))) {
-                supplementingAnnotations = false;
-            }
-        }
-
-        // Either supplementing annotation or mixed annotations (which may include supplementing annotations)
-        if (supplementingAnnotations) {
-            javaType = typeFactory.constructParametricType(AnnotationPage.class, SupplementingAnnotation.class);
-        } else {
-            javaType = typeFactory.constructParametricType(AnnotationPage.class, Annotation.class);
-        }
-
-        return JSON.convertValue(aAnnotationPageMap, javaType);
-    }
-
-    /**
-     * Gets a list of AnnotationPage(s) from a deserialized Jackson object (which should be a list).
-     *
-     * @param <A> An annotation type
-     * @param aObject An object Jackson has created while deserializing the incoming JSON
-     * @return A list of AnnotationPage(s)
-     */
-    @JsonIgnore
-    private <A extends Annotation<A>> List<AnnotationPage<A>> getDeserializedPageList(final Object aObject) {
-        final List<AnnotationPage<A>> pageList = new ArrayList<>();
-
-        // Incoming object should be a list of AnnotationPage(s)
-        if (aObject instanceof List) {
-            // Get each AnnotationPage object from the list and try to deserialize it
-            for (final Object pageListObject : (List<?>) aObject) {
-                if (pageListObject instanceof Map) {
-                    pageList.add(getDeserializedPage((Map<?, ?>) pageListObject));
-                } // Just ignore stuff we don't know about(?)
-            }
-        } // Just ignore stuff we don't know about(?)
-
-        return pageList;
-    }
-
-    /**
      * Gets the minter if it's been initialized and throws a {@code MintingException} if it has not been.
      *
      * @param aMessageCode A message code to use if the minter cannot be found
      * @return A minter if the canvas was initialized with a minter
      * @throws MintingException If the canvas' minter has not been initialized
      */
-    @JsonIgnore
     private Minter getMinter(final String aMessageCode) {
         if (myMinter == null) {
             throw new MintingException(aMessageCode);

@@ -1,13 +1,7 @@
 
 package info.freelibrary.iiif.presentation.v3.services;
 
-import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.fasterxml.jackson.annotation.JsonSetter;
 import info.freelibrary.iiif.presentation.v3.Service;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
 import info.freelibrary.util.Logger;
 import info.freelibrary.util.LoggerFactory;
@@ -18,8 +12,6 @@ import java.util.Optional;
 /**
  * A version 1 authorization token service.
  */
-@JsonPropertyOrder({ JsonKeys.CONTEXT, JsonKeys.V2_ID, JsonKeys.V2_TYPE, JsonKeys.PROFILE })
-@JsonInclude(Include.NON_EMPTY)
 public class AuthTokenService1 extends AbstractService<AuthTokenService1> implements Service {
 
     /** The auth token service's logger. */
@@ -50,25 +42,21 @@ public class AuthTokenService1 extends AbstractService<AuthTokenService1> implem
     }
 
     @Override
-    @JsonGetter(JsonKeys.V2_ID)
     public Optional<String> getID() {
         return super.getID();
     }
 
     @Override
-    @JsonSetter(JsonKeys.V2_ID)
     public AuthTokenService1 setID(final String aID) {
         return super.setID(aID);
     }
 
     @Override
-    @JsonGetter(JsonKeys.V2_TYPE)
     public Optional<String> getType() {
         return Optional.of(AuthTokenService1.class.getSimpleName());
     }
 
     @Override
-    @JsonSetter(JsonKeys.V2_TYPE)
     public AuthTokenService1 setType(final String aType) {
         final String type = AuthTokenService1.class.getSimpleName();
 

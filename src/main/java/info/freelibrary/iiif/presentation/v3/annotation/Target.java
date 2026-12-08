@@ -1,8 +1,6 @@
 
 package info.freelibrary.iiif.presentation.v3.annotation;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import info.freelibrary.iiif.presentation.v3.CanvasResource;
 import info.freelibrary.iiif.presentation.v3.Manifest;
 import info.freelibrary.iiif.presentation.v3.Range;
@@ -11,8 +9,6 @@ import info.freelibrary.iiif.presentation.v3.ResourceTypes;
 import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.properties.PartOf;
 import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
-import info.freelibrary.iiif.presentation.v3.utils.json.AnnotationTargetDeserializer;
-import info.freelibrary.iiif.presentation.v3.utils.json.AnnotationTargetSerializer;
 import info.freelibrary.util.Logger;
 import info.freelibrary.util.LoggerFactory;
 
@@ -27,8 +23,6 @@ import java.util.stream.Collectors;
  * An annotation target. There are several types of extensions of this sealed class: {@code SpecificResource},
  * {@code ManifestTarget}, and {@code CanvasTarget}.
  */
-@JsonSerialize(using = AnnotationTargetSerializer.class)
-@JsonDeserialize(using = AnnotationTargetDeserializer.class)
 public sealed class Target permits SpecificResource {
 
     /**
@@ -162,6 +156,13 @@ public sealed class Target permits SpecificResource {
     }
 
     /**
+     * Creates a new target with no ID, for a copy or a subclass to fill in.
+     */
+    protected Target() {
+        super();
+    }
+
+    /**
      * Creates a copy of the supplied target.
      *
      * @param aTarget The target to copy
@@ -180,13 +181,6 @@ public sealed class Target permits SpecificResource {
         isSerializedAsObject = aTarget.isSerializedAsObject;
         myType = aTarget.myType;
         myID = aTarget.myID;
-    }
-
-    /**
-     * Creates a new target for the JSON deserializer.
-     */
-    protected Target() {
-        super();
     }
 
     /**

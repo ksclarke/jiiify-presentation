@@ -1,8 +1,6 @@
 
 package info.freelibrary.iiif.presentation.v3.properties;
 
-import com.fasterxml.jackson.annotation.JsonValue;
-
 import info.freelibrary.util.Labeled;
 
 import java.util.Optional;
@@ -52,7 +50,6 @@ public enum ViewingDirection implements Labeled {
      * @return A string representation of the ViewingDirection
      */
     @Override
-    @JsonValue
     public String toString() {
         return myValue;
     }

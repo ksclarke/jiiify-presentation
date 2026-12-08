@@ -3,13 +3,6 @@ package info.freelibrary.iiif.presentation.v3;
 
 import static java.util.stream.Collectors.toCollection;
 
-import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.fasterxml.jackson.annotation.JsonSetter;
-import com.fasterxml.jackson.annotation.JsonValue;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import info.freelibrary.iiif.presentation.v3.annotation.SpecificResource;
 import info.freelibrary.iiif.presentation.v3.id.Minter;
 import info.freelibrary.iiif.presentation.v3.properties.Behavior;
@@ -18,9 +11,7 @@ import info.freelibrary.iiif.presentation.v3.properties.Start;
 import info.freelibrary.iiif.presentation.v3.properties.ViewingDirection;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.BehaviorList;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.RangeBehavior;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
-import info.freelibrary.iiif.presentation.v3.utils.json.RangeItemDeserializer;
 import info.freelibrary.util.I18nRuntimeException;
 import info.freelibrary.util.ListUtils;
 import info.freelibrary.util.warnings.PMD;
@@ -123,13 +114,6 @@ public class Range extends NavigableResource<Range> {
     }
 
     /**
-     * A default constructor that allows Jackson to create a new range during deserialization.
-     */
-    private Range() {
-        super(ResourceTypes.RANGE, RangeBehavior.class);
-    }
-
-    /**
      * Creates a copy of this range.
      *
      * @return A copy of this range
@@ -165,8 +149,6 @@ public class Range extends NavigableResource<Range> {
      *
      * @return The accompanying canvas
      */
-    @JsonGetter(JsonKeys.ACCOMPANYING_CANVAS)
-    @JsonInclude(Include.NON_ABSENT)
     public Optional<AccompanyingCanvas> getAccompanyingCanvas() {
         return Optional.ofNullable(myAccompanyingCanvas);
     }
@@ -187,7 +169,6 @@ public class Range extends NavigableResource<Range> {
      *
      * @return A list of range items
      */
-    @JsonGetter(JsonKeys.ITEMS)
     public List<Item> getItems() {
         return myItems;
     }
@@ -197,8 +178,6 @@ public class Range extends NavigableResource<Range> {
      *
      * @return A placeholder canvas
      */
-    @JsonGetter(JsonKeys.PLACEHOLDER_CANVAS)
-    @JsonInclude(Include.NON_ABSENT)
     public Optional<PlaceholderCanvas> getPlaceholderCanvas() {
         return Optional.ofNullable(myPlaceholderCanvas);
     }
@@ -219,8 +198,6 @@ public class Range extends NavigableResource<Range> {
      *
      * @return The optional start
      */
-    @JsonGetter(JsonKeys.START)
-    @JsonInclude(Include.NON_ABSENT)
     public Optional<Start> getStart() {
         return Optional.ofNullable(myStart);
     }
@@ -241,8 +218,6 @@ public class Range extends NavigableResource<Range> {
      *
      * @return The annotation collection linked to this range
      */
-    @JsonGetter(JsonKeys.SUPPLEMENTARY)
-    @JsonInclude(Include.NON_ABSENT)
     public Optional<SupplementaryAnnotations> getSupplementaryAnnotations() {
         return Optional.ofNullable(mySupplementaryAnnotations);
     }
@@ -263,7 +238,6 @@ public class Range extends NavigableResource<Range> {
      *
      * @return The viewing direction
      */
-    @JsonGetter(JsonKeys.VIEWING_DIRECTION)
     public Optional<ViewingDirection> getViewingDirection() {
         return Optional.ofNullable(myViewingDirection);
     }
@@ -291,20 +265,17 @@ public class Range extends NavigableResource<Range> {
      * @param aCanvas An accompanying canvas
      * @return This range
      */
-    @JsonSetter(JsonKeys.ACCOMPANYING_CANVAS)
     public Range setAccompanyingCanvas(final AccompanyingCanvas aCanvas) {
         myAccompanyingCanvas = aCanvas;
         return this;
     }
 
     @Override
-    @JsonIgnore
     public Range setBehaviors(final Behavior... aBehaviorArray) {
         return setBehaviors(new BehaviorList(RangeBehavior.class, aBehaviorArray));
     }
 
     @Override
-    @JsonIgnore
     public Range setBehaviors(final List<Behavior> aBehaviorList) {
         final Range range;
 
@@ -324,7 +295,6 @@ public class Range extends NavigableResource<Range> {
      * @param aItemList A list of items
      * @return This range
      */
-    @JsonSetter(JsonKeys.ITEMS)
     public Range setItems(final List<Item> aItemList) {
         myItems.clear();
         myItems.addAll(aItemList);
@@ -337,7 +307,6 @@ public class Range extends NavigableResource<Range> {
      * @param aCanvas A placeholder canvas
      * @return This range
      */
-    @JsonSetter(JsonKeys.PLACEHOLDER_CANVAS)
     public Range setPlaceholderCanvas(final PlaceholderCanvas aCanvas) {
         myPlaceholderCanvas = aCanvas;
         return this;
@@ -349,7 +318,6 @@ public class Range extends NavigableResource<Range> {
      * @param aStart A start
      * @return The range
      */
-    @JsonSetter(JsonKeys.START)
     public Range setStart(final Start aStart) {
         myStart = aStart;
         return this;
@@ -361,7 +329,6 @@ public class Range extends NavigableResource<Range> {
      * @param aAnnotationsCollection An annotation collection that supplements the range
      * @return The range
      */
-    @JsonSetter(JsonKeys.SUPPLEMENTARY)
     public Range setSupplementaryAnnotations(final SupplementaryAnnotations aAnnotationsCollection) {
         mySupplementaryAnnotations = Objects.requireNonNull(aAnnotationsCollection);
         return this;
@@ -373,7 +340,6 @@ public class Range extends NavigableResource<Range> {
      * @param aViewingDirection A viewing direction
      * @return The range
      */
-    @JsonSetter(JsonKeys.VIEWING_DIRECTION)
     public Range setViewingDirection(final ViewingDirection aViewingDirection) {
         myViewingDirection = aViewingDirection;
         return this;
@@ -383,7 +349,6 @@ public class Range extends NavigableResource<Range> {
      * A wrapper for the types of resources that can be put into a range's items: {@link Canvas}, {@link Range}, and
      * {@link SpecificResource}.
      */
-    @JsonDeserialize(using = RangeItemDeserializer.class)
     public static class Item {
 
         /**
@@ -479,7 +444,6 @@ public class Range extends NavigableResource<Range> {
          * @return A resource ID
          * @throws I18nRuntimeException If the range item does not have a canvas, range, or specific resource
          */
-        @JsonIgnore
         public String getID() {
             if (mySpecificResource != null) {
                 return mySpecificResource.getID();
@@ -502,7 +466,6 @@ public class Range extends NavigableResource<Range> {
          * @return The item's resource
          * @throws I18nRuntimeException If the range does not contain a range, canvas, or specific resource.
          */
-        @JsonValue
         public Object getResource() {
             if (mySpecificResource != null) {
                 return mySpecificResource;
@@ -525,7 +488,6 @@ public class Range extends NavigableResource<Range> {
          * @return The resource type
          * @throws I18nRuntimeException If the range does not contain a range, canvas, or specific resource.
          */
-        @JsonIgnore
         public String getType() {
             final Optional<String> type;
 

@@ -1,7 +1,6 @@
 
 package info.freelibrary.iiif.presentation.v3.properties.behaviors;
 
-import com.fasterxml.jackson.annotation.JsonValue;
 import info.freelibrary.iiif.presentation.v3.Resource;
 import info.freelibrary.iiif.presentation.v3.properties.Behavior;
 
@@ -43,7 +42,6 @@ public enum ResourceBehavior implements Behavior {
      * @return A string representation of the resource behavior
      */
     @Override
-    @JsonValue
     public String toString() {
         return myLabel;
     }

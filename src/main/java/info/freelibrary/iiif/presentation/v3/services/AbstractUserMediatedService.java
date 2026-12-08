@@ -1,32 +1,23 @@
 
 package info.freelibrary.iiif.presentation.v3.services;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.util.warnings.JDK;
 
 /**
  * A user mediated type of cookie service.
  */
-@JsonInclude(Include.NON_NULL)
 abstract class AbstractUserMediatedService<T extends AbstractUserMediatedService<T>> extends AbstractCookieService<T> {
 
     /** The label used for confirming the service. */
-    @JsonProperty(JsonKeys.CONFIRM_LABEL)
     private String myConfirmLabel;
 
     /** The service's description. */
-    @JsonProperty(JsonKeys.DESCRIPTION)
     private String myDescription;
 
     /** The header for the service's description. */
-    @JsonProperty(JsonKeys.HEADER)
     private String myHeader;
 
     /** The label for this service. */
-    @JsonProperty(JsonKeys.LABEL)
     private String myLabel;
 
     /**

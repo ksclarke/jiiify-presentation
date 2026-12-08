@@ -3,25 +3,12 @@ package info.freelibrary.iiif.presentation.v3.content;
 
 import static info.freelibrary.util.Constants.*;
 
-import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.fasterxml.jackson.annotation.JsonSetter;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import info.freelibrary.iiif.presentation.v3.AbstractResource;
 import info.freelibrary.iiif.presentation.v3.AnnotationPage;
 import info.freelibrary.iiif.presentation.v3.annotation.WebAnnotation;
 import info.freelibrary.iiif.presentation.v3.properties.Behavior;
 import info.freelibrary.iiif.presentation.v3.properties.Localized;
 import info.freelibrary.iiif.presentation.v3.properties.MediaType;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
-import info.freelibrary.iiif.presentation.v3.utils.json.MediaTypeDeserializer;
-import info.freelibrary.iiif.presentation.v3.utils.json.MediaTypeKeySerializer;
-import info.freelibrary.iiif.presentation.v3.utils.json.MediaTypeSerializer;
 import info.freelibrary.util.ListUtils;
 import info.freelibrary.util.warnings.JDK;
 
@@ -36,8 +23,6 @@ import java.util.Optional;
  *
  * @param <T> The concrete content resource type
  */
-@JsonInclude(Include.NON_EMPTY)
-@JsonPropertyOrder({ JsonKeys.ID, JsonKeys.TYPE, JsonKeys.FORMAT, JsonKeys.LANGUAGE })
 public abstract class AbstractContentResource<T extends AbstractContentResource<T>> extends AbstractResource<T>
         implements ContentResource<T>, Localized<T> {
 
@@ -101,7 +86,6 @@ public abstract class AbstractContentResource<T extends AbstractContentResource<
      *
      * @return The content resource's annotations
      */
-    @JsonGetter(JsonKeys.ANNOTATIONS)
     public List<AnnotationPage<WebAnnotation>> getAnnotations() {
         if (myAnnotations == null) {
             myAnnotations = new ArrayList<>();
@@ -115,7 +99,6 @@ public abstract class AbstractContentResource<T extends AbstractContentResource<
      *
      * @return The media type format of the content resource
      */
-    @JsonSerialize(contentUsing = MediaTypeSerializer.class, keyUsing = MediaTypeKeySerializer.class)
     @Override
     public Optional<MediaType> getFormat() {
         return Optional.ofNullable(myFormat);
@@ -127,7 +110,6 @@ public abstract class AbstractContentResource<T extends AbstractContentResource<
      * @return A list of languages
      */
     @Override
-    @JsonIgnore
     public List<String> getLanguages() {
         if (myLanguages == null) {
             myLanguages = new ArrayList<>();
@@ -147,7 +129,6 @@ public abstract class AbstractContentResource<T extends AbstractContentResource<
      * @param aAnnotationArray An array of annotation pages
      * @return The content resource
      */
-    @JsonIgnore
     @SafeVarargs
     public final T setAnnotations(final AnnotationPage<WebAnnotation>... aAnnotationArray) {
         return setAnnotations(Arrays.asList(aAnnotationArray));
@@ -160,7 +141,6 @@ public abstract class AbstractContentResource<T extends AbstractContentResource<
      * @return The content resource
      */
     @SuppressWarnings({ JDK.UNCHECKED })
-    @JsonSetter(JsonKeys.ANNOTATIONS)
     public T setAnnotations(final List<AnnotationPage<WebAnnotation>> aAnnotationList) {
         final List<AnnotationPage<WebAnnotation>> annotations = getAnnotations();
 
@@ -188,43 +168,11 @@ public abstract class AbstractContentResource<T extends AbstractContentResource<
      * @param aMediaType A media type
      * @return This content resource
      */
-    @JsonProperty(JsonKeys.FORMAT)
-    @JsonDeserialize(using = MediaTypeDeserializer.class)
     @Override
     @SuppressWarnings({ JDK.UNCHECKED })
     public T setFormat(final MediaType aMediaType) {
         myFormat = Objects.requireNonNull(aMediaType);
         return (T) this;
-    }
-
-    /**
-     * Used by Jackson's serialization processes.
-     *
-     * @return A form of language ready to be serialized
-     */
-    @JsonGetter(JsonKeys.LANGUAGE)
-    private Object getLanguage() {
-        final List<String> languages = getLanguages();
-        return languages.size() == SINGLE_INSTANCE ? languages.getFirst() : languages;
-    }
-
-    /**
-     * Used by Jackson's deserialization processes.
-     *
-     * @param aObject An object to be deserialized
-     * @return This resource
-     */
-    @JsonSetter(JsonKeys.LANGUAGE)
-    private AbstractContentResource<T> setLanguage(final Object aObject) {
-        if (aObject instanceof final String language) {
-            return setLanguages(language);
-        }
-
-        if (aObject instanceof final String[] languages) {
-            return setLanguages(languages);
-        }
-
-        return this;
     }
 
 }

@@ -1,8 +1,6 @@
 
 package info.freelibrary.iiif.presentation.v3.properties;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import info.freelibrary.iiif.presentation.v3.ResourceTypes;
 
 import java.util.Optional;
@@ -24,13 +22,6 @@ public class SeeAlso extends AbstractLinkProperty<SeeAlso> {
      */
     public SeeAlso(final String aID, final String aType) {
         super(aID, aType);
-    }
-
-    /**
-     * Constructs the see also reference for Jackson's deserialization process.
-     */
-    private SeeAlso() {
-        super();
     }
 
     /**
@@ -56,7 +47,6 @@ public class SeeAlso extends AbstractLinkProperty<SeeAlso> {
      *
      * @return An optional descriptive label
      */
-    @JsonInclude(Include.NON_EMPTY)
     public Optional<Label> getLabel() {
         return Optional.ofNullable(myLabel);
     }

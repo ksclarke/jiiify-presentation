@@ -71,13 +71,6 @@ public class Property extends I18nProperty<Property> {
     }
 
     /**
-     * A private constructor just used by Jackson for its deserialization process.
-     */
-    private Property() {
-        super();
-    }
-
-    /**
      * Creates a copy of this property.
      *
      * @return A copy of this property

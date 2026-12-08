@@ -1,26 +1,19 @@
 
 package info.freelibrary.iiif.presentation.v3.annotation;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import info.freelibrary.iiif.presentation.v3.CanvasResource;
 import info.freelibrary.iiif.presentation.v3.Manifest;
 import info.freelibrary.iiif.presentation.v3.id.Minter;
 import info.freelibrary.iiif.presentation.v3.properties.selectors.MediaFragmentSelector;
 import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
-import info.freelibrary.iiif.presentation.v3.utils.json.WebAnnotationDeserializer;
-import info.freelibrary.iiif.presentation.v3.utils.json.WebAnnotationSerializer;
 import info.freelibrary.util.Logger;
 import info.freelibrary.util.LoggerFactory;
-import info.freelibrary.util.warnings.Eclipse;
 
 import java.util.List;
 
 /**
  * An annotation used to associate a comment with the target.
  */
-@JsonSerialize(using = WebAnnotationSerializer.class)
-@JsonDeserialize(using = WebAnnotationDeserializer.class)
 public class CommentingAnnotation extends WebAnnotation {
 
     /** The logger for commenting annotations. */
@@ -148,14 +141,6 @@ public class CommentingAnnotation extends WebAnnotation {
     public CommentingAnnotation(final String aID, final Target... aTargetArray) {
         super(aID, aTargetArray);
         setMotivation(Motivation.fromLabel(Purpose.COMMENTING));
-    }
-
-    /**
-     * Creates a commenting annotation. This is used by Jackson's deserialization processes.
-     */
-    @SuppressWarnings(Eclipse.UNUSED)
-    private CommentingAnnotation() {
-        super();
     }
 
     @Override

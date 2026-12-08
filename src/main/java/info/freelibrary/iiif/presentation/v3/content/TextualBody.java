@@ -3,25 +3,12 @@ package info.freelibrary.iiif.presentation.v3.content;
 
 import static info.freelibrary.util.Constants.*;
 
-import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.fasterxml.jackson.annotation.JsonSetter;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import info.freelibrary.iiif.presentation.v3.ResourceTypes;
 import info.freelibrary.iiif.presentation.v3.annotation.Purpose;
 import info.freelibrary.iiif.presentation.v3.id.SkolemIriFactory;
 import info.freelibrary.iiif.presentation.v3.id.UriUtils;
 import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.properties.MediaType;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
-import info.freelibrary.iiif.presentation.v3.utils.json.MediaTypeDeserializer;
-import info.freelibrary.iiif.presentation.v3.utils.json.MediaTypeKeySerializer;
-import info.freelibrary.iiif.presentation.v3.utils.json.MediaTypeSerializer;
-import info.freelibrary.util.warnings.PMD;
 
 import java.util.Locale;
 import java.util.Objects;
@@ -31,8 +18,6 @@ import java.util.Optional;
  * Text that can be embedded in the body of an annotation. This is different from {@code TextContent}, which is external
  * text referenced in an annotation's body.
  */
-@JsonPropertyOrder({ JsonKeys.ID, JsonKeys.TYPE, JsonKeys.VALUE, JsonKeys.LANGUAGE, JsonKeys.FORMAT })
-@JsonInclude(Include.NON_EMPTY)
 public class TextualBody implements ContentResource {
 
     /** The TextualBody uses serializable IDs. */
@@ -105,7 +90,6 @@ public class TextualBody implements ContentResource {
      * @return An optional media type form of format
      */
     @Override
-    @JsonSerialize(contentUsing = MediaTypeSerializer.class, keyUsing = MediaTypeKeySerializer.class)
     public Optional<MediaType> getFormat() {
         return Optional.ofNullable(myFormat);
     }
@@ -117,7 +101,6 @@ public class TextualBody implements ContentResource {
      * @return A serializable ID
      */
     @Override
-    @JsonGetter(JsonKeys.ID)
     public String getID() {
         return hasSerializableID && myID != null ? myID : EMPTY;
     }
@@ -127,7 +110,6 @@ public class TextualBody implements ContentResource {
      *
      * @return This TextualBody
      */
-    @JsonGetter(JsonKeys.LANGUAGE)
     public Optional<String> getLanguage() {
         return myLocale == null ? Optional.empty() : Optional.of(myLocale.toLanguageTag());
     }
@@ -137,13 +119,11 @@ public class TextualBody implements ContentResource {
      *
      * @return The purpose of the textual body
      */
-    @JsonGetter(JsonKeys.PURPOSE)
     public Optional<Purpose> getPurpose() {
         return Optional.ofNullable(myPurpose);
     }
 
     @Override
-    @JsonGetter(JsonKeys.TYPE)
     public Optional<String> getType() {
         return Optional.of(ResourceTypes.TEXTUAL_BODY);
     }
@@ -153,7 +133,6 @@ public class TextualBody implements ContentResource {
      *
      * @return The text value
      */
-    @JsonGetter(JsonKeys.VALUE)
     public String getValue() {
         return myValue;
     }
@@ -176,8 +155,6 @@ public class TextualBody implements ContentResource {
      * @return This TextualBody
      */
     @Override
-    @JsonProperty(JsonKeys.FORMAT)
-    @JsonDeserialize(using = MediaTypeDeserializer.class)
     public TextualBody setFormat(final MediaType aMediaType) {
         myFormat = Objects.requireNonNull(aMediaType);
         return this;
@@ -190,7 +167,6 @@ public class TextualBody implements ContentResource {
      * @return This TextualBody
      */
     @Override
-    @JsonSetter(JsonKeys.ID)
     public TextualBody setID(final String aID) {
         myID = UriUtils.checkID(aID, false);
         hasSerializableID = true;
@@ -203,7 +179,6 @@ public class TextualBody implements ContentResource {
      * @param aLangTag A ISO-639 language code
      * @return This TextualBody
      */
-    @JsonSetter(JsonKeys.LANGUAGE)
     public TextualBody setLanguage(final String aLangTag) {
         myLocale = Locale.forLanguageTag(aLangTag);
         return this;
@@ -215,7 +190,6 @@ public class TextualBody implements ContentResource {
      * @param aPurpose The purpose of the textual body
      * @return This textual body
      */
-    @JsonSetter(JsonKeys.PURPOSE)
     public TextualBody setPurpose(final Purpose aPurpose) {
         myPurpose = aPurpose;
         return this;
@@ -227,7 +201,6 @@ public class TextualBody implements ContentResource {
      * @param aValue A text value
      * @return This TextualBody
      */
-    @JsonSetter(JsonKeys.VALUE)
     public TextualBody setValue(final String aValue) {
         myValue = aValue;
         return this;
@@ -242,17 +215,5 @@ public class TextualBody implements ContentResource {
     @Override
     public String toString() {
         return IIIFJsonb.standard().toJsonPretty(this);
-    }
-
-    /**
-     * A no-op setter used by Jackson's deserialization process.
-     *
-     * @param aType A type for TextualBody
-     * @return This TextualBody
-     */
-    @JsonSetter(JsonKeys.TYPE)
-    @SuppressWarnings(PMD.UNUSED_FORMAL_PARAMETER) // This method is just used by Jackson's deserialization processes
-    private TextualBody setType(final String aType) {
-        return this;
     }
 }

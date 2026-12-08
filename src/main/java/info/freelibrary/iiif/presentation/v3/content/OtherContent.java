@@ -12,13 +12,10 @@ import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.JsonValue;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import info.freelibrary.iiif.presentation.v3.id.UriUtils;
 import info.freelibrary.iiif.presentation.v3.properties.MediaType;
 import info.freelibrary.iiif.presentation.v3.utils.JSON;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
-import info.freelibrary.iiif.presentation.v3.utils.json.MediaTypeKeySerializer;
-import info.freelibrary.iiif.presentation.v3.utils.json.MediaTypeSerializer;
 import info.freelibrary.util.warnings.PMD;
 
 import java.util.Map;
@@ -78,7 +75,6 @@ public class OtherContent implements ContentResource<OtherContent> {
 
     @Override
     @JsonInclude(Include.NON_EMPTY)
-    @JsonSerialize(contentUsing = MediaTypeSerializer.class, keyUsing = MediaTypeKeySerializer.class)
     public Optional<MediaType> getFormat() {
         return Optional.of(MediaType.APPLICATION_JSON);
     }

@@ -1,9 +1,6 @@
 
 package info.freelibrary.iiif.presentation.v3;
 
-import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import info.freelibrary.iiif.presentation.v3.annotation.PaintingAnnotation;
 import info.freelibrary.iiif.presentation.v3.annotation.SupplementingAnnotation;
 import info.freelibrary.iiif.presentation.v3.annotation.WebAnnotation;
@@ -20,7 +17,6 @@ import info.freelibrary.iiif.presentation.v3.properties.Rendering;
 import info.freelibrary.iiif.presentation.v3.properties.RequiredStatement;
 import info.freelibrary.iiif.presentation.v3.properties.SeeAlso;
 import info.freelibrary.iiif.presentation.v3.properties.Summary;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.util.warnings.PMD;
 import info.freelibrary.util.warnings.Sonar;
 
@@ -32,10 +28,8 @@ import java.util.Optional;
  * A wrapper for Canvas that helps supports the special serialization preference from the 0283-missing-image recipe.
  *
  * <p>
- * This is required because we don't handle serialization ourselves, but rely on Jackson's JsonInclude annotations to
- * define how serialization should happen, and a canvas is a canvas, regardless of whether it's in a range or not. This
- * may change at some point in the future, at which point this wrapper would no longer be needed. This class is package
- * specific because it's intended for internal purposes only.
+ * This was added when serialization relied on Jackson's annotations, which treat a canvas the same way whether or not
+ * it's in a range. This class is package specific because it's intended for internal purposes only.
  * </p>
  *
  * <p>
@@ -159,8 +153,7 @@ class RangeCanvas extends Canvas {
     }
 
     @Override
-    @JsonGetter(JsonKeys.ITEMS)
-    @JsonInclude(Include.NON_EMPTY) // This serialization method is why this wrapper class was created
+    // This serialization method is why this wrapper class was created
     public List<AnnotationPage<PaintingAnnotation>> getPaintingPages() {
         return mySourceCanvas.getPaintingPages();
     }

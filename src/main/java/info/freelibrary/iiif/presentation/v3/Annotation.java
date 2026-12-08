@@ -1,14 +1,11 @@
 
 package info.freelibrary.iiif.presentation.v3;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import info.freelibrary.iiif.presentation.v3.annotation.Motivation;
 import info.freelibrary.iiif.presentation.v3.annotation.Target;
 import info.freelibrary.iiif.presentation.v3.content.ContentResource;
 import info.freelibrary.iiif.presentation.v3.properties.Label;
 import info.freelibrary.iiif.presentation.v3.properties.TimeMode;
-import info.freelibrary.iiif.presentation.v3.utils.json.AnnotationDeserializer;
 
 import java.util.List;
 import java.util.Optional;
@@ -18,7 +15,6 @@ import java.util.Optional;
  *
  * @param <A> A class that implements {@code Annotation}
  */
-@JsonDeserialize(using = AnnotationDeserializer.class)
 public interface Annotation<A extends Annotation<A>> {
 
     /**
@@ -76,7 +72,6 @@ public interface Annotation<A extends Annotation<A>> {
      * @param aResourceArray An array of resources
      * @return This annotation
      */
-    @JsonIgnore
     A setBody(ContentResource<?>... aResourceArray);
 
     /**
@@ -133,7 +128,6 @@ public interface Annotation<A extends Annotation<A>> {
      * @param aTargetArray An array of targets
      * @return This annotation
      */
-    @JsonIgnore
     A setTargets(Target... aTargetArray);
 
     /**

@@ -1,7 +1,6 @@
 
 package info.freelibrary.iiif.presentation.v3.content;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import info.freelibrary.iiif.presentation.v3.ResourceTypes;
 import info.freelibrary.iiif.presentation.v3.annotation.PaintingAnnotation;
 import info.freelibrary.iiif.presentation.v3.annotation.SupplementingAnnotation;
@@ -43,27 +42,17 @@ public class CanvasContent extends AbstractContentResource<CanvasContent> {
         super.copyTo(aCanvasContent);
     }
 
-    /**
-     * Creates a canvas content resource for Jackson's deserialization processes.
-     */
-    private CanvasContent() {
-        super(ResourceTypes.CANVAS, ResourceBehavior.class);
-        // myFormat = MediaType.APPLICATION_JSON;
-    }
-
     @Override
     public CanvasContent copy() {
         return new CanvasContent(this);
     }
 
     @Override
-    @JsonIgnore
     public final CanvasContent setBehaviors(final Behavior... aBehaviorArray) {
         return setBehaviors(new BehaviorList(ResourceBehavior.class, aBehaviorArray));
     }
 
     @Override
-    @JsonIgnore
     public final CanvasContent setBehaviors(final List<Behavior> aBehaviorList) {
         final CanvasContent canvasContent;
 

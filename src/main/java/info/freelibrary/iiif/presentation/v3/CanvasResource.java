@@ -1,7 +1,6 @@
 
 package info.freelibrary.iiif.presentation.v3;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import info.freelibrary.iiif.presentation.v3.annotation.PaintingAnnotation;
 import info.freelibrary.iiif.presentation.v3.annotation.SupplementingAnnotation;
 import info.freelibrary.iiif.presentation.v3.annotation.WebAnnotation;
@@ -51,7 +50,6 @@ public interface CanvasResource<T extends CanvasResource<T>> extends Resource<T>
      *
      * @return An optional minter
      */
-    @JsonIgnore
     Optional<Minter> getMinter();
 
     /**
@@ -457,7 +455,6 @@ public interface CanvasResource<T extends CanvasResource<T>> extends Resource<T>
      * @param aMinter An ID minter
      * @return This canvas
      */
-    @JsonIgnore
     T setMinter(Minter aMinter);
 
     /**

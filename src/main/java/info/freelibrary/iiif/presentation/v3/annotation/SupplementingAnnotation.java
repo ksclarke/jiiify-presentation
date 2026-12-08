@@ -1,21 +1,14 @@
 
 package info.freelibrary.iiif.presentation.v3.annotation;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import info.freelibrary.iiif.presentation.v3.Annotation;
 import info.freelibrary.iiif.presentation.v3.CanvasResource;
 import info.freelibrary.iiif.presentation.v3.id.Minter;
 import info.freelibrary.iiif.presentation.v3.properties.TextGranularity;
 import info.freelibrary.iiif.presentation.v3.properties.selectors.MediaFragmentSelector;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
-import info.freelibrary.iiif.presentation.v3.utils.json.CanvasAnnotationDeserializer;
-import info.freelibrary.iiif.presentation.v3.utils.json.SupplementingAnnotationSerializer;
 import info.freelibrary.util.Logger;
 import info.freelibrary.util.LoggerFactory;
-import info.freelibrary.util.warnings.Eclipse;
 
 import java.util.List;
 import java.util.Objects;
@@ -24,8 +17,6 @@ import java.util.Optional;
 /**
  * An annotation used for associating supplementary content resources with a canvas resource.
  */
-@JsonSerialize(using = SupplementingAnnotationSerializer.class)
-@JsonDeserialize(using = CanvasAnnotationDeserializer.class)
 public class SupplementingAnnotation extends AbstractCanvasAnnotation<SupplementingAnnotation>
         implements Annotation<SupplementingAnnotation> {
 
@@ -36,7 +27,6 @@ public class SupplementingAnnotation extends AbstractCanvasAnnotation<Supplement
      * An optional text granularity, as specified by the <a href= "https://iiif.io/api/extension/text-granularity/">Text
      * Granularity Extension</a>.
      */
-    @JsonProperty(JsonKeys.TEXT_GRANULARITY)
     private TextGranularity myTextGranularity;
 
     /**
@@ -153,15 +143,6 @@ public class SupplementingAnnotation extends AbstractCanvasAnnotation<Supplement
         if (aSupplementingAnnotation.myTextGranularity != null) {
             myTextGranularity = aSupplementingAnnotation.myTextGranularity;
         }
-    }
-
-    /**
-     * Creates a supplementing annotation. This is used by Jackson's deserialization processes.
-     */
-    @SuppressWarnings(Eclipse.UNUSED)
-    private SupplementingAnnotation() {
-        super();
-        setMotivation(Motivation.fromLabel(Purpose.SUPPLEMENTING));
     }
 
     /**

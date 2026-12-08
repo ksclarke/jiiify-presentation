@@ -3,8 +3,6 @@ package info.freelibrary.iiif.presentation.v3.properties.selectors;
 
 import static info.freelibrary.util.Constants.SLASH;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
 import info.freelibrary.util.Logger;
 import info.freelibrary.util.LoggerFactory;
@@ -142,7 +140,6 @@ public class ImageApiSelector implements Selector {
      *
      * @return The image format
      */
-    @JsonInclude(Include.NON_ABSENT)
     public Optional<String> getFormat() {
         return Optional.ofNullable(myFormat);
     }
@@ -152,7 +149,6 @@ public class ImageApiSelector implements Selector {
      *
      * @return The requested image quality
      */
-    @JsonInclude(Include.NON_ABSENT)
     public Optional<String> getQuality() {
         return Optional.ofNullable(myQuality);
     }
@@ -162,7 +158,6 @@ public class ImageApiSelector implements Selector {
      *
      * @return The requested region
      */
-    @JsonInclude(Include.NON_ABSENT)
     public Optional<String> getRegion() {
         return Optional.ofNullable(myRegion);
     }
@@ -172,7 +167,6 @@ public class ImageApiSelector implements Selector {
      *
      * @return The requested rotation
      */
-    @JsonInclude(Include.NON_ABSENT)
     public Optional<String> getRotation() {
         return Optional.ofNullable(myRotation);
     }
@@ -182,7 +176,6 @@ public class ImageApiSelector implements Selector {
      *
      * @return The requested size
      */
-    @JsonInclude(Include.NON_ABSENT)
     public Optional<String> getSize() {
         return Optional.ofNullable(mySize);
     }

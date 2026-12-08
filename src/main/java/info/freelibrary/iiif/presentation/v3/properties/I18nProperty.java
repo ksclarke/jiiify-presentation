@@ -3,7 +3,6 @@ package info.freelibrary.iiif.presentation.v3.properties;
 
 import static info.freelibrary.util.Constants.*;
 
-import com.fasterxml.jackson.annotation.JsonValue;
 import info.freelibrary.util.warnings.JDK;
 
 import java.util.ArrayList;
@@ -178,7 +177,6 @@ class I18nProperty<T extends I18nProperty<T>> {
      *
      * @return The value(s) of the property
      */
-    @JsonValue
     protected Object toMap() {
         final Map<String, Object> map;
 

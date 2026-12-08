@@ -1,8 +1,6 @@
 
 package info.freelibrary.iiif.presentation.v3;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonSetter;
 import info.freelibrary.iiif.presentation.v3.content.ContentResource;
 import info.freelibrary.iiif.presentation.v3.content.ImageContent;
 import info.freelibrary.iiif.presentation.v3.properties.Behavior;
@@ -15,7 +13,6 @@ import info.freelibrary.iiif.presentation.v3.properties.Rendering;
 import info.freelibrary.iiif.presentation.v3.properties.RequiredStatement;
 import info.freelibrary.iiif.presentation.v3.properties.SeeAlso;
 import info.freelibrary.iiif.presentation.v3.properties.Summary;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 
 import java.util.List;
 import java.util.Optional;
@@ -244,7 +241,6 @@ public interface Resource<T extends Resource<T>> {
      * @param aProviderList A list of providers
      * @return The resource
      */
-    @JsonSetter(JsonKeys.PROVIDER)
     T setProviders(List<Provider> aProviderList);
 
     /**
@@ -253,7 +249,6 @@ public interface Resource<T extends Resource<T>> {
      * @param aProviderArray An array of providers
      * @return The resource
      */
-    @JsonIgnore
     T setProviders(Provider... aProviderArray);
 
     /**
@@ -262,7 +257,6 @@ public interface Resource<T extends Resource<T>> {
      * @param aRenderingList The renderings to set for this resource
      * @return The resource
      */
-    @JsonSetter(JsonKeys.RENDERING)
     T setRenderings(List<Rendering> aRenderingList);
 
     /**
@@ -271,7 +265,6 @@ public interface Resource<T extends Resource<T>> {
      * @param aRenderingArray The renderings to set for this resource
      * @return The resource
      */
-    @JsonIgnore
     T setRenderings(Rendering... aRenderingArray);
 
     /**

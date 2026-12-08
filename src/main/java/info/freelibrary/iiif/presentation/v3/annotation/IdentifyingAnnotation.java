@@ -1,8 +1,6 @@
 
 package info.freelibrary.iiif.presentation.v3.annotation;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import info.freelibrary.iiif.presentation.v3.CanvasResource;
 import info.freelibrary.iiif.presentation.v3.Manifest;
 import info.freelibrary.iiif.presentation.v3.content.ContentResource;
@@ -10,11 +8,8 @@ import info.freelibrary.iiif.presentation.v3.id.Minter;
 import info.freelibrary.iiif.presentation.v3.properties.Label;
 import info.freelibrary.iiif.presentation.v3.properties.selectors.MediaFragmentSelector;
 import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
-import info.freelibrary.iiif.presentation.v3.utils.json.WebAnnotationDeserializer;
-import info.freelibrary.iiif.presentation.v3.utils.json.WebAnnotationSerializer;
 import info.freelibrary.util.Logger;
 import info.freelibrary.util.LoggerFactory;
-import info.freelibrary.util.warnings.Eclipse;
 
 import java.net.URI;
 import java.util.List;
@@ -22,8 +17,6 @@ import java.util.List;
 /**
  * An annotation used to identify a target.
  */
-@JsonSerialize(using = WebAnnotationSerializer.class)
-@JsonDeserialize(using = WebAnnotationDeserializer.class)
 public class IdentifyingAnnotation extends WebAnnotation {
 
     /** The logger for identifying annotations. */
@@ -151,14 +144,6 @@ public class IdentifyingAnnotation extends WebAnnotation {
     public IdentifyingAnnotation(final String aID, final Target... aTargetArray) {
         super(aID, aTargetArray);
         setMotivation(Motivation.fromLabel(Purpose.IDENTIFYING));
-    }
-
-    /**
-     * Creates a identifying annotation. This is used by Jackson's deserialization processes.
-     */
-    @SuppressWarnings(Eclipse.UNUSED)
-    private IdentifyingAnnotation() {
-        super();
     }
 
     @Override

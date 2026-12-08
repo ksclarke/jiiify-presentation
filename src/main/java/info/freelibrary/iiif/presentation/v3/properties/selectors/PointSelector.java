@@ -1,11 +1,6 @@
 
 package info.freelibrary.iiif.presentation.v3.properties.selectors;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.fasterxml.jackson.annotation.JsonProperty;
-
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.concurrent.TimeUnit;
@@ -13,7 +8,6 @@ import java.util.concurrent.TimeUnit;
 /**
  * A selector that selects an individual point in a target resource.
  */
-@JsonInclude(Include.NON_NULL)
 public class PointSelector implements Selector {
 
     /**
@@ -113,13 +107,6 @@ public class PointSelector implements Selector {
     }
 
     /**
-     * A PointSelector constructor for use by the SelectorDeserializer.
-     */
-    PointSelector() {
-        // This is intentionally empty
-    }
-
-    /**
      * Creates a copy of this point selector.
      *
      * @return A copy of this point selector
@@ -134,8 +121,6 @@ public class PointSelector implements Selector {
      *
      * @return The number of seconds since the start of the resource
      */
-    @JsonProperty(T_COORDINATE)
-    @JsonInclude(Include.NON_ABSENT)
     public Optional<Float> getSeconds() {
         return myT;
     }
@@ -145,7 +130,6 @@ public class PointSelector implements Selector {
      *
      * @return The X coordinate
      */
-    @JsonInclude(Include.NON_ABSENT)
     public OptionalInt getX() {
         return myX;
     }
@@ -155,7 +139,6 @@ public class PointSelector implements Selector {
      *
      * @return The Y coordinate
      */
-    @JsonInclude(Include.NON_ABSENT)
     public OptionalInt getY() {
         return myY;
     }
@@ -166,7 +149,6 @@ public class PointSelector implements Selector {
      * @param aMinutesCount A number of minutes since the start of the resource
      * @return This point selector
      */
-    @JsonIgnore
     public final PointSelector setMinutes(final long aMinutesCount) {
         myT = Optional.of((float) TimeUnit.MINUTES.toSeconds(aMinutesCount));
         return this;
@@ -178,7 +160,6 @@ public class PointSelector implements Selector {
      * @param aSecondsCount A number of seconds since the start of the resource
      * @return This point selector
      */
-    @JsonProperty(T_COORDINATE)
     public final PointSelector setSeconds(final Number aSecondsCount) {
         myT = Optional.of(aSecondsCount.floatValue());
         return this;

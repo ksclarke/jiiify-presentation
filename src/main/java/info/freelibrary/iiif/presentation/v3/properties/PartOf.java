@@ -1,13 +1,9 @@
 
 package info.freelibrary.iiif.presentation.v3.properties;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import info.freelibrary.iiif.presentation.v3.Resource;
 import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
-import info.freelibrary.iiif.presentation.v3.utils.json.PartOfDeserializer;
-import info.freelibrary.iiif.presentation.v3.utils.json.PartOfSerializer;
 import info.freelibrary.util.Logger;
 import info.freelibrary.util.LoggerFactory;
 import info.freelibrary.util.warnings.JDK;
@@ -22,8 +18,6 @@ import java.util.Optional;
  * further relevant information. Similarly, a Manifest can reference a containing Collection using <code>partOf</code>
  * to aid in navigation.
  */
-@JsonSerialize(using = PartOfSerializer.class)
-@JsonDeserialize(using = PartOfDeserializer.class)
 public class PartOf {
 
     /** The logger used by {@code PartOf}. */

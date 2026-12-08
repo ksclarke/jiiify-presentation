@@ -1,9 +1,6 @@
 
 package info.freelibrary.iiif.presentation.v3.properties.selectors;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
-
 import java.net.URI;
 
 /**
@@ -16,7 +13,6 @@ public interface FragmentSelector extends Selector {
      *
      * @return The standard's URI
      */
-    @JsonProperty(JsonKeys.CONFORMS_TO)
     URI getConformsTo();
 
     @Override
@@ -30,7 +26,6 @@ public interface FragmentSelector extends Selector {
      * @return The value
      */
     @Override
-    @JsonProperty(JsonKeys.VALUE)
     String toString();
 
 }

@@ -5,13 +5,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonSetter;
-
 import info.freelibrary.util.Logger;
 import info.freelibrary.util.LoggerFactory;
-import info.freelibrary.util.warnings.Eclipse;
 
 import info.freelibrary.iiif.presentation.v3.id.UriUtils;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
@@ -42,19 +37,10 @@ public class NavPlace {
     }
 
     /**
-     * Helps Jackson constructs a NavPlace during deserialization.
-     */
-    @SuppressWarnings({ Eclipse.UNUSED })
-    private NavPlace() {
-        // This private constructor is for Jackson's deserialization purposes.
-    }
-
-    /**
      * Gets the navPlace's features.
      *
      * @return A list of features
      */
-    @JsonGetter(JsonKeys.FEATURES)
     public List<NavPlaceFeature> getFeatures() {
         if (myFeatures == null) {
             myFeatures = new ArrayList<>();
@@ -68,7 +54,6 @@ public class NavPlace {
      *
      * @return The navPlace ID
      */
-    @JsonGetter(JsonKeys.ID)
     public String getID() {
         return myID;
     }
@@ -78,7 +63,6 @@ public class NavPlace {
      *
      * @return The navPlace type
      */
-    @JsonGetter(JsonKeys.TYPE)
     public String getType() {
         return JsonKeys.FEATURE_COLLECTION;
     }
@@ -89,7 +73,6 @@ public class NavPlace {
      * @param aFeatureList A list of features to add
      * @return This NavPlace
      */
-    @JsonSetter(JsonKeys.FEATURES)
     public NavPlace setFeatures(final List<NavPlaceFeature> aFeatureList) {
         myFeatures = aFeatureList;
         return this;
@@ -101,7 +84,6 @@ public class NavPlace {
      * @param aFeatureArray An array of features to add
      * @return This NavPlace
      */
-    @JsonIgnore
     public NavPlace setFeatures(final NavPlaceFeature... aFeatureArray) {
         return setFeatures(Arrays.asList(aFeatureArray));
     }
@@ -113,21 +95,8 @@ public class NavPlace {
      *        identifier</a>
      * @return This navPlace
      */
-    @JsonSetter(JsonKeys.ID)
     public NavPlace setID(final String aID) {
         myID = UriUtils.checkID(aID, true);
         return this;
-    }
-
-    /**
-     * Sets the navPlace type.
-     *
-     * @param aType The navPlace type
-     */
-    @JsonSetter(JsonKeys.TYPE)
-    private void setType(final String aType) {
-        if (!JsonKeys.FEATURE_COLLECTION.equals(aType)) {
-            throw new IllegalArgumentException(LOGGER.getMessage(MessageCodes.JPA_140, aType));
-        }
     }
 }

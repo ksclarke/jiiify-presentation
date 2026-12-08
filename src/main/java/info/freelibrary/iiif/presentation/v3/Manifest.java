@@ -3,11 +3,6 @@ package info.freelibrary.iiif.presentation.v3;
 
 import static java.util.stream.Collectors.toCollection;
 
-import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.fasterxml.jackson.annotation.JsonSetter;
 import info.freelibrary.iiif.presentation.v3.annotation.WebAnnotation;
 import info.freelibrary.iiif.presentation.v3.properties.Behavior;
 import info.freelibrary.iiif.presentation.v3.properties.Label;
@@ -15,7 +10,6 @@ import info.freelibrary.iiif.presentation.v3.properties.Start;
 import info.freelibrary.iiif.presentation.v3.properties.ViewingDirection;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.BehaviorList;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.ManifestBehavior;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.util.ListUtils;
 import info.freelibrary.util.warnings.PMD;
 
@@ -102,14 +96,6 @@ public class Manifest extends NavigableResource<Manifest> {
         }
     }
 
-    /**
-     * A private constructor used for Jackson's deserialization processes.
-     */
-    private Manifest() {
-        super(ResourceTypes.MANIFEST, ManifestBehavior.class);
-        getContextList(); // Initializes the context list
-    }
-
     @Override
     public Manifest copy() {
         return new Manifest(this);
@@ -143,8 +129,6 @@ public class Manifest extends NavigableResource<Manifest> {
      *
      * @return The accompanying canvas
      */
-    @JsonGetter(JsonKeys.ACCOMPANYING_CANVAS)
-    @JsonInclude(Include.NON_ABSENT)
     public Optional<AccompanyingCanvas> getAccompanyingCanvas() {
         return Optional.ofNullable(myAccompanyingCanvas);
     }
@@ -154,7 +138,6 @@ public class Manifest extends NavigableResource<Manifest> {
      *
      * @return This manifest instance
      */
-    @JsonIgnore
     @SuppressWarnings(PMD.NULL_ASSIGNMENT)
     public Manifest clearAccompanyingCanvas() {
         myAccompanyingCanvas = null;
@@ -166,7 +149,6 @@ public class Manifest extends NavigableResource<Manifest> {
      *
      * @return This manifest's annotation pages
      */
-    @JsonGetter(JsonKeys.ANNOTATIONS)
     public List<AnnotationPage<WebAnnotation>> getAnnotations() {
         if (myAnnotations == null) {
             myAnnotations = new ArrayList<>();
@@ -180,7 +162,6 @@ public class Manifest extends NavigableResource<Manifest> {
      *
      * @return The manifest's canvases
      */
-    @JsonGetter(JsonKeys.ITEMS)
     public List<Canvas> getCanvases() {
         if (myCanvases == null) {
             myCanvases = new ArrayList<>();
@@ -194,8 +175,6 @@ public class Manifest extends NavigableResource<Manifest> {
      *
      * @return A placeholder canvas
      */
-    @JsonGetter(JsonKeys.PLACEHOLDER_CANVAS)
-    @JsonInclude(Include.NON_ABSENT)
     public Optional<PlaceholderCanvas> getPlaceholderCanvas() {
         return Optional.ofNullable(myPlaceholderCanvas);
     }
@@ -216,7 +195,6 @@ public class Manifest extends NavigableResource<Manifest> {
      *
      * @return The manifest's ranges
      */
-    @JsonGetter(JsonKeys.STRUCTURES)
     public List<Range> getRanges() {
         if (myRanges == null) {
             myRanges = new ArrayList<>();
@@ -230,7 +208,6 @@ public class Manifest extends NavigableResource<Manifest> {
      *
      * @return A list of services referenced by different parts of the manifest
      */
-    @JsonGetter(JsonKeys.SERVICES)
     public List<Service> getServiceDefinitions() {
         if (myServiceDefinitions == null) {
             myServiceDefinitions = new ArrayList<>();
@@ -244,8 +221,6 @@ public class Manifest extends NavigableResource<Manifest> {
      *
      * @return The optional start canvas
      */
-    @JsonGetter(JsonKeys.START)
-    @JsonInclude(Include.NON_ABSENT)
     public Optional<Start> getStart() {
         return Optional.ofNullable(myStart);
     }
@@ -266,7 +241,6 @@ public class Manifest extends NavigableResource<Manifest> {
      *
      * @return The viewing direction
      */
-    @JsonGetter(JsonKeys.VIEWING_DIRECTION)
     public Optional<ViewingDirection> getViewingDirection() {
         return Optional.ofNullable(myViewingDirection);
     }
@@ -294,7 +268,6 @@ public class Manifest extends NavigableResource<Manifest> {
      * @param aCanvas An accompanying canvas
      * @return This manifest
      */
-    @JsonSetter(JsonKeys.ACCOMPANYING_CANVAS)
     public Manifest setAccompanyingCanvas(final AccompanyingCanvas aCanvas) {
         myAccompanyingCanvas = aCanvas;
         return this;
@@ -307,7 +280,6 @@ public class Manifest extends NavigableResource<Manifest> {
      * @return This manifest
      */
     @SafeVarargs
-    @JsonIgnore
     public final Manifest setAnnotations(final AnnotationPage<WebAnnotation>... aPageArray) {
         final List<AnnotationPage<WebAnnotation>> annotations = getAnnotations();
 
@@ -323,7 +295,6 @@ public class Manifest extends NavigableResource<Manifest> {
      * @param aPageList A list of annotation pages
      * @return This manifest
      */
-    @JsonSetter(JsonKeys.ANNOTATIONS)
     public Manifest setAnnotations(final List<AnnotationPage<WebAnnotation>> aPageList) {
         final List<AnnotationPage<WebAnnotation>> annotations = getAnnotations();
 
@@ -335,13 +306,11 @@ public class Manifest extends NavigableResource<Manifest> {
     }
 
     @Override
-    @JsonIgnore
     public Manifest setBehaviors(final Behavior... aBehaviorArray) {
         return setBehaviors(new BehaviorList(ManifestBehavior.class, aBehaviorArray));
     }
 
     @Override
-    @JsonIgnore
     public Manifest setBehaviors(final List<Behavior> aBehaviorList) {
         final Manifest manifest;
 
@@ -361,7 +330,6 @@ public class Manifest extends NavigableResource<Manifest> {
      * @param aCanvasArray An array of canvases to set
      * @return The manifest
      */
-    @JsonGetter(JsonKeys.ITEMS)
     public Manifest setCanvases(final Canvas... aCanvasArray) {
         final List<Canvas> canvases = getCanvases();
 
@@ -377,7 +345,6 @@ public class Manifest extends NavigableResource<Manifest> {
      * @param aCanvasList A list of canvases to be set in the manifest
      * @return The manifest
      */
-    @JsonIgnore
     public Manifest setCanvases(final List<Canvas> aCanvasList) {
         final List<Canvas> canvases = getCanvases();
 
@@ -393,7 +360,6 @@ public class Manifest extends NavigableResource<Manifest> {
      * @param aCanvas A placeholder canvas
      * @return This manifest
      */
-    @JsonSetter(JsonKeys.PLACEHOLDER_CANVAS)
     public Manifest setPlaceholderCanvas(final PlaceholderCanvas aCanvas) {
         myPlaceholderCanvas = aCanvas;
         return this;
@@ -405,7 +371,6 @@ public class Manifest extends NavigableResource<Manifest> {
      * @param aRangeList A list of ranges to be set in the manifest
      * @return The manifest
      */
-    @JsonSetter(JsonKeys.STRUCTURES)
     public Manifest setRanges(final List<Range> aRangeList) {
         final List<Range> ranges = getRanges();
 
@@ -422,7 +387,6 @@ public class Manifest extends NavigableResource<Manifest> {
      * @param aRangeArray An array of ranges to set in the manifest
      * @return The manifest
      */
-    @JsonIgnore
     public Manifest setRanges(final Range... aRangeArray) {
         final List<Range> ranges = getRanges();
 
@@ -438,7 +402,6 @@ public class Manifest extends NavigableResource<Manifest> {
      * @param aServiceList A list of services
      * @return The manifest
      */
-    @JsonSetter(JsonKeys.SERVICES)
     public Manifest setServiceDefinitions(final List<Service> aServiceList) {
         final List<Service> serviceList = getServiceDefinitions();
 
@@ -455,7 +418,6 @@ public class Manifest extends NavigableResource<Manifest> {
      * @param aServiceArray An array of services
      * @return The manifest
      */
-    @JsonIgnore
     public final Manifest setServiceDefinitions(final Service... aServiceArray) {
         final List<Service> serviceList = getServiceDefinitions();
 
@@ -472,7 +434,6 @@ public class Manifest extends NavigableResource<Manifest> {
      * @param aStart A start
      * @return The manifest
      */
-    @JsonSetter(JsonKeys.START)
     public Manifest setStart(final Start aStart) {
         myStart = aStart;
         return this;
@@ -484,7 +445,6 @@ public class Manifest extends NavigableResource<Manifest> {
      * @param aViewingDirection A viewing direction
      * @return The manifest
      */
-    @JsonSetter(JsonKeys.VIEWING_DIRECTION)
     public Manifest setViewingDirection(final ViewingDirection aViewingDirection) {
         myViewingDirection = aViewingDirection;
         return this;

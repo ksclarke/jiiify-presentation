@@ -3,11 +3,7 @@ package info.freelibrary.iiif.presentation.v3.properties;
 
 import static java.util.stream.Collectors.toCollection;
 
-import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import info.freelibrary.iiif.presentation.v3.utils.I18nUtils;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
-import info.freelibrary.iiif.presentation.v3.utils.json.ValueDeserializer;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,7 +11,6 @@ import java.util.List;
 /**
  * A human-readable internationalized value.
  */
-@JsonDeserialize(using = ValueDeserializer.class)
 public class Value extends I18nProperty<Value> {
 
     /**
@@ -84,7 +79,6 @@ public class Value extends I18nProperty<Value> {
     }
 
     @Override
-    @JsonGetter(JsonKeys.VALUE)
     protected Object toMap() {
         return super.toMap();
     }

@@ -1,18 +1,10 @@
 
 package info.freelibrary.iiif.presentation.v3.properties;
 
-import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.fasterxml.jackson.annotation.JsonSetter;
 import info.freelibrary.iiif.presentation.v3.ResourceTypes;
 import info.freelibrary.iiif.presentation.v3.content.ImageContent;
 import info.freelibrary.iiif.presentation.v3.id.UriUtils;
 import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
-import info.freelibrary.util.IllegalArgumentI18nException;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -24,8 +16,6 @@ import java.util.stream.Collectors;
 /**
  * An organization or person that contributed to providing the content of the resource.
  */
-@JsonInclude(Include.NON_EMPTY)
-@JsonPropertyOrder({ JsonKeys.ID, JsonKeys.TYPE, JsonKeys.LABEL, JsonKeys.HOMEPAGE, JsonKeys.LOGO, JsonKeys.SEE_ALSO })
 public class Provider {
 
     /** The provider's homepages. */
@@ -70,6 +60,13 @@ public class Provider {
     }
 
     /**
+     * Creates a new, empty provider, for its copy constructor to fill in.
+     */
+    private Provider() {
+        // This is intentionally empty
+    }
+
+    /**
      * Creates a new resource provider from the supplied provider.
      *
      * @param aProvider A provider
@@ -96,13 +93,6 @@ public class Provider {
         if (aProvider.mySeeAlsoRefs != null) {
             mySeeAlsoRefs = aProvider.mySeeAlsoRefs.stream().map(SeeAlso::copy).collect(Collectors.toList());
         }
-    }
-
-    /**
-     * Creates a new provider for Jackson's deserialization process.
-     */
-    private Provider() {
-        // This is intentionally empty
     }
 
     /**
@@ -143,7 +133,6 @@ public class Provider {
      *
      * @return The provider's homepages
      */
-    @JsonGetter(JsonKeys.HOMEPAGE)
     public final List<Homepage> getHomepages() {
         if (myHomepages == null) {
             myHomepages = new ArrayList<>();
@@ -157,7 +146,6 @@ public class Provider {
      *
      * @return An ID
      */
-    @JsonGetter(JsonKeys.ID)
     public String getID() {
         return myID;
     }
@@ -167,7 +155,6 @@ public class Provider {
      *
      * @return A descriptive label
      */
-    @JsonGetter(JsonKeys.LABEL)
     public Label getLabel() {
         return myLabel;
     }
@@ -177,7 +164,6 @@ public class Provider {
      *
      * @return The provider's logos
      */
-    @JsonGetter(JsonKeys.LOGO)
     public final List<ImageContent> getLogos() {
         if (myLogos == null) {
             myLogos = new ArrayList<>();
@@ -191,7 +177,6 @@ public class Provider {
      *
      * @return The see also reference(s)
      */
-    @JsonGetter(JsonKeys.SEE_ALSO)
     public List<SeeAlso> getSeeAlsoRefs() {
         if (mySeeAlsoRefs == null) {
             mySeeAlsoRefs = new ArrayList<>();
@@ -205,7 +190,6 @@ public class Provider {
      *
      * @return The provider type
      */
-    @JsonGetter(JsonKeys.TYPE)
     public String getType() {
         return ResourceTypes.AGENT;
     }
@@ -226,7 +210,6 @@ public class Provider {
      * @param aHomepageArray An array of homepages
      * @return The provider
      */
-    @JsonSetter(JsonKeys.HOMEPAGE)
     public Provider setHomepages(final Homepage... aHomepageArray) {
         return setHomepages(Arrays.asList(aHomepageArray));
     }
@@ -237,7 +220,6 @@ public class Provider {
      * @param aHomepageList An array of homepages
      * @return The provider
      */
-    @JsonIgnore
     public Provider setHomepages(final List<Homepage> aHomepageList) {
         final List<Homepage> homepages = getHomepages();
 
@@ -254,7 +236,6 @@ public class Provider {
      * @param aID An ID
      * @return The provider
      */
-    @JsonSetter(JsonKeys.ID)
     public Provider setID(final String aID) {
         myID = UriUtils.checkID(aID, false);
         return this;
@@ -266,7 +247,6 @@ public class Provider {
      * @param aLabel A descriptive label
      * @return The provider
      */
-    @JsonSetter(JsonKeys.LABEL)
     public Provider setLabel(final Label aLabel) {
         myLabel = Objects.requireNonNull(aLabel);
         return this;
@@ -278,7 +258,6 @@ public class Provider {
      * @param aLogoArray An array of logos
      * @return The provider
      */
-    @JsonSetter(JsonKeys.LOGO)
     public final Provider setLogos(final ImageContent... aLogoArray) {
         return setLogos(Arrays.asList(aLogoArray));
     }
@@ -289,7 +268,6 @@ public class Provider {
      * @param aLogoList An array of logos
      * @return The provider
      */
-    @JsonIgnore
     public Provider setLogos(final List<ImageContent> aLogoList) {
         final List<ImageContent> logos = getLogos();
 
@@ -306,7 +284,6 @@ public class Provider {
      * @param aSeeAlsoList A list of see also references
      * @return The provider
      */
-    @JsonSetter(JsonKeys.SEE_ALSO)
     public Provider setSeeAlsoRefs(final List<SeeAlso> aSeeAlsoList) {
         getSeeAlsoRefs().addAll(aSeeAlsoList);
         return this;
@@ -318,7 +295,6 @@ public class Provider {
      * @param aSeeAlsoArray An array of see also references
      * @return The provider
      */
-    @JsonIgnore
     public Provider setSeeAlsoRefs(final SeeAlso... aSeeAlsoArray) {
         Collections.addAll(getSeeAlsoRefs(), aSeeAlsoArray);
         return this;
@@ -332,20 +308,5 @@ public class Provider {
     @Override
     public String toString() {
         return IIIFJsonb.standard().toJsonPretty(this);
-    }
-
-    /**
-     * Necessary for Jackson to be able to deserializer the provider.
-     *
-     * @param aType A provider type
-     * @return The provider
-     */
-    @JsonSetter(JsonKeys.TYPE)
-    private Provider setType(final String aType) {
-        if (!ResourceTypes.AGENT.equals(aType)) {
-            throw new IllegalArgumentI18nException(aType);
-        }
-
-        return this;
     }
 }

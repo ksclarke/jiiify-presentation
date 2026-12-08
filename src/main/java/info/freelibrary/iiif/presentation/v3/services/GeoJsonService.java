@@ -1,10 +1,7 @@
 
 package info.freelibrary.iiif.presentation.v3.services;
 
-import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.annotation.JsonSetter;
 import info.freelibrary.iiif.presentation.v3.Service;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
 import info.freelibrary.util.Logger;
 import info.freelibrary.util.LoggerFactory;
@@ -54,24 +51,7 @@ public class GeoJsonService extends AbstractService<GeoJsonService> implements S
      *
      * @return The authorization service's context
      */
-    @JsonGetter(JsonKeys.CONTEXT)
     public String getContext() {
         return CONTEXT;
-    }
-
-    /**
-     * Sets the GeoJSON service's context.
-     *
-     * @param aContext A authorization service context
-     * @return The authorization service
-     */
-    @JsonSetter(JsonKeys.CONTEXT)
-    private GeoJsonService setContext(final String aContext) {
-        if (!CONTEXT.equals(aContext)) {
-            final String message = LOGGER.getMessage(MessageCodes.JPA_126, aContext, getClass().getSimpleName());
-            throw new IllegalArgumentException(message);
-        }
-
-        return this;
     }
 }

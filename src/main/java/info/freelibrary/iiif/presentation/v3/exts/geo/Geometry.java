@@ -3,20 +3,12 @@ package info.freelibrary.iiif.presentation.v3.exts.geo;
 
 import java.util.Optional;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-
 import info.freelibrary.util.Labeled;
 import info.freelibrary.util.warnings.PMD;
-
-import info.freelibrary.iiif.presentation.v3.utils.json.GeometryDeserializer;
-import info.freelibrary.iiif.presentation.v3.utils.json.GeometrySerializer;
 
 /**
  * An interface for geometries.
  */
-@JsonDeserialize(using = GeometryDeserializer.class)
-@JsonSerialize(using = GeometrySerializer.class)
 @SuppressWarnings({ PMD.IMPLICIT_FUNCTIONAL_INTERFACE })
 public interface Geometry {
 

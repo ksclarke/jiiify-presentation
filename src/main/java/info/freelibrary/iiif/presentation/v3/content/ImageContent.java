@@ -1,17 +1,10 @@
 
 package info.freelibrary.iiif.presentation.v3.content;
 
-import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.fasterxml.jackson.annotation.JsonSetter;
 import info.freelibrary.iiif.presentation.v3.ResourceTypes;
 import info.freelibrary.iiif.presentation.v3.properties.Behavior;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.BehaviorList;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.ResourceBehavior;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,8 +13,6 @@ import java.util.Objects;
 /**
  * Image content that can be associated with an annotation or set as a thumbnail.
  */
-@JsonPropertyOrder({ JsonKeys.ID, JsonKeys.TYPE, JsonKeys.LABEL, JsonKeys.THUMBNAIL, JsonKeys.FORMAT, JsonKeys.HEIGHT,
-    JsonKeys.WIDTH, JsonKeys.LANGUAGE, JsonKeys.SERVICE })
 public class ImageContent extends AbstractContentResource<ImageContent>
         implements SpatialContentResource<ImageContent>, AnnotatedContentResource<ImageContent> {
 
@@ -60,13 +51,6 @@ public class ImageContent extends AbstractContentResource<ImageContent>
         super.copyTo(aImageContent);
     }
 
-    /**
-     * Constructs an image content resource for Jackson's deserialization process.
-     */
-    private ImageContent() {
-        super(ResourceTypes.IMAGE, ResourceBehavior.class);
-    }
-
     @Override
     public ImageContent copy() {
         return new ImageContent(this);
@@ -96,8 +80,6 @@ public class ImageContent extends AbstractContentResource<ImageContent>
      * @return The image's height
      */
     @Override
-    @JsonGetter(JsonKeys.HEIGHT)
-    @JsonInclude(Include.NON_DEFAULT)
     public int getHeight() {
         return myHeight;
     }
@@ -108,8 +90,6 @@ public class ImageContent extends AbstractContentResource<ImageContent>
      * @return The image's width
      */
     @Override
-    @JsonGetter(JsonKeys.WIDTH)
-    @JsonInclude(Include.NON_DEFAULT)
     public int getWidth() {
         return myWidth;
     }
@@ -120,13 +100,11 @@ public class ImageContent extends AbstractContentResource<ImageContent>
     }
 
     @Override
-    @JsonIgnore
     public final ImageContent setBehaviors(final Behavior... aBehaviorArray) {
         return setBehaviors(new BehaviorList(ResourceBehavior.class, aBehaviorArray));
     }
 
     @Override
-    @JsonIgnore
     public final ImageContent setBehaviors(final List<Behavior> aBehaviorList) {
         final ImageContent imageContent;
 
@@ -148,7 +126,6 @@ public class ImageContent extends AbstractContentResource<ImageContent>
      * @return This image content
      */
     @Override
-    @JsonIgnore
     public ImageContent setWidthHeight(final int aWidth, final int aHeight) {
         setWidth(aWidth);
         setHeight(aHeight);
@@ -162,7 +139,6 @@ public class ImageContent extends AbstractContentResource<ImageContent>
      * @param aHeight The image's height
      * @return The image
      */
-    @JsonSetter(JsonKeys.HEIGHT)
     private ImageContent setHeight(final int aHeight) {
         myHeight = aHeight;
         return this;
@@ -174,7 +150,6 @@ public class ImageContent extends AbstractContentResource<ImageContent>
      * @param aWidth The image's width
      * @return The image
      */
-    @JsonSetter(JsonKeys.WIDTH)
     private ImageContent setWidth(final int aWidth) {
         myWidth = aWidth;
         return this;

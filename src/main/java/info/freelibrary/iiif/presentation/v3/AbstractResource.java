@@ -3,13 +3,6 @@ package info.freelibrary.iiif.presentation.v3;
 
 import static java.util.stream.Collectors.toCollection;
 
-import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.fasterxml.jackson.annotation.JsonSetter;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import info.freelibrary.iiif.presentation.v3.content.ContentResource;
 import info.freelibrary.iiif.presentation.v3.id.UriUtils;
 import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
@@ -24,11 +17,7 @@ import info.freelibrary.iiif.presentation.v3.properties.RequiredStatement;
 import info.freelibrary.iiif.presentation.v3.properties.SeeAlso;
 import info.freelibrary.iiif.presentation.v3.properties.Summary;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.BehaviorList;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
-import info.freelibrary.iiif.presentation.v3.utils.json.BehaviorDeserializer;
-import info.freelibrary.iiif.presentation.v3.utils.json.ContentResourceDeserializer;
-import info.freelibrary.iiif.presentation.v3.utils.json.ServiceDeserializer;
 import info.freelibrary.util.ListUtils;
 import info.freelibrary.util.Logger;
 import info.freelibrary.util.LoggerFactory;
@@ -49,33 +38,24 @@ import java.util.Optional;
  */
 @SuppressWarnings({ PMD.EXCESSIVE_IMPORTS, PMD.TOO_MANY_METHODS, PMD.COUPLING_BETWEEN_OBJECTS,
     PMD.CYCLOMATIC_COMPLEXITY, PMD.EXCESSIVE_PUBLIC_COUNT })
-@JsonInclude(JsonInclude.Include.NON_EMPTY)
-@JsonPropertyOrder({ JsonKeys.CONTEXT, JsonKeys.ID, JsonKeys.TYPE, JsonKeys.LABEL, JsonKeys.PROVIDER, JsonKeys.PART_OF,
-    JsonKeys.BEHAVIOR, JsonKeys.HOMEPAGE, JsonKeys.THUMBNAIL, JsonKeys.SUMMARY, JsonKeys.METADATA, JsonKeys.START,
-    JsonKeys.RIGHTS, JsonKeys.REQUIRED_STATEMENT, JsonKeys.VIEWING_DIRECTION, JsonKeys.RENDERING, JsonKeys.SEE_ALSO,
-    JsonKeys.ITEMS, JsonKeys.SERVICE, JsonKeys.STRUCTURES, JsonKeys.SERVICES, JsonKeys.NAV_DATE, JsonKeys.ANNOTATIONS })
 public abstract class AbstractResource<T extends AbstractResource<T>> implements Resource<T> {
 
     /** The logger used by abstract resources. */
     private static final Logger LOGGER = LoggerFactory.getLogger(AbstractResource.class, MessageCodes.BUNDLE);
 
     /** The resource type. */
-    @JsonProperty(JsonKeys.TYPE)
     protected String myType;
 
     /** A class of behaviors supported by this resource. */
     private final Class<? extends Behavior> myBehaviorClass;
 
     /** The resource's behaviors. */
-    @JsonSetter(JsonKeys.BEHAVIOR)
-    @JsonDeserialize(using = BehaviorDeserializer.class)
     private List<Behavior> myBehaviors;
 
     /** The resource's homepage. */
     private List<Homepage> myHomepages;
 
     /** The resource ID. */
-    @JsonProperty(JsonKeys.ID)
     private String myID;
 
     /** The resource label. */
@@ -103,15 +83,12 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
     private List<SeeAlso> mySeeAlsoRefs;
 
     /** The resource's services. */
-    @JsonDeserialize(contentUsing = ServiceDeserializer.class)
     private List<Service> myServices;
 
     /** The resource summary. */
     private Summary mySummary;
 
     /** The resource's thumbnails. */
-    @JsonProperty(JsonKeys.THUMBNAIL)
-    @JsonDeserialize(contentUsing = ContentResourceDeserializer.class)
     private List<ContentResource<?>> myThumbnails;
 
     /**
@@ -240,7 +217,6 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
      * @return The resource's behaviors
      */
     @Override
-    @JsonGetter(JsonKeys.BEHAVIOR)
     public List<Behavior> getBehaviors() {
         if (myBehaviors == null) {
             myBehaviors = new BehaviorList(myBehaviorClass);
@@ -250,13 +226,11 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
     }
 
     @Override
-    @JsonIgnore
     public T setBehaviors(final Behavior... aBehaviorArray) {
         return setBehaviors(Arrays.asList(aBehaviorArray));
     }
 
     @Override
-    @JsonIgnore
     @SuppressWarnings(JDK.UNCHECKED)
     public T setBehaviors(final List<Behavior> aBehaviorList) {
         myBehaviors = Objects.requireNonNull(aBehaviorList);
@@ -269,7 +243,6 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
      * @return The resource's homepages
      */
     @Override
-    @JsonGetter(JsonKeys.HOMEPAGE)
     public List<Homepage> getHomepages() {
         if (myHomepages == null) {
             myHomepages = new ArrayList<>();
@@ -285,7 +258,6 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
      * @return The resource
      */
     @Override
-    @JsonSetter(JsonKeys.HOMEPAGE)
     public T setHomepages(final Homepage... aHomepageArray) {
         return setHomepages(Arrays.asList(aHomepageArray));
     }
@@ -297,7 +269,6 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
      * @return The resource
      */
     @Override
-    @JsonIgnore
     @SuppressWarnings(JDK.UNCHECKED)
     public T setHomepages(final List<Homepage> aHomepageList) {
         final List<Homepage> homepages = getHomepages();
@@ -315,7 +286,6 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
      * @return The ID
      */
     @Override
-    @JsonGetter(JsonKeys.ID)
     public String getID() {
         return myID;
     }
@@ -327,7 +297,6 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
      * @return The resource
      */
     @Override
-    @JsonIgnore
     @SuppressWarnings(JDK.UNCHECKED)
     public T setID(final String aID) {
         myID = UriUtils.checkID(aID, true);
@@ -340,7 +309,6 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
      * @return The label
      */
     @Override
-    @JsonGetter(JsonKeys.LABEL)
     public Optional<Label> getLabel() {
         return Optional.ofNullable(myLabel);
     }
@@ -352,7 +320,6 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
      * @return The resource
      */
     @Override
-    @JsonSetter(JsonKeys.LABEL)
     @SuppressWarnings(JDK.UNCHECKED)
     public T setLabel(final Label aLabel) {
         Objects.requireNonNull(aLabel);
@@ -366,7 +333,6 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
      * @return The metadata
      */
     @Override
-    @JsonGetter(JsonKeys.METADATA)
     public List<Metadata> getMetadata() {
         if (myMetadata == null) {
             myMetadata = new ArrayList<>();
@@ -382,7 +348,6 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
      * @return The resource
      */
     @Override
-    @JsonSetter(JsonKeys.METADATA)
     @SuppressWarnings(JDK.UNCHECKED)
     public T setMetadata(final List<Metadata> aMetadataList) {
         final List<Metadata> metadata = getMetadata();
@@ -401,7 +366,6 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
      * @return The resource
      */
     @Override
-    @JsonIgnore
     public T setMetadata(final Metadata... aMetadataArray) {
         return setMetadata(Arrays.asList(aMetadataArray));
     }
@@ -412,7 +376,6 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
      * @return The resource's partOfs
      */
     @Override
-    @JsonGetter(JsonKeys.PART_OF)
     public List<PartOf> getPartOfs() {
         if (myPartOfs == null) {
             myPartOfs = new ArrayList<>();
@@ -428,7 +391,6 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
      * @return The resource
      */
     @Override
-    @JsonSetter(JsonKeys.PART_OF)
     @SuppressWarnings(JDK.UNCHECKED)
     public T setPartOfs(final List<PartOf> aPartOfList) {
         final List<PartOf> partOfs = getPartOfs();
@@ -447,7 +409,6 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
      * @return The resource
      */
     @Override
-    @JsonIgnore
     public T setPartOfs(final PartOf... aPartOfArray) {
         return setPartOfs(Arrays.asList(aPartOfArray));
     }
@@ -458,7 +419,6 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
      * @return The resource providers
      */
     @Override
-    @JsonGetter(JsonKeys.PROVIDER)
     public List<Provider> getProviders() {
         return getResourceProviders();
     }
@@ -492,7 +452,6 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
      * @return The resource's renderings
      */
     @Override
-    @JsonGetter(JsonKeys.RENDERING)
     public List<Rendering> getRenderings() {
         if (myRenderings == null) {
             myRenderings = new ArrayList<>();
@@ -508,7 +467,6 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
      * @return The resource
      */
     @Override
-    @JsonSetter(JsonKeys.RENDERING)
     @SuppressWarnings(JDK.UNCHECKED)
     public T setRenderings(final List<Rendering> aRenderingList) {
         final List<Rendering> renderings = getRenderings();
@@ -527,7 +485,6 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
      * @return The resource
      */
     @Override
-    @JsonIgnore
     public T setRenderings(final Rendering... aRenderingArray) {
         return setRenderings(Arrays.asList(aRenderingArray));
     }
@@ -538,7 +495,6 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
      * @return The required statement
      */
     @Override
-    @JsonGetter(JsonKeys.REQUIRED_STATEMENT)
     public Optional<RequiredStatement> getRequiredStatement() {
         return Optional.ofNullable(myRequiredStatement);
     }
@@ -550,7 +506,6 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
      * @return The resource
      */
     @Override
-    @JsonSetter(JsonKeys.REQUIRED_STATEMENT)
     @SuppressWarnings(JDK.UNCHECKED)
     public T setRequiredStatement(final RequiredStatement aStatement) {
         myRequiredStatement = aStatement;
@@ -575,7 +530,6 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
      * @return The rights
      */
     @Override
-    @JsonProperty
     public Optional<String> getRights() {
         return Optional.ofNullable(myRights);
     }
@@ -587,7 +541,6 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
      * @return The resource
      */
     @Override
-    @JsonProperty
     @SuppressWarnings(JDK.UNCHECKED)
     public T setRights(final String aRights) {
         myRights = UriUtils.checkID(aRights, false);
@@ -612,7 +565,6 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
      * @return The see also reference(s)
      */
     @Override
-    @JsonGetter(JsonKeys.SEE_ALSO)
     public List<SeeAlso> getSeeAlsoRefs() {
         if (mySeeAlsoRefs == null) {
             mySeeAlsoRefs = new ArrayList<>();
@@ -628,7 +580,6 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
      * @return The resource
      */
     @Override
-    @JsonSetter(JsonKeys.SEE_ALSO)
     @SuppressWarnings(JDK.UNCHECKED)
     public T setSeeAlsoRefs(final List<SeeAlso> aSeeAlsoList) {
         getSeeAlsoRefs().addAll(aSeeAlsoList);
@@ -642,7 +593,6 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
      * @return The resource
      */
     @Override
-    @JsonIgnore
     @SuppressWarnings(JDK.UNCHECKED)
     public T setSeeAlsoRefs(final SeeAlso... aSeeAlsoArray) {
         Collections.addAll(getSeeAlsoRefs(), aSeeAlsoArray);
@@ -655,7 +605,6 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
      * @return The resource's services
      */
     @Override
-    @JsonGetter(JsonKeys.SERVICE)
     public List<Service> getServices() {
         if (myServices == null) {
             myServices = new ArrayList<>();
@@ -671,7 +620,6 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
      * @return The resource
      */
     @Override
-    @JsonSetter(JsonKeys.SERVICE)
     @SuppressWarnings(JDK.UNCHECKED)
     public T setServices(final List<Service> aServiceList) {
         final List<Service> services = getServices();
@@ -690,7 +638,6 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
      * @return The resource
      */
     @Override
-    @JsonIgnore
     public T setServices(final Service... aServiceArray) {
         return setServices(Arrays.asList(aServiceArray));
     }
@@ -701,7 +648,6 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
      * @return The summary
      */
     @Override
-    @JsonGetter(JsonKeys.SUMMARY)
     public Optional<Summary> getSummary() {
         return Optional.ofNullable(mySummary);
     }
@@ -713,7 +659,6 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
      * @return The resource
      */
     @Override
-    @JsonSetter(JsonKeys.SUMMARY)
     @SuppressWarnings(JDK.UNCHECKED)
     public T setSummary(final Summary aSummary) {
         Objects.requireNonNull(aSummary);
@@ -738,7 +683,6 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
      * @return The resource's thumbnails
      */
     @Override
-    @JsonGetter(JsonKeys.THUMBNAIL)
     public List<ContentResource<?>> getThumbnails() {
         return getResourceThumbnails();
     }
@@ -750,7 +694,6 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
      * @return The resource
      */
     @Override
-    @JsonSetter(JsonKeys.THUMBNAIL)
     @SuppressWarnings(JDK.UNCHECKED)
     public T setThumbnails(final ContentResource<?>... aThumbnailArray) {
         return (T) setResourceThumbnails(Arrays.asList(aThumbnailArray));
@@ -763,7 +706,6 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
      * @return The resource
      */
     @Override
-    @JsonIgnore
     @SuppressWarnings(JDK.UNCHECKED)
     public T setThumbnails(final List<ContentResource<?>> aThumbnailList) {
         return (T) setResourceThumbnails(aThumbnailList);
@@ -775,7 +717,6 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
      * @return The type
      */
     @Override
-    @JsonGetter(JsonKeys.TYPE)
     public Optional<String> getType() {
         return Optional.of(myType);
     }
@@ -819,7 +760,6 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
      *
      * @return The resource providers
      */
-    @JsonIgnore
     private List<Provider> getResourceProviders() {
         if (myProviders == null) {
             myProviders = new ArrayList<>();
@@ -834,7 +774,6 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
      * @param aProviderList A list of providers
      * @return This resource
      */
-    @JsonIgnore
     private AbstractResource<T> setResourceProviders(final List<Provider> aProviderList) {
         final List<Provider> providers = getResourceProviders();
 
@@ -850,7 +789,6 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
      *
      * @return The resource's thumbnails
      */
-    @JsonIgnore
     private List<ContentResource<?>> getResourceThumbnails() {
         if (myThumbnails == null) {
             myThumbnails = new ArrayList<>();
@@ -865,7 +803,6 @@ public abstract class AbstractResource<T extends AbstractResource<T>> implements
      * @param aThumbnailList A list of thumbnails
      * @return This resource
      */
-    @JsonIgnore
     private AbstractResource<T> setResourceThumbnails(final List<ContentResource<?>> aThumbnailList) {
         final List<ContentResource<?>> thumbnails = getResourceThumbnails();
 

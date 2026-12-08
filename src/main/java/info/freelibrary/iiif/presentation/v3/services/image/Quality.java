@@ -3,8 +3,6 @@ package info.freelibrary.iiif.presentation.v3.services.image;
 
 import java.util.Optional;
 
-import com.fasterxml.jackson.annotation.JsonValue;
-
 import info.freelibrary.util.Labeled;
 
 /**
@@ -42,7 +40,6 @@ public enum Quality implements Labeled {
      * @return A label
      */
     @Override
-    @JsonValue
     public String label() {
         return myLabel;
     }

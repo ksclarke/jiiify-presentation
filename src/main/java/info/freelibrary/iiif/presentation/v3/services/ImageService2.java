@@ -1,13 +1,9 @@
 
 package info.freelibrary.iiif.presentation.v3.services;
 
-import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.annotation.JsonSetter;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
 import info.freelibrary.util.Logger;
 import info.freelibrary.util.LoggerFactory;
-import info.freelibrary.util.warnings.Eclipse;
 
 import java.net.URI;
 import java.util.Optional;
@@ -55,14 +51,6 @@ public class ImageService2 extends AbstractImageService<ImageService2> implement
     }
 
     /**
-     * Creates a new IIIF Image API 2 service for Jackson's processing.
-     */
-    @SuppressWarnings(Eclipse.UNUSED)
-    private ImageService2() {
-        super();
-    }
-
-    /**
      * Creates a copy of this service.
      *
      * @return A copy of this service
@@ -73,25 +61,21 @@ public class ImageService2 extends AbstractImageService<ImageService2> implement
     }
 
     @Override
-    @JsonGetter(JsonKeys.V2_ID)
     public Optional<String> getID() {
         return super.getID();
     }
 
     @Override
-    @JsonGetter(JsonKeys.V2_TYPE)
     public Optional<String> getType() {
         return super.getType();
     }
 
     @Override
-    @JsonSetter(JsonKeys.V2_ID)
     public ImageService2 setID(final String aID) {
         return super.setID(aID);
     }
 
     @Override
-    @JsonSetter(JsonKeys.V2_TYPE)
     public ImageService2 setType(final String aType) {
         final String serviceType = ImageService2.class.getSimpleName();
 

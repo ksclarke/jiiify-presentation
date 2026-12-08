@@ -1,21 +1,14 @@
 
 package info.freelibrary.iiif.presentation.v3.annotation;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import info.freelibrary.iiif.presentation.v3.Annotation;
 import info.freelibrary.iiif.presentation.v3.Canvas;
 import info.freelibrary.iiif.presentation.v3.CanvasResource;
 import info.freelibrary.iiif.presentation.v3.id.Minter;
 import info.freelibrary.iiif.presentation.v3.properties.selectors.MediaFragmentSelector;
 import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
-import info.freelibrary.iiif.presentation.v3.utils.json.CanvasAnnotationDeserializer;
-import info.freelibrary.iiif.presentation.v3.utils.json.PaintingAnnotationSerializer;
-import info.freelibrary.iiif.presentation.v3.utils.json.StylesheetDeserializer;
-import info.freelibrary.iiif.presentation.v3.utils.json.StylesheetSerializer;
 import info.freelibrary.util.Logger;
 import info.freelibrary.util.LoggerFactory;
-import info.freelibrary.util.warnings.Eclipse;
 
 import java.net.URI;
 import java.util.List;
@@ -25,8 +18,6 @@ import java.util.Optional;
 /**
  * An annotation used for painting content resources onto a {@link Canvas}.
  */
-@JsonSerialize(using = PaintingAnnotationSerializer.class)
-@JsonDeserialize(using = CanvasAnnotationDeserializer.class)
 public class PaintingAnnotation extends AbstractCanvasAnnotation<PaintingAnnotation>
         implements Annotation<PaintingAnnotation> {
 
@@ -155,15 +146,6 @@ public class PaintingAnnotation extends AbstractCanvasAnnotation<PaintingAnnotat
     }
 
     /**
-     * Creates a painting annotation. This is used by Jackson's deserialization processes.
-     */
-    @SuppressWarnings(Eclipse.UNUSED)
-    private PaintingAnnotation() {
-        super();
-        setMotivation(Motivation.fromLabel(Purpose.PAINTING));
-    }
-
-    /**
      * Creates a copy of this painting annotation.
      *
      * @return A copy of this painting annotation
@@ -228,8 +210,6 @@ public class PaintingAnnotation extends AbstractCanvasAnnotation<PaintingAnnotat
     /**
      * A SpecificResource's CSS stylesheet. This may be represented by a single URI or a combination of type and value.
      */
-    @JsonSerialize(using = StylesheetSerializer.class)
-    @JsonDeserialize(using = StylesheetDeserializer.class)
     public static class Stylesheet {
 
         /** The specific resource's Stylesheet type. */

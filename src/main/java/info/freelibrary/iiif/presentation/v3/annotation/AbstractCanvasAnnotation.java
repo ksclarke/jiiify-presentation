@@ -1,7 +1,6 @@
 
 package info.freelibrary.iiif.presentation.v3.annotation;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import info.freelibrary.iiif.presentation.v3.AbstractResource;
 import info.freelibrary.iiif.presentation.v3.CanvasResource;
 import info.freelibrary.iiif.presentation.v3.ResourceTypes;
@@ -281,7 +280,6 @@ public abstract class AbstractCanvasAnnotation<A extends AbstractCanvasAnnotatio
      * @param aResourceArray An array of content resources
      * @return This annotation
      */
-    @JsonIgnore
     @SuppressWarnings(JDK.UNCHECKED)
     public A setBody(final ContentResource<?>... aResourceArray) {
         final List<ContentResource<?>> resources = getBody();
@@ -372,7 +370,6 @@ public abstract class AbstractCanvasAnnotation<A extends AbstractCanvasAnnotatio
      * @param aTargetArray An array of targets
      * @return The annotation
      */
-    @JsonIgnore
     @SuppressWarnings(JDK.UNCHECKED)
     public A setTargets(final Target... aTargetArray) {
         myTargets.clear();

@@ -3,15 +3,9 @@ package info.freelibrary.iiif.presentation.v3.services;
 
 import static java.util.stream.Collectors.toCollection;
 
-import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.fasterxml.jackson.annotation.JsonSetter;
 import info.freelibrary.iiif.presentation.v3.Service;
 import info.freelibrary.iiif.presentation.v3.id.UriUtils;
 import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.util.warnings.JDK;
 import info.freelibrary.util.warnings.PMD;
 
@@ -25,7 +19,6 @@ import java.util.Optional;
  * An abstract service class that specific services can extend.
  */
 @SuppressWarnings({ PMD.ABSTRACT_CLASS_WITHOUT_ABSTRACT_METHOD })
-@JsonInclude(Include.NON_EMPTY)
 abstract class AbstractService<T extends AbstractService<T>> {
 
     /** This service's ID. */
@@ -41,7 +34,7 @@ abstract class AbstractService<T extends AbstractService<T>> {
     private String myType;
 
     /**
-     * Creates a new service during Jackson's deserialization process.
+     * Creates an empty service, for a subclass to fill in.
      */
     protected AbstractService() {
         // This is intentionally left empty
@@ -78,7 +71,6 @@ abstract class AbstractService<T extends AbstractService<T>> {
      *
      * @return The service ID
      */
-    @JsonSetter(JsonKeys.ID)
     public Optional<String> getID() {
         return Optional.ofNullable(myID);
     }
@@ -88,7 +80,6 @@ abstract class AbstractService<T extends AbstractService<T>> {
      *
      * @return The service profile, if one exists
      */
-    @JsonGetter(JsonKeys.PROFILE)
     public Optional<Service.Profile> getProfile() {
         return Optional.ofNullable(myProfile);
     }
@@ -98,7 +89,6 @@ abstract class AbstractService<T extends AbstractService<T>> {
      *
      * @return A list of services related to this service
      */
-    @JsonGetter(JsonKeys.SERVICE)
     public List<Service> getServices() {
         if (myServices == null) {
             myServices = new ArrayList<>();
@@ -112,7 +102,6 @@ abstract class AbstractService<T extends AbstractService<T>> {
      *
      * @return The service type
      */
-    @JsonGetter(JsonKeys.TYPE)
     public Optional<String> getType() {
         return Optional.ofNullable(myType);
     }
@@ -123,7 +112,6 @@ abstract class AbstractService<T extends AbstractService<T>> {
      * @param aID A service ID
      * @return This serviceaID
      */
-    @JsonSetter(JsonKeys.ID)
     @SuppressWarnings({ JDK.UNCHECKED })
     public T setID(final String aID) {
         myID = UriUtils.checkID(aID, false);
@@ -136,7 +124,6 @@ abstract class AbstractService<T extends AbstractService<T>> {
      * @param aServiceList A list of services
      * @return This service
      */
-    @JsonSetter(JsonKeys.SERVICE)
     @SuppressWarnings({ JDK.UNCHECKED })
     public T setServices(final List<Service> aServiceList) {
         if (!aServiceList.isEmpty()) {
@@ -157,7 +144,6 @@ abstract class AbstractService<T extends AbstractService<T>> {
      * @param aServiceArray An array of services
      * @return This service
      */
-    @JsonIgnore
     public T setServices(final Service... aServiceArray) {
         return setServices(Arrays.asList(aServiceArray));
     }
@@ -168,7 +154,6 @@ abstract class AbstractService<T extends AbstractService<T>> {
      * @param aType A service type
      * @return This service
      */
-    @JsonSetter(JsonKeys.TYPE)
     @SuppressWarnings({ JDK.UNCHECKED })
     public T setType(final String aType) {
         myType = aType;

@@ -1,11 +1,8 @@
 
 package info.freelibrary.iiif.presentation.v3.properties;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonValue;
 import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.utils.I18nUtils;
-import info.freelibrary.util.warnings.PMD;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -14,7 +11,6 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Set;
 import java.util.Spliterator;
 import java.util.function.Consumer;
@@ -245,7 +241,6 @@ public class I18n implements Iterable<String> {
      *
      * @return The language tag associated with this internationalization
      */
-    @JsonIgnore
     public String getLang() {
         return myLocale.toLanguageTag();
     }
@@ -255,7 +250,6 @@ public class I18n implements Iterable<String> {
      *
      * @return An immutable list of values from this internationalization
      */
-    @JsonIgnore
     public List<String> getValues() {
         return Collections.unmodifiableList(myStrings);
     }
@@ -277,7 +271,6 @@ public class I18n implements Iterable<String> {
      * @return This internationalization
      * @throws IllegalArgumentException If the language tag in the supplied locale isn't valid
      */
-    @JsonIgnore
     public I18n setLang(final Locale aLocale) {
         myLocale = I18nUtils.checkLocale(aLocale);
         return this;
@@ -290,7 +283,6 @@ public class I18n implements Iterable<String> {
      * @return This internationalization
      * @throws IllegalArgumentException If the supplied language tag isn't valid
      */
-    @JsonIgnore
     public I18n setLang(final String aLangTag) {
         myLocale = I18nUtils.checkLocale(Locale.forLanguageTag(aLangTag));
         return this;
@@ -316,17 +308,6 @@ public class I18n implements Iterable<String> {
     @Override
     public String toString() {
         return IIIFJsonb.standard().toJsonPretty(this);
-    }
-
-    /**
-     * Gets the internationalization as a map.
-     *
-     * @return The internationalization represented as a map
-     */
-    @JsonValue
-    @SuppressWarnings(PMD.UNUSED_PRIVATE_METHOD) // This is actually used by Jackson's deserialization process
-    private Map<String, List<String>> toMap() {
-        return Map.of(myLocale.toLanguageTag(), myStrings);
     }
 
 }

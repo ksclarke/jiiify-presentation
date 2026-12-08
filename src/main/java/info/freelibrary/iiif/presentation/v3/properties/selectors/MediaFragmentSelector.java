@@ -3,7 +3,6 @@ package info.freelibrary.iiif.presentation.v3.properties.selectors;
 
 import static info.freelibrary.util.Constants.AMPERSAND;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.github.tkurz.media.fragments.FragmentParser;
 import com.github.tkurz.media.fragments.ParseException;
 import com.github.tkurz.media.fragments.base.MediaFragment;
@@ -212,7 +211,6 @@ public class MediaFragmentSelector implements FragmentSelector {
      *
      * @return The temporal duration for this selector
      */
-    @JsonIgnore
     public float getDuration() {
         return myEnd - myStart;
     }
@@ -222,7 +220,6 @@ public class MediaFragmentSelector implements FragmentSelector {
      *
      * @return The temporal end for this selector
      */
-    @JsonIgnore
     public float getEnd() {
         return myEnd;
     }
@@ -232,7 +229,6 @@ public class MediaFragmentSelector implements FragmentSelector {
      *
      * @return The height for this selector
      */
-    @JsonIgnore
     public int getHeight() {
         return myHeight;
     }
@@ -242,7 +238,6 @@ public class MediaFragmentSelector implements FragmentSelector {
      *
      * @return The start for this selector
      */
-    @JsonIgnore
     public float getStart() {
         return myStart;
     }
@@ -252,7 +247,6 @@ public class MediaFragmentSelector implements FragmentSelector {
      *
      * @return The width for this selector
      */
-    @JsonIgnore
     public int getWidth() {
         return myWidth;
     }
@@ -262,7 +256,6 @@ public class MediaFragmentSelector implements FragmentSelector {
      *
      * @return The X coordinate for this selector
      */
-    @JsonIgnore
     public int getX() {
         return myX;
     }
@@ -272,7 +265,6 @@ public class MediaFragmentSelector implements FragmentSelector {
      *
      * @return The Y coordinate for this selector
      */
-    @JsonIgnore
     public int getY() {
         return myY;
     }
@@ -291,7 +283,6 @@ public class MediaFragmentSelector implements FragmentSelector {
      *
      * @return True if this selector is spatial; else, false
      */
-    @JsonIgnore
     public boolean isSpatial() {
         return myMediaFragment.hasSpatialFragment();
     }
@@ -301,7 +292,6 @@ public class MediaFragmentSelector implements FragmentSelector {
      *
      * @return True if this selector is temporal; else, false
      */
-    @JsonIgnore
     public boolean isTemporal() {
         return myMediaFragment.hasTemporalFragment();
     }

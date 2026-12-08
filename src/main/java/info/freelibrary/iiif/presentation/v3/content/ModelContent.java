@@ -1,13 +1,10 @@
 
 package info.freelibrary.iiif.presentation.v3.content;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import info.freelibrary.iiif.presentation.v3.ResourceTypes;
 import info.freelibrary.iiif.presentation.v3.properties.Behavior;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.BehaviorList;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.ResourceBehavior;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,7 +12,6 @@ import java.util.List;
 /**
  * Model content that can be associated with an annotation or used as a thumbnail.
  */
-@JsonPropertyOrder({ JsonKeys.ID, JsonKeys.TYPE, JsonKeys.THUMBNAIL, JsonKeys.FORMAT, JsonKeys.LANGUAGE })
 public class ModelContent extends AbstractContentResource<ModelContent>
         implements AnnotatedContentResource<ModelContent> {
 
@@ -46,26 +42,17 @@ public class ModelContent extends AbstractContentResource<ModelContent>
         super.copyTo(aModelContent);
     }
 
-    /**
-     * Creates a model content annotation. This is used by Jackson's deserialization processes.
-     */
-    private ModelContent() {
-        super(ResourceTypes.MODEL, ResourceBehavior.class);
-    }
-
     @Override
     public ModelContent copy() {
         return new ModelContent(this);
     }
 
     @Override
-    @JsonIgnore
     public final ModelContent setBehaviors(final Behavior... aBehaviorArray) {
         return setBehaviors(new BehaviorList(ResourceBehavior.class, aBehaviorArray));
     }
 
     @Override
-    @JsonIgnore
     public final ModelContent setBehaviors(final List<Behavior> aBehaviorList) {
         final ModelContent modelContent;
 

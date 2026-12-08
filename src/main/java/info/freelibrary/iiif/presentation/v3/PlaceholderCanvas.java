@@ -5,7 +5,6 @@ import info.freelibrary.iiif.presentation.v3.content.ContentResource;
 import info.freelibrary.iiif.presentation.v3.id.Minter;
 import info.freelibrary.iiif.presentation.v3.properties.Label;
 import info.freelibrary.iiif.presentation.v3.properties.selectors.MediaFragmentSelector;
-import info.freelibrary.util.warnings.Eclipse;
 import info.freelibrary.util.warnings.PMD;
 
 import java.util.List;
@@ -58,14 +57,6 @@ public class PlaceholderCanvas extends AbstractCanvas<PlaceholderCanvas> impleme
      */
     public PlaceholderCanvas(final String aID, final Label aLabel) {
         super(aID, aLabel);
-    }
-
-    /**
-     * Creates a new placeholder canvas. This is used by Jackson for its deserialization processes.
-     */
-    @SuppressWarnings(Eclipse.UNUSED)
-    private PlaceholderCanvas() {
-        super();
     }
 
     @Override

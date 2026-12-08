@@ -29,13 +29,6 @@ public class RequiredStatement extends Metadata {
     }
 
     /**
-     * Constructor for Jackson deserialization.
-     */
-    private RequiredStatement() {
-        super();
-    }
-
-    /**
      * Creates a copy of the supplied required statement.
      *
      * @param aRequiredStatement A required statement to copy

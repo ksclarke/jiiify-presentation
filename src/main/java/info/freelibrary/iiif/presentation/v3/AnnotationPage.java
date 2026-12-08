@@ -1,25 +1,15 @@
 
 package info.freelibrary.iiif.presentation.v3;
 
-import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonSetter;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import info.freelibrary.iiif.presentation.v3.id.Minter;
 import info.freelibrary.iiif.presentation.v3.properties.Behavior;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.BehaviorList;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.ResourceBehavior;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
-import info.freelibrary.iiif.presentation.v3.utils.json.AnnotationPageSerializer;
 import info.freelibrary.util.Logger;
 import info.freelibrary.util.LoggerFactory;
 import info.freelibrary.util.warnings.JDK;
 
-import java.net.URI;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -34,7 +24,6 @@ import java.util.stream.Collectors;
  *
  * @param <A> The type of annotation encapsulated on the page
  */
-@JsonInclude(Include.NON_EMPTY)
 public class AnnotationPage<A extends Annotation<A>> extends AbstractResource<AnnotationPage<A>> {
 
     /** The logger used by the AnnotationPage. */
@@ -47,15 +36,9 @@ public class AnnotationPage<A extends Annotation<A>> extends AbstractResource<An
     private List<A> myAnnotations;
 
     /** The next annotation page in an {@link AnnotationCollection}. */
-    @JsonProperty(JsonKeys.NEXT)
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    @JsonSerialize(using = AnnotationPageSerializer.class)
     private AnnotationPage<? extends Annotation<?>> myNextAnnotationPage;
 
     /** The previous annotation page in an {@link AnnotationCollection}. */
-    @JsonProperty(JsonKeys.PREV)
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    @JsonSerialize(using = AnnotationPageSerializer.class)
     private AnnotationPage<? extends Annotation<?>> myPreviousAnnotationPage;
 
     /**
@@ -79,7 +62,7 @@ public class AnnotationPage<A extends Annotation<A>> extends AbstractResource<An
     }
 
     /**
-     * Allows Jackson to deserialize JSON.
+     * Creates a new annotation page with no ID, for its copy constructor to fill in.
      */
     private AnnotationPage() {
         super(ResourceTypes.ANNOTATION_PAGE, ResourceBehavior.class);
@@ -147,7 +130,6 @@ public class AnnotationPage<A extends Annotation<A>> extends AbstractResource<An
      *
      * @return The annotation page's annotations
      */
-    @JsonGetter(JsonKeys.ITEMS)
     public List<A> getAnnotations() {
         if (myAnnotations == null) {
             myAnnotations = new ArrayList<>();
@@ -162,7 +144,6 @@ public class AnnotationPage<A extends Annotation<A>> extends AbstractResource<An
      * @param aAnnotationArray An annotation array
      * @return The annotation page
      */
-    @JsonIgnore
     @SafeVarargs
     public final AnnotationPage<A> setAnnotations(final A... aAnnotationArray) {
         return setAnnotations(new ArrayList<>(Arrays.asList(aAnnotationArray))); // we want a mutable list
@@ -174,7 +155,6 @@ public class AnnotationPage<A extends Annotation<A>> extends AbstractResource<An
      * @param aAnnotationList A list of annotations
      * @return The annotation page
      */
-    @JsonSetter(JsonKeys.ITEMS)
     public final AnnotationPage<A> setAnnotations(final List<A> aAnnotationList) {
         Objects.requireNonNull(aAnnotationList, LOGGER.getMessage(MessageCodes.JPA_200));
 
@@ -192,7 +172,6 @@ public class AnnotationPage<A extends Annotation<A>> extends AbstractResource<An
      * @param <T> The type of annotation in the returned annotation page
      * @return The optional annotation page that follows this one
      */
-    @JsonIgnore
     @SuppressWarnings({ JDK.UNCHECKED })
     public <T extends Annotation<T>> Optional<AnnotationPage<T>> getNextPage() {
         return Optional.ofNullable((AnnotationPage<T>) myNextAnnotationPage);
@@ -205,7 +184,6 @@ public class AnnotationPage<A extends Annotation<A>> extends AbstractResource<An
      * @param <T> The type of annotation page set as the next one
      * @return This annotation page
      */
-    @JsonSetter(JsonKeys.NEXT)
     public <T extends Annotation<T>> AnnotationPage<A> setNextPage(final AnnotationPage<T> anAnnotationPage) {
         myNextAnnotationPage = anAnnotationPage;
         return this;
@@ -217,7 +195,6 @@ public class AnnotationPage<A extends Annotation<A>> extends AbstractResource<An
      * @param <T> The type of annotation in the returned annotation page
      * @return The optional annotation page that follows this one
      */
-    @JsonIgnore
     @SuppressWarnings({ JDK.UNCHECKED })
     public <T extends Annotation<T>> Optional<AnnotationPage<T>> getPrevPage() {
         return Optional.ofNullable((AnnotationPage<T>) myPreviousAnnotationPage);
@@ -230,7 +207,6 @@ public class AnnotationPage<A extends Annotation<A>> extends AbstractResource<An
      * @param <T> The type of annotation page set as the previous one
      * @return This annotation page
      */
-    @JsonSetter(JsonKeys.PREV)
     public <T extends Annotation<T>> AnnotationPage<A> setPrevPage(final AnnotationPage<T> anAnnotationPage) {
         myPreviousAnnotationPage = anAnnotationPage;
         return this;
@@ -261,13 +237,11 @@ public class AnnotationPage<A extends Annotation<A>> extends AbstractResource<An
     }
 
     @Override
-    @JsonIgnore
     public AnnotationPage<A> setBehaviors(final Behavior... aBehaviorArray) {
         return setBehaviors(new BehaviorList(ResourceBehavior.class, aBehaviorArray));
     }
 
     @Override
-    @JsonIgnore
     public AnnotationPage<A> setBehaviors(final List<Behavior> aBehaviorList) {
         final AnnotationPage<A> page;
 
@@ -286,35 +260,8 @@ public class AnnotationPage<A extends Annotation<A>> extends AbstractResource<An
      *
      * @return This annotation page
      */
-    @JsonIgnore
     public AnnotationPage<A> setExternalContext() {
         isExternal = true;
-        return this;
-    }
-
-    /**
-     * Gets the context only when the annotation page is intended to be used outside a manifest, as indicated by using
-     * {@code AnnotationPage#setExternalContext()}.
-     *
-     * @return The context URI
-     */
-    @JsonGetter(JsonKeys.CONTEXT)
-    private Optional<URI> getExternalContext() {
-        return isExternal ? Optional.of(ContextList.PRESENTATION_CONTEXT_URI) : Optional.empty();
-    }
-
-    /**
-     * Allows Jackson to set the external context flag.
-     *
-     * @param aContextURI An annotation page context URI
-     * @return This annotation page
-     */
-    @JsonSetter(JsonKeys.CONTEXT)
-    private AnnotationPage<A> setExternalContext(final String aContextURI) {
-        if (ContextList.PRESENTATION_CONTEXT_URI.toString().equalsIgnoreCase(aContextURI)) {
-            setExternalContext();
-        }
-
         return this;
     }
 }

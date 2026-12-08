@@ -1,11 +1,6 @@
 
 package info.freelibrary.iiif.presentation.v3.properties;
 
-import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.fasterxml.jackson.annotation.JsonSetter;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
 import info.freelibrary.util.Logger;
 import info.freelibrary.util.LoggerFactory;
@@ -15,7 +10,6 @@ import java.util.Objects;
 /**
  * A metadata property with a label and value.
  */
-@JsonPropertyOrder({ JsonKeys.LABEL, JsonKeys.VALUE })
 public class Metadata {
 
     /** The metadata logger. */
@@ -61,13 +55,6 @@ public class Metadata {
     }
 
     /**
-     * Constructor for Jackson deserialization.
-     */
-    Metadata() {
-        // This is intentionally empty
-    }
-
-    /**
      * Creates a copy of this metadata.
      *
      * @return A copy of this metadata
@@ -81,7 +68,6 @@ public class Metadata {
      *
      * @return The label for the metadata property
      */
-    @JsonGetter(JsonKeys.LABEL)
     public Label getLabel() {
         return myLabel;
     }
@@ -91,7 +77,6 @@ public class Metadata {
      *
      * @return The metadata property's value
      */
-    @JsonGetter(JsonKeys.VALUE)
     public Value getValue() {
         return myValue;
     }
@@ -102,7 +87,6 @@ public class Metadata {
      * @param aLabel A label
      * @return This metadata property
      */
-    @JsonSetter(JsonKeys.LABEL)
     public Metadata setLabel(final Label aLabel) {
         Objects.requireNonNull(aLabel, LOGGER.getMessage(MessageCodes.JPA_002));
         myLabel = aLabel;
@@ -116,7 +100,6 @@ public class Metadata {
      * @param aLabel A label
      * @return This metadata property
      */
-    @JsonIgnore
     public Metadata setLabel(final String aLabel) {
         return setLabel(new Label(aLabel));
     }
@@ -127,7 +110,6 @@ public class Metadata {
      * @param aValue A value
      * @return This metadata property
      */
-    @JsonIgnore
     public Metadata setValue(final String aValue) {
         return setValue(new Value(aValue));
     }
@@ -138,7 +120,6 @@ public class Metadata {
      * @param aValue A value
      * @return This metadata property
      */
-    @JsonSetter(JsonKeys.VALUE)
     public Metadata setValue(final Value aValue) {
         Objects.requireNonNull(aValue, LOGGER.getMessage(MessageCodes.JPA_022));
         myValue = aValue;

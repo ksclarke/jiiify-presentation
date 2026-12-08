@@ -1,17 +1,7 @@
 
 package info.freelibrary.iiif.presentation.v3.services;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import info.freelibrary.iiif.presentation.v3.properties.MediaType;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
-import info.freelibrary.iiif.presentation.v3.utils.json.MediaTypeDeserializer;
-import info.freelibrary.iiif.presentation.v3.utils.json.MediaTypeKeySerializer;
-import info.freelibrary.iiif.presentation.v3.utils.json.MediaTypeSerializer;
 import info.freelibrary.util.warnings.JDK;
 
 import java.util.Objects;
@@ -22,14 +12,9 @@ import java.util.Optional;
  *
  * @param <T> The type of other service
  */
-@JsonPropertyOrder({ JsonKeys.CONTEXT, JsonKeys.V2_ID, JsonKeys.ID, JsonKeys.V2_TYPE, JsonKeys.TYPE, JsonKeys.PROFILE,
-    JsonKeys.LABEL, JsonKeys.SERVICE })
-@JsonInclude(Include.NON_EMPTY)
 abstract class AbstractOtherService<T extends AbstractOtherService<T>> extends AbstractService<T> {
 
     /** This service's format. */
-    @JsonDeserialize(using = MediaTypeDeserializer.class)
-    @JsonProperty(JsonKeys.FORMAT)
     private MediaType myFormat;
 
     /**
@@ -58,8 +43,6 @@ abstract class AbstractOtherService<T extends AbstractOtherService<T>> extends A
      *
      * @return The service's media-type
      */
-    @JsonInclude(Include.NON_EMPTY)
-    @JsonSerialize(contentUsing = MediaTypeSerializer.class, keyUsing = MediaTypeKeySerializer.class)
     public Optional<MediaType> getFormat() {
         return Optional.ofNullable(myFormat);
     }

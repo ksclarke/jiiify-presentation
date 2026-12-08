@@ -10,18 +10,11 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-
 import info.freelibrary.iiif.presentation.v3.properties.Property;
-import info.freelibrary.iiif.presentation.v3.utils.json.PropertiesDeserializer;
-import info.freelibrary.iiif.presentation.v3.utils.json.PropertiesSerializer;
 
 /**
  * A wrapper for I18n properties.
  */
-@JsonSerialize(using = PropertiesSerializer.class)
-@JsonDeserialize(using = PropertiesDeserializer.class)
 public class Properties implements Iterable<Property> {
 
     /** The internal representation of the Properties object. */

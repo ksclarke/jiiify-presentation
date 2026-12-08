@@ -1,9 +1,6 @@
 
 package info.freelibrary.iiif.presentation.v3.annotation;
 
-import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import info.freelibrary.iiif.presentation.v3.Annotation;
 import info.freelibrary.iiif.presentation.v3.CanvasResource;
 import info.freelibrary.iiif.presentation.v3.ContextList;
@@ -14,9 +11,6 @@ import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.properties.Label;
 import info.freelibrary.iiif.presentation.v3.properties.TimeMode;
 import info.freelibrary.iiif.presentation.v3.properties.selectors.MediaFragmentSelector;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
-import info.freelibrary.iiif.presentation.v3.utils.json.WebAnnotationDeserializer;
-import info.freelibrary.iiif.presentation.v3.utils.json.WebAnnotationSerializer;
 import info.freelibrary.util.ListUtils;
 
 import java.net.URI;
@@ -31,8 +25,6 @@ import java.util.stream.Collectors;
  * A base class for the Web annotations found in the <code>annotations</code> package. May also serve as a base class
  * for other annotations too.
  */
-@JsonSerialize(using = WebAnnotationSerializer.class)
-@JsonDeserialize(using = WebAnnotationDeserializer.class)
 public class WebAnnotation implements Annotation<WebAnnotation> {
 
     /** A boolean flag indicating whether the annotation body contains a choice. */
@@ -170,7 +162,7 @@ public class WebAnnotation implements Annotation<WebAnnotation> {
     }
 
     /**
-     * Creates a new Web annotation for Jackson's deserialization purposes.
+     * Creates an empty Web annotation, for a subclass to fill in.
      */
     protected WebAnnotation() {
         super();
@@ -256,7 +248,6 @@ public class WebAnnotation implements Annotation<WebAnnotation> {
      * @return The motivation
      */
     @Override
-    @JsonGetter(JsonKeys.MOTIVATION)
     public Optional<Motivation> getMotivation() {
         return Optional.ofNullable(myMotivation);
     }

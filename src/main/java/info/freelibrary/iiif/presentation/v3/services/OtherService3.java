@@ -1,13 +1,9 @@
 
 package info.freelibrary.iiif.presentation.v3.services;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
-
 /**
  * A generic service class for other service implementations.
  */
-@JsonInclude(Include.NON_EMPTY)
 public final class OtherService3 extends AbstractOtherService<OtherService3> implements OtherService {
 
     /**

@@ -3,18 +3,10 @@ package info.freelibrary.iiif.presentation.v3.services;
 
 import static java.util.stream.Collectors.toCollection;
 
-import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.fasterxml.jackson.annotation.JsonSetter;
 import info.freelibrary.iiif.presentation.v3.services.image.Format;
-import info.freelibrary.iiif.presentation.v3.services.image.ImageAPI;
 import info.freelibrary.iiif.presentation.v3.services.image.Quality;
 import info.freelibrary.iiif.presentation.v3.services.image.Size;
 import info.freelibrary.iiif.presentation.v3.services.image.Tile;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.util.warnings.JDK;
 
 import java.util.ArrayList;
@@ -25,10 +17,6 @@ import java.util.Optional;
 /**
  * Abstract base class for image services.
  */
-@JsonPropertyOrder({ JsonKeys.ID, JsonKeys.V2_ID, JsonKeys.TYPE, JsonKeys.V2_TYPE, JsonKeys.PROFILE,
-    ImageAPI.EXTRA_FORMATS, ImageAPI.EXTRA_QUALITIES, ImageAPI.PROTOCOL, ImageAPI.TILES, JsonKeys.HEIGHT,
-    JsonKeys.WIDTH, ImageAPI.SCALE_FACTORS })
-@JsonInclude(Include.NON_EMPTY)
 abstract class AbstractImageService<T extends AbstractImageService<T>> extends AbstractService<T> {
 
     /** The image service's formats. */
@@ -53,7 +41,7 @@ abstract class AbstractImageService<T extends AbstractImageService<T>> extends A
     private int myWidth;
 
     /**
-     * An empty constructor for Jackson's deserialization process.
+     * Creates an empty image service, for a subclass to fill in.
      */
     protected AbstractImageService() {
         super();
@@ -75,7 +63,6 @@ abstract class AbstractImageService<T extends AbstractImageService<T>> extends A
      *
      * @return The service's extra image formats
      */
-    @JsonGetter(ImageAPI.EXTRA_FORMATS)
     public List<Format> getExtraFormats() {
         if (myFormats == null) {
             myFormats = new ArrayList<>();
@@ -89,7 +76,6 @@ abstract class AbstractImageService<T extends AbstractImageService<T>> extends A
      *
      * @return The service's extra image qualities
      */
-    @JsonGetter(ImageAPI.EXTRA_QUALITIES)
     public List<Quality> getExtraQualities() {
         if (myQualities == null) {
             myQualities = new ArrayList<>();
@@ -103,8 +89,6 @@ abstract class AbstractImageService<T extends AbstractImageService<T>> extends A
      *
      * @return The image service's height
      */
-    @JsonGetter(JsonKeys.HEIGHT)
-    @JsonInclude(Include.NON_DEFAULT)
     public int getHeight() {
         return myHeight;
     }
@@ -114,7 +98,6 @@ abstract class AbstractImageService<T extends AbstractImageService<T>> extends A
      *
      * @return The service's optional protocol if it's been set; else, an empty optional
      */
-    @JsonGetter(ImageAPI.PROTOCOL)
     public Optional<String> getProtocol() {
         return myProtocolIsSet ? Optional.of("http://iiif.io/api/image") : Optional.empty();
     }
@@ -124,7 +107,6 @@ abstract class AbstractImageService<T extends AbstractImageService<T>> extends A
      *
      * @return The image service sizes
      */
-    @JsonGetter(ImageAPI.SIZES)
     public List<Size> getSizes() {
         if (mySizes == null) {
             mySizes = new ArrayList<>();
@@ -138,7 +120,6 @@ abstract class AbstractImageService<T extends AbstractImageService<T>> extends A
      *
      * @return The image service tiles
      */
-    @JsonGetter(ImageAPI.TILES)
     public List<Tile> getTiles() {
         if (myTiles == null) {
             myTiles = new ArrayList<>();
@@ -152,8 +133,6 @@ abstract class AbstractImageService<T extends AbstractImageService<T>> extends A
      *
      * @return The service images's width
      */
-    @JsonGetter(JsonKeys.WIDTH)
-    @JsonInclude(Include.NON_DEFAULT)
     public int getWidth() {
         return myWidth;
     }
@@ -164,7 +143,6 @@ abstract class AbstractImageService<T extends AbstractImageService<T>> extends A
      * @param aFormatArray An array of extra formats
      * @return This service
      */
-    @JsonIgnore
     public T setExtraFormats(final Format... aFormatArray) {
         return setExtraFormats(Arrays.asList(aFormatArray));
     }
@@ -176,7 +154,6 @@ abstract class AbstractImageService<T extends AbstractImageService<T>> extends A
      * @return This service
      */
     @SuppressWarnings({ JDK.UNCHECKED })
-    @JsonSetter(ImageAPI.EXTRA_FORMATS)
     public T setExtraFormats(final List<Format> aFormatList) {
         myFormats = aFormatList;
         return (T) this;
@@ -189,7 +166,6 @@ abstract class AbstractImageService<T extends AbstractImageService<T>> extends A
      * @return This service
      */
     @SuppressWarnings({ JDK.UNCHECKED })
-    @JsonSetter(ImageAPI.EXTRA_QUALITIES)
     public T setExtraQualities(final List<Quality> aQualityList) {
         myQualities = aQualityList;
         return (T) this;
@@ -201,7 +177,6 @@ abstract class AbstractImageService<T extends AbstractImageService<T>> extends A
      * @param aQualityArray An array of extra qualities
      * @return This service
      */
-    @JsonIgnore
     public T setExtraQualities(final Quality... aQualityArray) {
         return setExtraQualities(Arrays.asList(aQualityArray));
     }
@@ -212,7 +187,6 @@ abstract class AbstractImageService<T extends AbstractImageService<T>> extends A
      * @param aHeight A height
      * @return This image service
      */
-    @JsonSetter(JsonKeys.HEIGHT)
     @SuppressWarnings({ JDK.UNCHECKED })
     public T setHeight(final int aHeight) {
         myHeight = aHeight;
@@ -225,7 +199,6 @@ abstract class AbstractImageService<T extends AbstractImageService<T>> extends A
      * @param aSetValue Whether the protocol should be serialized
      * @return The image service
      */
-    @JsonIgnore
     @SuppressWarnings({ JDK.UNCHECKED })
     public T setProtocol(final boolean aSetValue) {
         myProtocolIsSet = aSetValue;
@@ -239,7 +212,6 @@ abstract class AbstractImageService<T extends AbstractImageService<T>> extends A
      * @return This service
      */
     @SuppressWarnings({ JDK.UNCHECKED })
-    @JsonSetter(ImageAPI.SIZES)
     public T setSizes(final List<Size> aSizeList) {
         mySizes = aSizeList;
         return (T) this;
@@ -251,7 +223,6 @@ abstract class AbstractImageService<T extends AbstractImageService<T>> extends A
      * @param aSizeArray A list of sizes for the service
      * @return This image service
      */
-    @JsonIgnore
     public T setSizes(final Size... aSizeArray) {
         return setSizes(Arrays.asList(aSizeArray));
     }
@@ -263,7 +234,6 @@ abstract class AbstractImageService<T extends AbstractImageService<T>> extends A
      * @return This image service
      */
     @SuppressWarnings({ JDK.UNCHECKED })
-    @JsonSetter(ImageAPI.TILES)
     public T setTiles(final List<Tile> aTileList) {
         myTiles = aTileList;
         return (T) this;
@@ -275,7 +245,6 @@ abstract class AbstractImageService<T extends AbstractImageService<T>> extends A
      * @param aTileArray An array of tiles for the service
      * @return This image service
      */
-    @JsonIgnore
     public T setTiles(final Tile... aTileArray) {
         return setTiles(Arrays.asList(aTileArray));
     }
@@ -286,7 +255,6 @@ abstract class AbstractImageService<T extends AbstractImageService<T>> extends A
      * @param aWidth A width
      * @return This image service
      */
-    @JsonSetter(JsonKeys.WIDTH)
     @SuppressWarnings({ JDK.UNCHECKED })
     public T setWidth(final int aWidth) {
         myWidth = aWidth;

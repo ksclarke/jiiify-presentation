@@ -1,13 +1,6 @@
 
 package info.freelibrary.iiif.presentation.v3.services;
 
-import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.fasterxml.jackson.annotation.JsonSetter;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
 import info.freelibrary.util.Logger;
 import info.freelibrary.util.LoggerFactory;
@@ -18,10 +11,6 @@ import java.util.Optional;
 /**
  * A version 1 authentication cookie service.
  */
-@JsonPropertyOrder({ JsonKeys.CONTEXT, JsonKeys.V2_ID, JsonKeys.V2_TYPE, JsonKeys.PROFILE, JsonKeys.LABEL,
-    JsonKeys.HEADER, JsonKeys.DESCRIPTION, JsonKeys.CONFIRM_LABEL, JsonKeys.FAILURE_HEADER,
-    JsonKeys.FAILURE_DESCRIPTION, JsonKeys.SERVICE })
-@JsonInclude(Include.NON_EMPTY)
 abstract class AbstractCookieService<T extends AbstractCookieService<T>> extends AbstractService<T> {
 
     /** Context for the abstract cookie service. */
@@ -34,13 +23,9 @@ abstract class AbstractCookieService<T extends AbstractCookieService<T>> extends
     private static final Logger LOGGER = LoggerFactory.getLogger(AbstractCookieService.class, MessageCodes.BUNDLE);
 
     /** The service's failure description. */
-    @JsonProperty(JsonKeys.FAILURE_DESCRIPTION)
-    @JsonInclude(Include.NON_ABSENT)
     private String myFailureDescription;
 
     /** The failure header for the service's failure description. */
-    @JsonProperty(JsonKeys.FAILURE_HEADER)
-    @JsonInclude(Include.NON_ABSENT)
     private String myFailureHeader;
 
     /**
@@ -67,7 +52,6 @@ abstract class AbstractCookieService<T extends AbstractCookieService<T>> extends
      *
      * @return The cookie service's context
      */
-    @JsonGetter(JsonKeys.CONTEXT)
     public String getContext() {
         return CONTEXT;
     }
@@ -96,7 +80,6 @@ abstract class AbstractCookieService<T extends AbstractCookieService<T>> extends
      * @return The ID as a URI
      */
     @Override
-    @JsonGetter(JsonKeys.V2_ID)
     public Optional<String> getID() {
         return super.getID();
     }
@@ -105,7 +88,6 @@ abstract class AbstractCookieService<T extends AbstractCookieService<T>> extends
      * Gets the cookie service type.
      */
     @Override
-    @JsonGetter(JsonKeys.V2_TYPE)
     public Optional<String> getType() {
         return super.getType();
     }
@@ -141,7 +123,6 @@ abstract class AbstractCookieService<T extends AbstractCookieService<T>> extends
      * @return This cookie service
      */
     @Override
-    @JsonSetter(JsonKeys.V2_ID)
     public T setID(final String aID) {
         return super.setID(aID);
     }
@@ -154,7 +135,6 @@ abstract class AbstractCookieService<T extends AbstractCookieService<T>> extends
      * @throws IllegalArgumentException If an incorrect type for the service class is set
      */
     @Override
-    @JsonSetter(JsonKeys.V2_TYPE)
     public T setType(final String aType) {
         final String type = AuthCookieService.class.getSimpleName();
 

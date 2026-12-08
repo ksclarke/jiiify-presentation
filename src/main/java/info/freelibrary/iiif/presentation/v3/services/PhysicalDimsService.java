@@ -1,13 +1,7 @@
 
 package info.freelibrary.iiif.presentation.v3.services;
 
-import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import info.freelibrary.iiif.presentation.v3.Service;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.util.DoubleUtils;
 
 import java.net.URI;
@@ -18,18 +12,15 @@ import java.util.Optional;
  * A <a href="https://iiif.io/api/annex/services/#physical-dimensions">physical dimensions service</a> that provides
  * information useful for rulers, etc.
  */
-@JsonInclude(Include.NON_EMPTY)
 public class PhysicalDimsService extends AbstractService<PhysicalDimsService> implements Service {
 
     /** The JSON-LD context of a physical dimensions service. */
     public static final String CONTEXT = "http://iiif.io/api/annex/services/physdim/1/context.json";
 
     /** The physical scale of the service. */
-    @JsonProperty(JsonKeys.PHYSICAL_SCALE)
     private double myPhysicalScale;
 
     /** The physical scale units of the service. */
-    @JsonProperty(JsonKeys.PHYSICAL_UNITS)
     private String myPhysicalUnits;
 
     /**
@@ -87,7 +78,6 @@ public class PhysicalDimsService extends AbstractService<PhysicalDimsService> im
      *
      * @return The service's context
      */
-    @JsonGetter(JsonKeys.CONTEXT)
     public String getContext() {
         return CONTEXT;
     }
@@ -117,7 +107,6 @@ public class PhysicalDimsService extends AbstractService<PhysicalDimsService> im
      * @param aPhysicalUnits The physical units
      * @return The physical dimensions service
      */
-    @JsonIgnore
     public PhysicalDimsService setDims(final double aPhysicalScale, final String aPhysicalUnits) {
         myPhysicalScale = DoubleUtils.requireValidPositive(aPhysicalScale);
         myPhysicalUnits = Objects.requireNonNull(aPhysicalUnits);

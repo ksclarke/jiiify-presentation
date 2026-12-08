@@ -7,7 +7,6 @@ import info.freelibrary.iiif.presentation.v3.content.TextContent;
 import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.properties.MediaType;
 import info.freelibrary.iiif.presentation.v3.properties.selectors.Selector;
-import info.freelibrary.util.warnings.Eclipse;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -103,9 +102,8 @@ public non-sealed class SpecificResource extends Target implements ContentResour
     }
 
     /**
-     * Allows Jackson to create a new SpecificResource while deserializing JSON.
+     * Creates an empty specific resource, for a subclass to fill in.
      */
-    @SuppressWarnings(Eclipse.UNUSED)
     protected SpecificResource() {
         super();
     }

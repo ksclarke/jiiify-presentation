@@ -1,7 +1,6 @@
 
 package info.freelibrary.iiif.presentation.v3.properties.behaviors;
 
-import com.fasterxml.jackson.annotation.JsonValue;
 import info.freelibrary.iiif.presentation.v3.Collection;
 import info.freelibrary.iiif.presentation.v3.properties.Behavior;
 
@@ -68,7 +67,6 @@ public enum CollectionBehavior implements Behavior {
      * Gets a string representation of a collection behavior.
      */
     @Override
-    @JsonValue
     public String toString() {
         return myLabel;
     }

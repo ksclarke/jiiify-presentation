@@ -1,10 +1,8 @@
 
 package info.freelibrary.iiif.presentation.v3.content;
 
-import com.fasterxml.jackson.annotation.JsonSetter;
 import info.freelibrary.iiif.presentation.v3.Annotation;
 import info.freelibrary.iiif.presentation.v3.properties.MediaType;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 
 import java.util.Optional;
 
@@ -41,7 +39,6 @@ public interface ContentResource<T extends ContentResource<T>> {
      * @param aMediaType A media type
      * @return The content resource
      */
-    @JsonSetter(JsonKeys.FORMAT)
     T setFormat(MediaType aMediaType);
 
     /**

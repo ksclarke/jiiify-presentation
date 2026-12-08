@@ -1,9 +1,6 @@
 
 package info.freelibrary.iiif.presentation.v3.properties;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonValue;
-
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
@@ -65,7 +62,6 @@ public class NavDate {
      *
      * @return A string representation of the navigation date
      */
-    @JsonValue
     public String getString() {
         return myZonedDateTime;
     }
@@ -75,7 +71,6 @@ public class NavDate {
      *
      * @return A zoned date time representation of the navigation date
      */
-    @JsonIgnore
     public ZonedDateTime getZonedDateTime() {
         return ZonedDateTime.parse(myZonedDateTime);
     }

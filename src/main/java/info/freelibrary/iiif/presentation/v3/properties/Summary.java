@@ -3,11 +3,7 @@ package info.freelibrary.iiif.presentation.v3.properties;
 
 import static java.util.stream.Collectors.toCollection;
 
-import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import info.freelibrary.iiif.presentation.v3.utils.I18nUtils;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
-import info.freelibrary.iiif.presentation.v3.utils.json.SummaryDeserializer;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,7 +13,6 @@ import java.util.List;
  * displayed. This could be used as a brief description for item level search results, for small-screen environments, or
  * as an alternative user interface when the metadata property is not currently being rendered.
  */
-@JsonDeserialize(using = SummaryDeserializer.class)
 public class Summary extends I18nProperty<Summary> {
 
     /**
@@ -86,7 +81,6 @@ public class Summary extends I18nProperty<Summary> {
     }
 
     @Override
-    @JsonGetter(JsonKeys.SUMMARY)
     protected Object toMap() {
         return super.toMap();
     }

@@ -1,17 +1,12 @@
 
 package info.freelibrary.iiif.presentation.v3.annotation;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import info.freelibrary.iiif.presentation.v3.CanvasResource;
 import info.freelibrary.iiif.presentation.v3.Manifest;
 import info.freelibrary.iiif.presentation.v3.properties.selectors.MediaFragmentSelector;
 import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
-import info.freelibrary.iiif.presentation.v3.utils.json.WebAnnotationDeserializer;
-import info.freelibrary.iiif.presentation.v3.utils.json.WebAnnotationSerializer;
 import info.freelibrary.util.Logger;
 import info.freelibrary.util.LoggerFactory;
-import info.freelibrary.util.warnings.Eclipse;
 
 import java.util.List;
 
@@ -20,8 +15,6 @@ import java.util.List;
  * compact format that can be used to initialize the view of that resource in any client. For more information, see the
  * <a href="https://iiif.io/api/content-state/1.0/">IIIF Content State API</a> specification.
  */
-@JsonSerialize(using = WebAnnotationSerializer.class)
-@JsonDeserialize(using = WebAnnotationDeserializer.class)
 public class ContentStateAnnotation extends WebAnnotation {
 
     /** The Content State annotation's logger. */
@@ -94,15 +87,6 @@ public class ContentStateAnnotation extends WebAnnotation {
      */
     public ContentStateAnnotation(final String aID, final Target... aTargetArray) {
         super(aID, aTargetArray);
-        setMotivation(Motivation.fromLabel(Purpose.CONTENT_STATE));
-    }
-
-    /**
-     * Creates a content state annotation. This is used by Jackson's deserialization processes.
-     */
-    @SuppressWarnings(Eclipse.UNUSED)
-    private ContentStateAnnotation() {
-        super();
         setMotivation(Motivation.fromLabel(Purpose.CONTENT_STATE));
     }
 

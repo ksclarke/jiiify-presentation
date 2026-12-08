@@ -1,17 +1,10 @@
 
 package info.freelibrary.iiif.presentation.v3.content;
 
-import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.fasterxml.jackson.annotation.JsonSetter;
 import info.freelibrary.iiif.presentation.v3.ResourceTypes;
 import info.freelibrary.iiif.presentation.v3.properties.Behavior;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.BehaviorList;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.ResourceBehavior;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,8 +13,6 @@ import java.util.Objects;
 /**
  * Video content that can be associated with an annotation or used as a thumbnail.
  */
-@JsonPropertyOrder({ JsonKeys.ID, JsonKeys.TYPE, JsonKeys.THUMBNAIL, JsonKeys.HEIGHT, JsonKeys.WIDTH, JsonKeys.DURATION,
-    JsonKeys.FORMAT, JsonKeys.LANGUAGE })
 public class VideoContent extends AbstractContentResource<VideoContent> implements SpatialContentResource<VideoContent>,
         TemporalContentResource<VideoContent>, AnnotatedContentResource<VideoContent> {
 
@@ -64,13 +55,6 @@ public class VideoContent extends AbstractContentResource<VideoContent> implemen
         super.copyTo(aVideoContent);
     }
 
-    /**
-     * Creates a video content resource.
-     */
-    private VideoContent() {
-        super(ResourceTypes.VIDEO, ResourceBehavior.class);
-    }
-
     @Override
     public VideoContent copy() {
         return new VideoContent(this);
@@ -100,8 +84,6 @@ public class VideoContent extends AbstractContentResource<VideoContent> implemen
      * @return The duration of the video content
      */
     @Override
-    @JsonGetter(JsonKeys.DURATION)
-    @JsonInclude(Include.NON_DEFAULT)
     public float getDuration() {
         return myDuration;
     }
@@ -113,7 +95,6 @@ public class VideoContent extends AbstractContentResource<VideoContent> implemen
      * @return The video content
      */
     @Override
-    @JsonSetter(JsonKeys.DURATION)
     public VideoContent setDuration(final Number aDuration) {
         myDuration = convertToFinitePositiveFloat(aDuration);
         return this;
@@ -125,8 +106,6 @@ public class VideoContent extends AbstractContentResource<VideoContent> implemen
      * @return The video's height
      */
     @Override
-    @JsonGetter(JsonKeys.HEIGHT)
-    @JsonInclude(Include.NON_DEFAULT)
     public int getHeight() {
         return myHeight;
     }
@@ -137,7 +116,6 @@ public class VideoContent extends AbstractContentResource<VideoContent> implemen
      * @param aHeight The video's height
      * @return The video
      */
-    @JsonSetter(JsonKeys.HEIGHT)
     private VideoContent setHeight(final int aHeight) {
         myHeight = aHeight;
         return this;
@@ -149,8 +127,6 @@ public class VideoContent extends AbstractContentResource<VideoContent> implemen
      * @return The video's width
      */
     @Override
-    @JsonGetter(JsonKeys.WIDTH)
-    @JsonInclude(Include.NON_DEFAULT)
     public int getWidth() {
         return myWidth;
     }
@@ -161,7 +137,6 @@ public class VideoContent extends AbstractContentResource<VideoContent> implemen
      * @param aWidth The video's width
      * @return The video
      */
-    @JsonSetter(JsonKeys.WIDTH)
     private VideoContent setWidth(final int aWidth) {
         myWidth = aWidth;
         return this;
@@ -173,13 +148,11 @@ public class VideoContent extends AbstractContentResource<VideoContent> implemen
     }
 
     @Override
-    @JsonIgnore
     public final VideoContent setBehaviors(final Behavior... aBehaviorArray) {
         return setBehaviors(new BehaviorList(ResourceBehavior.class, aBehaviorArray));
     }
 
     @Override
-    @JsonIgnore
     public final VideoContent setBehaviors(final List<Behavior> aBehaviorList) {
         final VideoContent videoContent;
 
@@ -201,7 +174,6 @@ public class VideoContent extends AbstractContentResource<VideoContent> implemen
      * @return This video content
      */
     @Override
-    @JsonIgnore
     public VideoContent setWidthHeight(final int aWidth, final int aHeight) {
         setWidth(aWidth);
         setHeight(aHeight);

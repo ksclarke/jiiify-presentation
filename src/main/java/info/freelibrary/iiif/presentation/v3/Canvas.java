@@ -1,17 +1,11 @@
 
 package info.freelibrary.iiif.presentation.v3;
 
-import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.fasterxml.jackson.annotation.JsonSetter;
 import info.freelibrary.iiif.presentation.v3.annotation.PaintingAnnotation;
 import info.freelibrary.iiif.presentation.v3.content.ContentResource;
 import info.freelibrary.iiif.presentation.v3.id.Minter;
 import info.freelibrary.iiif.presentation.v3.properties.Label;
 import info.freelibrary.iiif.presentation.v3.properties.selectors.MediaFragmentSelector;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
-import info.freelibrary.util.warnings.Eclipse;
 import info.freelibrary.util.warnings.PMD;
 
 import java.util.List;
@@ -88,14 +82,6 @@ public class Canvas extends AbstractCanvas<Canvas> implements CanvasResource<Can
     }
 
     /**
-     * Creates a blank new canvas. This is just used by Jackson's deserialization processes.
-     */
-    @SuppressWarnings(Eclipse.UNUSED)
-    private Canvas() {
-        super();
-    }
-
-    /**
      * Creates a copy of this canvas.
      *
      * @return A copy of this canvas
@@ -128,15 +114,11 @@ public class Canvas extends AbstractCanvas<Canvas> implements CanvasResource<Can
      *
      * @return The accompanying canvas
      */
-    @JsonGetter(JsonKeys.ACCOMPANYING_CANVAS)
-    @JsonInclude(Include.NON_ABSENT)
     public Optional<AccompanyingCanvas> getAccompanyingCanvas() {
         return Optional.ofNullable(myAccompanyingCanvas);
     }
 
     @Override
-    @JsonGetter(JsonKeys.ITEMS)
-    @JsonInclude(Include.NON_NULL)
     public List<AnnotationPage<PaintingAnnotation>> getPaintingPages() {
         // This getPaintingPages overrides the parent class method because of the NON_NULL serialization configuration
         // This allows outputting a missing items array (Cf. https://iiif.io/api/cookbook/recipe/0283-missing-image/)
@@ -148,8 +130,6 @@ public class Canvas extends AbstractCanvas<Canvas> implements CanvasResource<Can
      *
      * @return A placeholder canvas
      */
-    @JsonGetter(JsonKeys.PLACEHOLDER_CANVAS)
-    @JsonInclude(Include.NON_ABSENT)
     public Optional<PlaceholderCanvas> getPlaceholderCanvas() {
         return Optional.ofNullable(myPlaceholderCanvas);
     }
@@ -231,7 +211,6 @@ public class Canvas extends AbstractCanvas<Canvas> implements CanvasResource<Can
      * @param aCanvas An accompanying canvas
      * @return This canvas
      */
-    @JsonSetter(JsonKeys.ACCOMPANYING_CANVAS)
     public Canvas setAccompanyingCanvas(final AccompanyingCanvas aCanvas) {
         myAccompanyingCanvas = aCanvas;
         return this;
@@ -243,7 +222,6 @@ public class Canvas extends AbstractCanvas<Canvas> implements CanvasResource<Can
      * @param aCanvas A placeholder canvas
      * @return This canvas
      */
-    @JsonSetter(JsonKeys.PLACEHOLDER_CANVAS)
     public Canvas setPlaceholderCanvas(final PlaceholderCanvas aCanvas) {
         myPlaceholderCanvas = aCanvas;
         return this;

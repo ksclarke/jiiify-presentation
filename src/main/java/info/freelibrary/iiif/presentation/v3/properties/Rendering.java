@@ -1,9 +1,6 @@
 
 package info.freelibrary.iiif.presentation.v3.properties;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
-
 /**
  * A resource that is an alternative, non-IIIF representation of the resource that has the <code>rendering</code>
  * property. Examples include a rendering of a book as a PDF or EPUB, a slide deck with images of a building, or a 3D
@@ -32,13 +29,6 @@ public class Rendering extends AbstractLinkProperty<Rendering> {
     }
 
     /**
-     * Constructs the rendering for Jackson's deserialization process.
-     */
-    private Rendering() {
-        super();
-    }
-
-    /**
      * Creates a copy of this rendering.
      *
      * @return A copy of this rendering
@@ -52,7 +42,6 @@ public class Rendering extends AbstractLinkProperty<Rendering> {
      *
      * @return A descriptive label
      */
-    @JsonInclude(Include.NON_EMPTY)
     public Label getLabel() {
         return myLabel;
     }

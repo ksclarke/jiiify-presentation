@@ -1,7 +1,6 @@
 
 package info.freelibrary.iiif.presentation.v3.properties;
 
-import com.fasterxml.jackson.annotation.JsonValue;
 import info.freelibrary.util.Labeled;
 
 import java.util.Optional;
@@ -41,7 +40,6 @@ public class TextGranularity implements Labeled {
      * @return A label for the text granularity level
      */
     @Override
-    @JsonValue
     public String label() {
         return myLabel;
     }
@@ -112,7 +110,6 @@ public class TextGranularity implements Labeled {
          * @return A label for the text granularity level
          */
         @Override
-        @JsonValue
         public String label() {
             return myLabel;
         }

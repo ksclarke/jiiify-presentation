@@ -1,18 +1,9 @@
 
 package info.freelibrary.iiif.presentation.v3.services.image;
 
-import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.fasterxml.jackson.annotation.JsonSetter;
-
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
-
 /**
  * An Image API size.
  */
-@JsonPropertyOrder({ JsonKeys.HEIGHT, JsonKeys.WIDTH })
 public class Size {
 
     /**
@@ -67,8 +58,6 @@ public class Size {
      *
      * @return The size height
      */
-    @JsonGetter(JsonKeys.HEIGHT)
-    @JsonInclude(Include.NON_DEFAULT)
     public int getHeight() {
         return myHeight;
     }
@@ -78,8 +67,6 @@ public class Size {
      *
      * @return The size width
      */
-    @JsonGetter(JsonKeys.WIDTH)
-    @JsonInclude(Include.NON_DEFAULT)
     public int getWidth() {
         return myWidth;
     }
@@ -90,7 +77,6 @@ public class Size {
      * @param aHeight A size height
      * @return This size
      */
-    @JsonSetter(JsonKeys.HEIGHT)
     public Size setHeight(final int aHeight) {
         myHeight = aHeight;
         return this;
@@ -102,7 +88,6 @@ public class Size {
      * @param aWidth A size width
      * @return This size
      */
-    @JsonSetter(JsonKeys.WIDTH)
     public Size setWidth(final int aWidth) {
         myWidth = aWidth;
         return this;

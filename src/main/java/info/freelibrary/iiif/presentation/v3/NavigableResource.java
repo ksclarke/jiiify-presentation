@@ -1,23 +1,12 @@
 
 package info.freelibrary.iiif.presentation.v3;
 
-import com.fasterxml.jackson.annotation.JsonFilter;
-import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonSetter;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import info.freelibrary.iiif.presentation.v3.exts.geo.NavPlace;
 import info.freelibrary.iiif.presentation.v3.properties.Behavior;
 import info.freelibrary.iiif.presentation.v3.properties.Label;
 import info.freelibrary.iiif.presentation.v3.properties.NavDate;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.BehaviorList;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
-import info.freelibrary.iiif.presentation.v3.utils.json.ContextFilterProvider;
-import info.freelibrary.iiif.presentation.v3.utils.json.ContextListDeserializer;
-import info.freelibrary.iiif.presentation.v3.utils.json.ContextListSerializer;
 import info.freelibrary.util.IllegalArgumentI18nException;
 import info.freelibrary.util.warnings.JDK;
 import info.freelibrary.util.warnings.PMD;
@@ -32,13 +21,9 @@ import java.util.Optional;
  *
  * @param <T> The type of navigable resource
  */
-@JsonFilter(ContextFilterProvider.FILTER_NAME)
 public class NavigableResource<T extends NavigableResource<T>> extends AbstractResource<T> {
 
     /** The resource's contexts. */
-    @JsonProperty(JsonKeys.CONTEXT)
-    @JsonSerialize(using = ContextListSerializer.class)
-    @JsonDeserialize(using = ContextListDeserializer.class)
     private ContextList myContexts;
 
     /** The date of the navigable resource. */
@@ -148,18 +133,16 @@ public class NavigableResource<T extends NavigableResource<T>> extends AbstractR
      *
      * @return The contexts
      */
-    @JsonIgnore
     public List<URI> getContexts() {
         return getContextList();
     }
 
     /**
-     * Sets the manifest's contexts from a list that Jackson builds.
+     * Sets the resource's contexts. The presentation context is kept, once, at the end of the list.
      *
      * @param aContextList A list of contexts
      * @return This resource
      */
-    @JsonIgnore
     @SuppressWarnings({ JDK.UNCHECKED })
     public T setContexts(final List<URI> aContextList) {
         if (aContextList instanceof final ContextList contextList) {
@@ -176,7 +159,6 @@ public class NavigableResource<T extends NavigableResource<T>> extends AbstractR
      *
      * @return The navigation date
      */
-    @JsonGetter(JsonKeys.NAV_DATE)
     public Optional<NavDate> getNavDate() {
         return Optional.ofNullable(myNavDate);
     }
@@ -187,7 +169,6 @@ public class NavigableResource<T extends NavigableResource<T>> extends AbstractR
      * @param aNavDate The navigation date
      * @return This resource
      */
-    @JsonSetter(JsonKeys.NAV_DATE)
     @SuppressWarnings({ JDK.UNCHECKED })
     public T setNavDate(final NavDate aNavDate) {
         myNavDate = aNavDate;
@@ -210,7 +191,6 @@ public class NavigableResource<T extends NavigableResource<T>> extends AbstractR
      *
      * @return The navigation place
      */
-    @JsonGetter(JsonKeys.NAV_PLACE)
     public Optional<NavPlace> getNavPlace() {
         return Optional.ofNullable(myNavPlace);
     }
@@ -221,7 +201,6 @@ public class NavigableResource<T extends NavigableResource<T>> extends AbstractR
      * @param aNavPlace The navigation place
      * @return This resource
      */
-    @JsonSetter(JsonKeys.NAV_PLACE)
     @SuppressWarnings({ JDK.UNCHECKED })
     public T setNavPlace(final NavPlace aNavPlace) {
         myNavPlace = aNavPlace;
@@ -249,7 +228,6 @@ public class NavigableResource<T extends NavigableResource<T>> extends AbstractR
      *
      * @return The contexts
      */
-    @JsonIgnore
     protected final List<URI> getContextList() {
         if (myContexts == null) {
             myContexts = new ContextList();

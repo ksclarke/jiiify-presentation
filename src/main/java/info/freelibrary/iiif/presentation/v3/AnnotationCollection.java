@@ -1,21 +1,11 @@
 
 package info.freelibrary.iiif.presentation.v3;
 
-import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonSetter;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import info.freelibrary.iiif.presentation.v3.properties.Behavior;
 import info.freelibrary.iiif.presentation.v3.properties.Label;
 import info.freelibrary.iiif.presentation.v3.properties.ViewingDirection;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.BehaviorList;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.ResourceBehavior;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
-import info.freelibrary.iiif.presentation.v3.utils.json.AnnotationPageSerializer;
-import info.freelibrary.iiif.presentation.v3.utils.json.GreaterThanOneSerializer;
-import info.freelibrary.util.warnings.Eclipse;
 import info.freelibrary.util.warnings.JDK;
 
 import java.util.List;
@@ -25,19 +15,12 @@ import java.util.Optional;
 /**
  * A grouping of {@link AnnotationPage}(s) that should be managed together as a collection of {@link Annotation}(s).
  */
-@JsonInclude(JsonInclude.Include.NON_EMPTY)
 public class AnnotationCollection extends AbstractResource<AnnotationCollection> {
 
     /** The collection's first AnnotationPage. */
-    @JsonProperty(JsonKeys.FIRST)
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    @JsonSerialize(using = AnnotationPageSerializer.class)
     private AnnotationPage<?> myFirstAnnotationPage;
 
     /** The collection's last AnnotationPage. */
-    @JsonProperty(JsonKeys.LAST)
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    @JsonSerialize(using = AnnotationPageSerializer.class)
     private AnnotationPage<?> myLastAnnotationPage;
 
     /** The total number of annotations in the collection. */
@@ -82,9 +65,8 @@ public class AnnotationCollection extends AbstractResource<AnnotationCollection>
     }
 
     /**
-     * Creates a new {@code AnnotationCollection} for Jackson.
+     * Creates a new {@code AnnotationCollection} with no ID, for its copy constructor to fill in.
      */
-    @SuppressWarnings(Eclipse.UNUSED)
     private AnnotationCollection() {
         super(ResourceTypes.ANNOTATION_COLLECTION, ResourceBehavior.class);
     }
@@ -120,7 +102,6 @@ public class AnnotationCollection extends AbstractResource<AnnotationCollection>
      * @param <T> A type of annotation
      * @return An optional annotation page
      */
-    @JsonIgnore
     @SuppressWarnings({ JDK.UNCHECKED })
     public <T extends Annotation<T>> Optional<AnnotationPage<T>> getFirstPage() {
         return Optional.ofNullable((AnnotationPage<T>) myFirstAnnotationPage);
@@ -132,7 +113,6 @@ public class AnnotationCollection extends AbstractResource<AnnotationCollection>
      * @param <T> A type of annotation
      * @return An optional annotation page
      */
-    @JsonIgnore
     @SuppressWarnings({ JDK.UNCHECKED })
     public <T extends Annotation<T>> Optional<AnnotationPage<T>> getLastPage() {
         return Optional.ofNullable((AnnotationPage<T>) myLastAnnotationPage);
@@ -143,8 +123,6 @@ public class AnnotationCollection extends AbstractResource<AnnotationCollection>
      *
      * @return The total number of annotations in the collection
      */
-    @JsonGetter(JsonKeys.TOTAL)
-    @JsonSerialize(using = GreaterThanOneSerializer.class)
     public int getTotal() {
         return myTotal;
     }
@@ -154,7 +132,6 @@ public class AnnotationCollection extends AbstractResource<AnnotationCollection>
      *
      * @return The viewing direction
      */
-    @JsonGetter(JsonKeys.VIEWING_DIRECTION)
     public Optional<ViewingDirection> getViewingDirection() {
         return Optional.ofNullable(myViewingDirection);
     }
@@ -165,13 +142,11 @@ public class AnnotationCollection extends AbstractResource<AnnotationCollection>
     }
 
     @Override
-    @JsonIgnore
     public AnnotationCollection setBehaviors(final Behavior... aBehaviorArray) {
         return setBehaviors(new BehaviorList(ResourceBehavior.class, aBehaviorArray));
     }
 
     @Override
-    @JsonIgnore
     public AnnotationCollection setBehaviors(final List<Behavior> aBehaviorList) {
         final AnnotationCollection collection;
 
@@ -191,7 +166,6 @@ public class AnnotationCollection extends AbstractResource<AnnotationCollection>
      * @param anAnnotationPage The first annotation page
      * @return This collection
      */
-    @JsonSetter(JsonKeys.FIRST)
     public AnnotationCollection setFirstPage(final AnnotationPage<?> anAnnotationPage) {
         myFirstAnnotationPage = anAnnotationPage;
         return this;
@@ -203,7 +177,6 @@ public class AnnotationCollection extends AbstractResource<AnnotationCollection>
      * @param anAnnotationPage An annotation page
      * @return This annotation collection
      */
-    @JsonSetter(JsonKeys.LAST)
     public AnnotationCollection setLastPage(final AnnotationPage<?> anAnnotationPage) {
         myLastAnnotationPage = anAnnotationPage;
         return this;
@@ -215,7 +188,6 @@ public class AnnotationCollection extends AbstractResource<AnnotationCollection>
      * @param aTotal A total number of annotations in the collection
      * @return This annotation collection
      */
-    @JsonSetter(JsonKeys.TOTAL)
     public AnnotationCollection setTotal(final int aTotal) {
         myTotal = aTotal;
         return this;
@@ -227,7 +199,6 @@ public class AnnotationCollection extends AbstractResource<AnnotationCollection>
      * @param aViewingDirection A viewing direction
      * @return The annotation collection
      */
-    @JsonSetter(JsonKeys.VIEWING_DIRECTION)
     public AnnotationCollection setViewingDirection(final ViewingDirection aViewingDirection) {
         myViewingDirection = aViewingDirection;
         return this;

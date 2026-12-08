@@ -1,21 +1,9 @@
 
 package info.freelibrary.iiif.presentation.v3.properties;
 
-import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.fasterxml.jackson.annotation.JsonSetter;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import info.freelibrary.iiif.presentation.v3.id.UriUtils;
 import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
-import info.freelibrary.iiif.presentation.v3.utils.json.MediaTypeDeserializer;
-import info.freelibrary.iiif.presentation.v3.utils.json.MediaTypeKeySerializer;
-import info.freelibrary.iiif.presentation.v3.utils.json.MediaTypeSerializer;
 import info.freelibrary.util.Logger;
 import info.freelibrary.util.LoggerFactory;
 import info.freelibrary.util.warnings.JDK;
@@ -28,40 +16,31 @@ import java.util.Optional;
 /**
  * A linking class that specific linking properties can extend.
  */
-@JsonInclude(Include.NON_EMPTY)
-@JsonPropertyOrder({ JsonKeys.ID, JsonKeys.TYPE, JsonKeys.LABEL, JsonKeys.FORMAT, JsonKeys.PROFILE, JsonKeys.LANGUAGE })
 abstract class AbstractLinkProperty<T extends AbstractLinkProperty<T>> implements Localized<T> {
 
     /** The linking property logger. */
     private static final Logger LOGGER = LoggerFactory.getLogger(AbstractLinkProperty.class, MessageCodes.BUNDLE);
 
     /** The link property label. */
-    @JsonInclude(Include.NON_EMPTY)
-    @JsonProperty(JsonKeys.LABEL)
     protected Label myLabel;
 
     /** The link property format. */
-    @JsonDeserialize(using = MediaTypeDeserializer.class)
-    @JsonProperty(JsonKeys.FORMAT)
     private MediaType myFormat;
 
     /** The link property ID. */
-    @JsonProperty(JsonKeys.ID)
     private String myID;
 
     /** The link property languages. */
     private List<String> myLanguages;
 
     /** The link property profile. */
-    @JsonProperty(JsonKeys.PROFILE)
     private String myProfile;
 
     /** The link property type. */
-    @JsonProperty(JsonKeys.TYPE)
     private String myType;
 
     /**
-     * Creates an abstract link property for the Jackson deserialization process.
+     * Creates an empty link property, for a subclass to fill in.
      */
     protected AbstractLinkProperty() {
         // This is intentionally empty
@@ -151,8 +130,6 @@ abstract class AbstractLinkProperty<T extends AbstractLinkProperty<T>> implement
      *
      * @return An optional media type format
      */
-    @JsonInclude(Include.NON_EMPTY)
-    @JsonSerialize(contentUsing = MediaTypeSerializer.class, keyUsing = MediaTypeKeySerializer.class)
     public Optional<MediaType> getFormat() {
         return Optional.ofNullable(myFormat);
     }
@@ -184,7 +161,6 @@ abstract class AbstractLinkProperty<T extends AbstractLinkProperty<T>> implement
      * @param aID An ID
      * @return The resource whose ID is being set
      */
-    @JsonSetter(JsonKeys.ID)
     @SuppressWarnings({ JDK.UNCHECKED })
     public T setID(final String aID) {
         myID = UriUtils.checkID(aID, false);
@@ -197,7 +173,6 @@ abstract class AbstractLinkProperty<T extends AbstractLinkProperty<T>> implement
      * @return A list of the resource's languages
      */
     @Override
-    @JsonGetter(JsonKeys.LANGUAGE)
     public List<String> getLanguages() {
         if (myLanguages == null) {
             myLanguages = new ArrayList<>();
@@ -211,8 +186,6 @@ abstract class AbstractLinkProperty<T extends AbstractLinkProperty<T>> implement
      *
      * @return An optional profile URI
      */
-    @JsonGetter(JsonKeys.PROFILE)
-    @JsonInclude(Include.NON_EMPTY)
     public Optional<String> getProfile() {
         return Optional.ofNullable(myProfile);
     }
@@ -223,7 +196,6 @@ abstract class AbstractLinkProperty<T extends AbstractLinkProperty<T>> implement
      * @param aProfile A profile
      * @return The resource whose profile is being set
      */
-    @JsonSetter(JsonKeys.PROFILE)
     @SuppressWarnings({ JDK.UNCHECKED })
     public T setProfile(final String aProfile) {
         myProfile = UriUtils.checkID(aProfile, false);
@@ -281,37 +253,5 @@ abstract class AbstractLinkProperty<T extends AbstractLinkProperty<T>> implement
     @Override
     public String toString() {
         return IIIFJsonb.fromEnvironment().toJsonPretty(this);
-    }
-
-    /**
-     * Used by Jackson's deserialization processes.
-     *
-     * @param aObject An object to be deserialized
-     * @return This resource
-     * @throws IllegalArgumentException If the object supplied is unsupported
-     */
-    @JsonSetter(JsonKeys.LANGUAGE)
-    private AbstractLinkProperty<T> setLanguageProperty(final Object aObject) {
-        final List<?> languageList;
-
-        if (aObject instanceof final String string) {
-            return setLanguages(string);
-        }
-
-        if (aObject instanceof final String[] array) {
-            return setLanguages(array);
-        }
-
-        if (!(aObject instanceof List)) {
-            throw new IllegalArgumentException(LOGGER.getMessage(MessageCodes.JPA_052, aObject.getClass().getName()));
-        }
-
-        languageList = (List<?>) aObject;
-
-        if (!languageList.isEmpty() && languageList.get(0) instanceof String) {
-            return setLanguages(languageList.toArray(new String[0]));
-        }
-
-        return this;
     }
 }

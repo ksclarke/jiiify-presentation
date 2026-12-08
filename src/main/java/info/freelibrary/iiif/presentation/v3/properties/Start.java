@@ -1,25 +1,15 @@
 
 package info.freelibrary.iiif.presentation.v3.properties;
 
-import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.fasterxml.jackson.annotation.JsonSetter;
 import info.freelibrary.iiif.presentation.v3.ResourceTypes;
 import info.freelibrary.iiif.presentation.v3.id.UriUtils;
 import info.freelibrary.iiif.presentation.v3.properties.selectors.Selector;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
-import info.freelibrary.util.warnings.Eclipse;
-import info.freelibrary.util.warnings.PMD;
 
 import java.util.Optional;
 
 /**
  * A start represents a start canvas or Specific Resource with a canvas source. It may appear on a Manifest or a Range.
  */
-@JsonPropertyOrder({ JsonKeys.ID, JsonKeys.TYPE, JsonKeys.SOURCE, JsonKeys.SELECTOR })
 public class Start {
 
     /**
@@ -73,14 +63,6 @@ public class Start {
     }
 
     /**
-     * A private, empty constructor for Jackson to use when deserializing.
-     */
-    @SuppressWarnings(Eclipse.UNUSED)
-    private Start() {
-        // This is intentionally empty
-    }
-
-    /**
      * Creates a copy of this start.
      *
      * @return A copy of this start
@@ -94,7 +76,6 @@ public class Start {
      *
      * @return This start's ID
      */
-    @JsonGetter(JsonKeys.ID)
     public String getID() {
         return myID;
     }
@@ -104,8 +85,6 @@ public class Start {
      *
      * @return A selector
      */
-    @JsonGetter(JsonKeys.SELECTOR)
-    @JsonInclude(Include.NON_ABSENT)
     public Optional<Selector> getSelector() {
         return Optional.ofNullable(mySelector);
     }
@@ -115,8 +94,6 @@ public class Start {
      *
      * @return The start source
      */
-    @JsonGetter(JsonKeys.SOURCE)
-    @JsonInclude(Include.NON_ABSENT)
     public Optional<String> getSource() {
         return Optional.ofNullable(mySource);
     }
@@ -126,7 +103,6 @@ public class Start {
      *
      * @return The start type
      */
-    @JsonGetter(JsonKeys.TYPE)
     public String getType() {
         return mySource == null ? ResourceTypes.CANVAS : ResourceTypes.SPECIFIC_RESOURCE;
     }
@@ -137,7 +113,6 @@ public class Start {
      * @param aID A start ID
      * @return This start
      */
-    @JsonSetter(JsonKeys.ID)
     public Start setID(final String aID) {
         myID = UriUtils.checkID(aID, true);
         return this;
@@ -150,47 +125,9 @@ public class Start {
      * @param aSelector A selector
      * @return The specific resource start
      */
-    @JsonIgnore
     public Start setSpecificResource(final String aSource, final Selector aSelector) {
         mySource = UriUtils.checkID(aSource, true);
         mySelector = aSelector;
-        return this;
-    }
-
-    /**
-     * Sets the start's selector. This is private because it's only used by Jackson's deserialization.
-     *
-     * @param aSelector A selector
-     * @return This start
-     */
-    @JsonSetter(JsonKeys.SELECTOR)
-    private Start setSelector(final Selector aSelector) {
-        mySelector = aSelector;
-        return this;
-    }
-
-    /**
-     * Sets the start's source. This is private because it's only used by Jackson's deserialization.
-     *
-     * @param aSource A start source
-     * @return This start
-     */
-    @JsonSetter(JsonKeys.SOURCE)
-    private Start setSource(final String aSource) {
-        mySource = UriUtils.checkID(aSource, true);
-        return this;
-    }
-
-    /**
-     * Sets the type for this start (in theory). This doesn't actually do anything, though; it's just for Jackson's
-     * deserialization efforts.
-     *
-     * @param aType A start type
-     * @return This start
-     */
-    @JsonSetter(JsonKeys.TYPE)
-    @SuppressWarnings(PMD.UNUSED_FORMAL_PARAMETER)
-    private Start setType(final String aType) {
         return this;
     }
 }

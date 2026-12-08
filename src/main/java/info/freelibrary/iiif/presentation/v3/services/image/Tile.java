@@ -1,19 +1,11 @@
 
 package info.freelibrary.iiif.presentation.v3.services.image;
 
-import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.fasterxml.jackson.annotation.JsonSetter;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
-
 import java.util.Arrays;
 
 /**
  * An Image API tile.
  */
-@JsonPropertyOrder({ JsonKeys.HEIGHT, JsonKeys.WIDTH, ImageAPI.SCALE_FACTORS })
 public class Tile {
 
     /**
@@ -76,8 +68,6 @@ public class Tile {
      *
      * @return The tile height
      */
-    @JsonGetter(JsonKeys.HEIGHT)
-    @JsonInclude(Include.NON_DEFAULT)
     public int getHeight() {
         return myHeight;
     }
@@ -87,8 +77,6 @@ public class Tile {
      *
      * @return The tile's scale factors
      */
-    @JsonGetter(ImageAPI.SCALE_FACTORS)
-    @JsonInclude(Include.NON_EMPTY)
     public int[] getScaleFactors() {
         return Arrays.copyOf(myScaleFactors, myScaleFactors.length);
     }
@@ -98,8 +86,6 @@ public class Tile {
      *
      * @return A tile width
      */
-    @JsonGetter(JsonKeys.WIDTH)
-    @JsonInclude(Include.NON_DEFAULT)
     public int getWidth() {
         return myWidth;
     }
@@ -110,7 +96,6 @@ public class Tile {
      * @param aHeight A tile height
      * @return This tile
      */
-    @JsonSetter(JsonKeys.HEIGHT)
     public Tile setHeight(final int aHeight) {
         myHeight = aHeight;
         return this;
@@ -122,7 +107,6 @@ public class Tile {
      * @param aScaleFactorArray A tile's scale factors
      * @return This tile
      */
-    @JsonSetter(ImageAPI.SCALE_FACTORS)
     public Tile setScaleFactors(final int... aScaleFactorArray) {
         myScaleFactors = Arrays.copyOf(aScaleFactorArray, aScaleFactorArray.length);
         return this;
@@ -134,7 +118,6 @@ public class Tile {
      * @param aWidth A tile width
      * @return This tile
      */
-    @JsonSetter(JsonKeys.WIDTH)
     public Tile setWidth(final int aWidth) {
         myWidth = aWidth;
         return this;

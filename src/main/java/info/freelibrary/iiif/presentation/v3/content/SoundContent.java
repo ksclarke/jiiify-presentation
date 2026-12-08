@@ -1,17 +1,10 @@
 
 package info.freelibrary.iiif.presentation.v3.content;
 
-import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.fasterxml.jackson.annotation.JsonSetter;
 import info.freelibrary.iiif.presentation.v3.ResourceTypes;
 import info.freelibrary.iiif.presentation.v3.properties.Behavior;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.BehaviorList;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.ResourceBehavior;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,8 +13,6 @@ import java.util.Objects;
 /**
  * Sound content that can be associated with an annotation or used as a thumbnail.
  */
-@JsonPropertyOrder({ JsonKeys.ID, JsonKeys.TYPE, JsonKeys.THUMBNAIL, JsonKeys.FORMAT, JsonKeys.DURATION,
-    JsonKeys.LANGUAGE })
 public class SoundContent extends AbstractContentResource<SoundContent>
         implements TemporalContentResource<SoundContent>, AnnotatedContentResource<SoundContent> {
 
@@ -56,13 +47,6 @@ public class SoundContent extends AbstractContentResource<SoundContent>
         super.copyTo(aSoundContent);
     }
 
-    /**
-     * Constructs a sound content resource for Jackson's deserialization process.
-     */
-    private SoundContent() {
-        super(ResourceTypes.SOUND, ResourceBehavior.class);
-    }
-
     @Override
     public SoundContent copy() {
         return new SoundContent(this);
@@ -91,8 +75,6 @@ public class SoundContent extends AbstractContentResource<SoundContent>
      * @return The duration of the sound content
      */
     @Override
-    @JsonGetter(JsonKeys.DURATION)
-    @JsonInclude(Include.NON_DEFAULT)
     public float getDuration() {
         return myDuration;
     }
@@ -103,13 +85,11 @@ public class SoundContent extends AbstractContentResource<SoundContent>
     }
 
     @Override
-    @JsonIgnore
     public final SoundContent setBehaviors(final Behavior... aBehaviorArray) {
         return setBehaviors(new BehaviorList(ResourceBehavior.class, aBehaviorArray));
     }
 
     @Override
-    @JsonIgnore
     public final SoundContent setBehaviors(final List<Behavior> aBehaviorList) {
         final SoundContent soundContent;
 
@@ -130,7 +110,6 @@ public class SoundContent extends AbstractContentResource<SoundContent>
      * @return The sound content
      */
     @Override
-    @JsonSetter(JsonKeys.DURATION)
     public SoundContent setDuration(final Number aDuration) {
         myDuration = convertToFinitePositiveFloat(aDuration);
         return this;

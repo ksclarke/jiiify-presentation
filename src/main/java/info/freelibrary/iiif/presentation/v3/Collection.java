@@ -3,14 +3,6 @@ package info.freelibrary.iiif.presentation.v3;
 
 import static java.util.stream.Collectors.toCollection;
 
-import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.fasterxml.jackson.annotation.JsonSetter;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import info.freelibrary.iiif.presentation.v3.annotation.WebAnnotation;
 import info.freelibrary.iiif.presentation.v3.content.ContentResource;
 import info.freelibrary.iiif.presentation.v3.exts.geo.NavPlace;
@@ -22,11 +14,8 @@ import info.freelibrary.iiif.presentation.v3.properties.NavDate;
 import info.freelibrary.iiif.presentation.v3.properties.ViewingDirection;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.BehaviorList;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.CollectionBehavior;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
-import info.freelibrary.iiif.presentation.v3.utils.json.ContentResourceDeserializer;
 import info.freelibrary.util.Labeled;
 import info.freelibrary.util.ListUtils;
-import info.freelibrary.util.warnings.Eclipse;
 import info.freelibrary.util.warnings.PMD;
 
 import java.util.ArrayList;
@@ -115,14 +104,6 @@ public class Collection extends NavigableResource<Collection> {
         myViewingDirection = aCollection.myViewingDirection;
     }
 
-    /**
-     * Creates a new collection. This is used by Jackson's deserialization processes.
-     */
-    private Collection() {
-        super(ResourceTypes.COLLECTION, CollectionBehavior.class);
-        getContextList(); // Initializes the context list
-    }
-
     @Override
     public Collection copy() {
         return new Collection(this);
@@ -155,8 +136,6 @@ public class Collection extends NavigableResource<Collection> {
      *
      * @return The accompanying canvas
      */
-    @JsonGetter(JsonKeys.ACCOMPANYING_CANVAS)
-    @JsonInclude(Include.NON_ABSENT)
     public Optional<AccompanyingCanvas> getAccompanyingCanvas() {
         return Optional.ofNullable(myAccompanyingCanvas);
     }
@@ -177,7 +156,6 @@ public class Collection extends NavigableResource<Collection> {
      *
      * @return This collection's annotation pages
      */
-    @JsonGetter(JsonKeys.ANNOTATIONS)
     public List<AnnotationPage<WebAnnotation>> getAnnotations() {
         if (myAnnotations == null) {
             myAnnotations = new ArrayList<>();
@@ -191,7 +169,6 @@ public class Collection extends NavigableResource<Collection> {
      *
      * @return The items associated with this collection
      */
-    @JsonGetter(JsonKeys.ITEMS)
     public List<Item> getItems() {
         if (myItems == null) {
             myItems = new ArrayList<>();
@@ -205,8 +182,6 @@ public class Collection extends NavigableResource<Collection> {
      *
      * @return A placeholder canvas
      */
-    @JsonGetter(JsonKeys.PLACEHOLDER_CANVAS)
-    @JsonInclude(Include.NON_ABSENT)
     public Optional<PlaceholderCanvas> getPlaceholderCanvas() {
         return Optional.ofNullable(myPlaceholderCanvas);
     }
@@ -227,7 +202,6 @@ public class Collection extends NavigableResource<Collection> {
      *
      * @return A list of services referenced by different parts of the collection document
      */
-    @JsonGetter(JsonKeys.SERVICES)
     public List<Service> getServiceDefinitions() {
         if (myServiceDefinitions == null) {
             myServiceDefinitions = new ArrayList<>();
@@ -241,7 +215,6 @@ public class Collection extends NavigableResource<Collection> {
      *
      * @return The viewing direction
      */
-    @JsonGetter(JsonKeys.VIEWING_DIRECTION)
     public Optional<ViewingDirection> getViewingDirection() {
         return Optional.ofNullable(myViewingDirection);
     }
@@ -269,7 +242,6 @@ public class Collection extends NavigableResource<Collection> {
      * @param aCanvas An accompanying canvas
      * @return This collection
      */
-    @JsonSetter(JsonKeys.ACCOMPANYING_CANVAS)
     public Collection setAccompanyingCanvas(final AccompanyingCanvas aCanvas) {
         myAccompanyingCanvas = aCanvas;
         return this;
@@ -282,7 +254,6 @@ public class Collection extends NavigableResource<Collection> {
      * @return This collection
      */
     @SafeVarargs
-    @JsonIgnore
     public final Collection setAnnotations(final AnnotationPage<WebAnnotation>... aPageArray) {
         final List<AnnotationPage<WebAnnotation>> annotations = getAnnotations();
 
@@ -298,7 +269,6 @@ public class Collection extends NavigableResource<Collection> {
      * @param aPageList A list of annotation pages
      * @return This collection
      */
-    @JsonSetter(JsonKeys.ANNOTATIONS)
     public Collection setAnnotations(final List<AnnotationPage<WebAnnotation>> aPageList) {
         final List<AnnotationPage<WebAnnotation>> annotations = getAnnotations();
 
@@ -310,13 +280,11 @@ public class Collection extends NavigableResource<Collection> {
     }
 
     @Override
-    @JsonIgnore
     public Collection setBehaviors(final Behavior... aBehaviorArray) {
         return setBehaviors(new BehaviorList(CollectionBehavior.class, aBehaviorArray));
     }
 
     @Override
-    @JsonIgnore
     public Collection setBehaviors(final List<Behavior> aBehaviorList) {
         final Collection collection;
 
@@ -336,7 +304,6 @@ public class Collection extends NavigableResource<Collection> {
      * @param anItemArray An array of manifests and/or collections
      * @return This collection
      */
-    @JsonIgnore
     public Collection setItems(final Item... anItemArray) {
         myItems = Arrays.asList(anItemArray);
         return this;
@@ -348,7 +315,6 @@ public class Collection extends NavigableResource<Collection> {
      * @param aItemList A list of manifests and/or collections
      * @return This collection
      */
-    @JsonSetter(JsonKeys.ITEMS)
     public Collection setItems(final List<Item> aItemList) {
         myItems = Objects.requireNonNull(aItemList);
         return this;
@@ -360,7 +326,6 @@ public class Collection extends NavigableResource<Collection> {
      * @param aCanvas A placeholder canvas
      * @return This collection
      */
-    @JsonSetter(JsonKeys.PLACEHOLDER_CANVAS)
     public Collection setPlaceholderCanvas(final PlaceholderCanvas aCanvas) {
         myPlaceholderCanvas = aCanvas;
         return this;
@@ -372,7 +337,6 @@ public class Collection extends NavigableResource<Collection> {
      * @param aServiceList A list of services
      * @return The collection document
      */
-    @JsonSetter(JsonKeys.SERVICES)
     public Collection setServiceDefinitions(final List<Service> aServiceList) {
         final List<Service> serviceList = getServiceDefinitions();
 
@@ -389,7 +353,6 @@ public class Collection extends NavigableResource<Collection> {
      * @param aServiceArray An array of services
      * @return The collection document
      */
-    @JsonIgnore
     public final Collection setServiceDefinitions(final Service... aServiceArray) {
         return setServiceDefinitions(Arrays.asList(aServiceArray));
     }
@@ -400,7 +363,6 @@ public class Collection extends NavigableResource<Collection> {
      * @param aViewingDirection A viewing direction
      * @return The collection
      */
-    @JsonSetter(JsonKeys.VIEWING_DIRECTION)
     public Collection setViewingDirection(final ViewingDirection aViewingDirection) {
         myViewingDirection = aViewingDirection;
         return this;
@@ -409,8 +371,6 @@ public class Collection extends NavigableResource<Collection> {
     /**
      * A wrapper for {@link Manifest}s and/or {@link Collection}s embedded in or referenced from a {@link Collection}.
      */
-    @JsonInclude(Include.NON_EMPTY)
-    @JsonPropertyOrder({ JsonKeys.ID, JsonKeys.TYPE, JsonKeys.LABEL, JsonKeys.THUMBNAIL, JsonKeys.NAV_DATE })
     public static class Item {
 
         /**
@@ -436,8 +396,6 @@ public class Collection extends NavigableResource<Collection> {
         /**
          * The collection item's thumbnails.
          */
-        @JsonProperty(JsonKeys.THUMBNAIL)
-        @JsonDeserialize(contentUsing = ContentResourceDeserializer.class)
         private List<ContentResource<?>> myThumbnails;
 
         /**
@@ -502,14 +460,6 @@ public class Collection extends NavigableResource<Collection> {
         }
 
         /**
-         * Allows Jackson to create a new item during its deserialization process.
-         */
-        @SuppressWarnings(Eclipse.UNUSED)
-        private Item() {
-            // This is intentionally left empty
-        }
-
-        /**
          * Creates a copy of this item.
          *
          * @return A copy of this item
@@ -523,7 +473,6 @@ public class Collection extends NavigableResource<Collection> {
          *
          * @return The item ID
          */
-        @JsonGetter(JsonKeys.ID)
         public String getID() {
             return myID;
         }
@@ -533,7 +482,6 @@ public class Collection extends NavigableResource<Collection> {
          *
          * @return The item label
          */
-        @JsonGetter(JsonKeys.LABEL)
         public Optional<Label> getLabel() {
             return Optional.ofNullable(myLabel);
         }
@@ -554,7 +502,6 @@ public class Collection extends NavigableResource<Collection> {
          *
          * @return The navigation date
          */
-        @JsonGetter(JsonKeys.NAV_DATE)
         public Optional<NavDate> getNavDate() {
             return Optional.ofNullable(myNavDate);
         }
@@ -575,7 +522,6 @@ public class Collection extends NavigableResource<Collection> {
          *
          * @return The navigation place
          */
-        @JsonGetter(JsonKeys.NAV_PLACE)
         public Optional<NavPlace> getNavPlace() {
             return Optional.ofNullable(myNavPlace);
         }
@@ -596,7 +542,6 @@ public class Collection extends NavigableResource<Collection> {
          *
          * @return The item thumbnails
          */
-        @JsonGetter(JsonKeys.THUMBNAIL)
         public List<ContentResource<?>> getThumbnails() {
             if (myThumbnails == null) {
                 myThumbnails = new ArrayList<>();
@@ -611,7 +556,6 @@ public class Collection extends NavigableResource<Collection> {
          * @param aID An item ID
          * @return This item
          */
-        @JsonSetter(JsonKeys.ID)
         public Item setID(final String aID) {
             myID = UriUtils.checkID(aID, true);
             return this;
@@ -623,7 +567,6 @@ public class Collection extends NavigableResource<Collection> {
          * @param aLabel The item label
          * @return This item
          */
-        @JsonSetter(JsonKeys.LABEL)
         public Item setLabel(final Label aLabel) {
             myLabel = Objects.requireNonNull(aLabel);
             return this;
@@ -635,7 +578,6 @@ public class Collection extends NavigableResource<Collection> {
          * @param aNavDate The navigation date
          * @return The navigable resource
          */
-        @JsonSetter(JsonKeys.NAV_DATE)
         public Item setNavDate(final NavDate aNavDate) {
             myNavDate = aNavDate;
             return this;
@@ -647,7 +589,6 @@ public class Collection extends NavigableResource<Collection> {
          * @param aNavPlace The navigation place
          * @return The navigable resource
          */
-        @JsonSetter(JsonKeys.NAV_PLACE)
         public Item setNavPlace(final NavPlace aNavPlace) {
             myNavPlace = aNavPlace;
             return this;
@@ -659,7 +600,6 @@ public class Collection extends NavigableResource<Collection> {
          * @param aThumbnailArray The thumbnails to set for this item
          * @return The resource
          */
-        @JsonSetter(JsonKeys.THUMBNAIL)
         public Item setThumbnails(final ContentResource<?>... aThumbnailArray) {
             if (myThumbnails == null) {
                 myThumbnails = new ArrayList<>();
@@ -676,19 +616,17 @@ public class Collection extends NavigableResource<Collection> {
          *
          * @return The item type
          */
-        @JsonGetter(JsonKeys.TYPE)
         public String getType() {
             return myType.toString();
         }
 
         /**
-         * Allows Jackson to set the item type.
+         * Sets the item type.
          *
          * @param aType A collection item type
          * @return The item
          * @throws IllegalArgumentException If the programmer has supplied an invalid resource type
          */
-        @JsonSetter(JsonKeys.TYPE)
         public Item setType(final String aType) {
             myType = Type.fromLabel(aType).orElseThrow(IllegalArgumentException::new);
             return this;

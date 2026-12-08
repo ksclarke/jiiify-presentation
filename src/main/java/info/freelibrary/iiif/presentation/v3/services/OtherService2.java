@@ -1,18 +1,11 @@
 
 package info.freelibrary.iiif.presentation.v3.services;
 
-import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.fasterxml.jackson.annotation.JsonSetter;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
-
 import java.util.Optional;
 
 /**
  * A generic service class for older service implementations that use @id and @type.
  */
-@JsonInclude(Include.NON_EMPTY)
 public final class OtherService2 extends AbstractOtherService<OtherService2> implements OtherService {
 
     /**
@@ -77,25 +70,21 @@ public final class OtherService2 extends AbstractOtherService<OtherService2> imp
     }
 
     @Override
-    @JsonGetter(JsonKeys.V2_ID)
     public Optional<String> getID() {
         return super.getID();
     }
 
     @Override
-    @JsonGetter(JsonKeys.V2_TYPE)
     public Optional<String> getType() {
         return super.getType();
     }
 
     @Override
-    @JsonSetter(JsonKeys.V2_ID)
     public OtherService2 setID(final String aID) {
         return super.setID(aID);
     }
 
     @Override
-    @JsonSetter(JsonKeys.V2_TYPE)
     public OtherService2 setType(final String aType) {
         return super.setType(aType);
     }

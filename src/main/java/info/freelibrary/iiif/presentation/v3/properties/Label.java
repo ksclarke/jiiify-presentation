@@ -3,11 +3,7 @@ package info.freelibrary.iiif.presentation.v3.properties;
 
 import static java.util.stream.Collectors.toCollection;
 
-import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import info.freelibrary.iiif.presentation.v3.utils.I18nUtils;
-import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
-import info.freelibrary.iiif.presentation.v3.utils.json.LabelDeserializer;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,7 +15,6 @@ import java.util.Optional;
  * surrogate for the resource. It's useful, for instance, if a human needs to make a distinction between it and similar
  * resources between pages or between a choice of images to display.
  */
-@JsonDeserialize(using = LabelDeserializer.class)
 public class Label extends I18nProperty<Label> implements Comparable<Label> {
 
     /**
@@ -157,7 +152,6 @@ public class Label extends I18nProperty<Label> implements Comparable<Label> {
     }
 
     @Override
-    @JsonGetter(JsonKeys.LABEL)
     protected Object toMap() {
         return super.toMap(); // This is needed to assign the Label getter annotation
     }
