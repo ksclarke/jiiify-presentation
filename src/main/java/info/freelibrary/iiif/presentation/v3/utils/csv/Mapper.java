@@ -6,9 +6,6 @@ import static info.freelibrary.iiif.presentation.v3.ResourceTypes.IMAGE_SERVICE_
 import static info.freelibrary.util.ThrowingConsumer.uncheck;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import info.freelibrary.iiif.presentation.v3.Canvas;
 import info.freelibrary.iiif.presentation.v3.Collection;
 import info.freelibrary.iiif.presentation.v3.Manifest;
@@ -76,9 +73,6 @@ public class Mapper {
     /** Index of child IDs. */
     private final Set<String> myChildren;
 
-    /** An instance of ObjectMapper used for handling JSON object mapping operations. */
-    private final ObjectMapper myMapper;
-
     /** The output ZIP file for the mapped data. */
     private final Path myOutputFile;
 
@@ -106,8 +100,6 @@ public class Mapper {
         // Auto-close the database via the db's config options, but also provide a manual close() method below
         myDatabase = createDatabase(Files.createTempFile("jpv3-", ".db"));
 
-        // Initialize our internal JSON mapper
-        myMapper = new ObjectMapper().registerModule(new Jdk8Module());
         myOutputFile = Objects.requireNonNull(aOutputFile, LOGGER.getMessage(MessageCodes.JPA_171));
         myZipWriter = new ZipWriter(myOutputFile);
 
@@ -120,7 +112,7 @@ public class Mapper {
         // Read the source file(s) and populate the database's indices
         reader.rows(aCsvStream).filter(Objects::nonNull).forEach(uncheck(row -> {
             final String rowID = row.getItemID().orElse(UUID.randomUUID().toString());
-            final String rowValue = myMapper.writeValueAsString(row);
+            final String rowValue = RowColumn.toJSON(row, false);
 
             // Create the main data index, which uses ID as the index's key
             myCsvData.put(rowID, rowValue);
@@ -197,7 +189,7 @@ public class Mapper {
 
         // Descend through the CSV data, starting at the collections
         for (final String collectionID : aCollectionList) {
-            final Row collectionRow = myMapper.readValue(myCsvData.get(collectionID), Row.class);
+            final Row collectionRow = RowColumn.fromJSON(myCsvData.get(collectionID));
             LOGGER.debug(MessageCodes.JPA_168, collectionID);
 
             // Build the collection document from a CSV data row
@@ -205,32 +197,28 @@ public class Mapper {
             final Set<String> childIDs;
 
             if ((childIDs = myParents.get(collectionID)) != null) {
-                try {
-                    LOGGER.debug(MessageCodes.JPA_169, childIDs.size(), collectionID);
+                LOGGER.debug(MessageCodes.JPA_169, childIDs.size(), collectionID);
 
-                    // Cycle through the children (they may be child collections or manifests)
-                    for (final String childID : childIDs) {
-                        final Row childRow = myMapper.readValue(myCsvData.get(childID), Row.class);
-                        LOGGER.debug(MessageCodes.JPA_170, childID);
+                // Cycle through the children (they may be child collections or manifests)
+                for (final String childID : childIDs) {
+                    final Row childRow = RowColumn.fromJSON(myCsvData.get(childID));
+                    LOGGER.debug(MessageCodes.JPA_170, childID);
 
-                        // Check that there is an object type for the child row
-                        childRow.getObjectType().orElseThrow(() -> new MappingException(MessageCodes.JPA_172));
+                    // Check that there is an object type for the child row
+                    childRow.getObjectType().orElseThrow(() -> new MappingException(MessageCodes.JPA_172));
 
-                        if (JPv3Utils.isCollection(childRow)) {
-                            final Collection childCollection = myBuilder.build(childRow);
+                    if (JPv3Utils.isCollection(childRow)) {
+                        final Collection childCollection = myBuilder.build(childRow);
 
-                            // Add the child collection to its parent and fully map it, too
-                            collection.getItems().add(new Collection.Item(childCollection));
-                            mapCollections(List.of(childRow.getItemID().orElseThrow()));
-                        } else if (JPv3Utils.isManifest(childRow)) {
-                            final List<Manifest> manifests = mapManifests(List.of(childID));
-                            final List<Collection.Item> items = collection.getItems();
+                        // Add the child collection to its parent and fully map it, too
+                        collection.getItems().add(new Collection.Item(childCollection));
+                        mapCollections(List.of(childRow.getItemID().orElseThrow()));
+                    } else if (JPv3Utils.isManifest(childRow)) {
+                        final List<Manifest> manifests = mapManifests(List.of(childID));
+                        final List<Collection.Item> items = collection.getItems();
 
-                            manifests.forEach(manifest -> items.add(new Collection.Item(manifest)));
-                        }
+                        manifests.forEach(manifest -> items.add(new Collection.Item(manifest)));
                     }
-                } catch (final JsonProcessingException details) {
-                    throw new MappingException(details);
                 }
             }
 
@@ -266,29 +254,25 @@ public class Mapper {
         final List<Manifest> manifests = new ArrayList<>();
 
         for (final String manifestID : aManifestList) {
-            try {
-                final Row row = myMapper.readValue(myCsvData.get(manifestID), Row.class);
-                final String id = myBuilder.getID(manifestID, ResourceTypes.MANIFEST);
-                final Minter minter = MinterFactory.getMinter(id);
-                final Manifest manifest = myBuilder.build(row, minter);
-                final List<Canvas> canvases = manifest.getCanvases();
+            final Row row = RowColumn.fromJSON(myCsvData.get(manifestID));
+            final String id = myBuilder.getID(manifestID, ResourceTypes.MANIFEST);
+            final Minter minter = MinterFactory.getMinter(id);
+            final Manifest manifest = myBuilder.build(row, minter);
+            final List<Canvas> canvases = manifest.getCanvases();
 
-                // Simple manifests will have canvases already, but complex ones will need additional mapping
-                if (canvases.isEmpty()) {
-                    canvases.addAll(mapCanvases(manifestID, minter));
-                }
-
-                // Create a manifest-level thumbnail if it doesn't already exist
-                if (manifest.getThumbnails().isEmpty()) {
-                    getRandomCanvas(canvases).flatMap(canvas -> canvas.getThumbnails().stream().findFirst())
-                            .ifPresent(thumbnail -> manifest.getThumbnails().add(thumbnail.copy()));
-                }
-
-                manifests.add(manifest);
-                myZipWriter.writeFile(URLEncoder.encode(manifestID, UTF_8) + JSON_EXT, manifest.toString());
-            } catch (final JsonProcessingException details) {
-                throw new MappingException(details);
+            // Simple manifests will have canvases already, but complex ones will need additional mapping
+            if (canvases.isEmpty()) {
+                canvases.addAll(mapCanvases(manifestID, minter));
             }
+
+            // Create a manifest-level thumbnail if it doesn't already exist
+            if (manifest.getThumbnails().isEmpty()) {
+                getRandomCanvas(canvases).flatMap(canvas -> canvas.getThumbnails().stream().findFirst())
+                        .ifPresent(thumbnail -> manifest.getThumbnails().add(thumbnail.copy()));
+            }
+
+            manifests.add(manifest);
+            myZipWriter.writeFile(URLEncoder.encode(manifestID, UTF_8) + JSON_EXT, manifest.toString());
         }
 
         return manifests;
@@ -307,7 +291,7 @@ public class Mapper {
         final List<Canvas> canvases = new ArrayList<>();
 
         myParents.getOrDefault(aManifestID, Set.of()).forEach(uncheck(canvasID -> {
-            final Row canvasRow = myMapper.readValue(myCsvData.get(canvasID), Row.class);
+            final Row canvasRow = RowColumn.fromJSON(myCsvData.get(canvasID));
             final Canvas canvas = myBuilder.build(canvasRow, aMinter);
             final int canvasWidth = canvasRow.getMediaWidth().orElse(0);
             final int canvasHeight = canvasRow.getMediaHeight().orElse(0);
@@ -335,7 +319,7 @@ public class Mapper {
                 final List<ContentResource<?>> layerResources = new ArrayList<>();
 
                 children.forEach(uncheck(paintedID -> {
-                    final Row paintedRow = myMapper.readValue(myCsvData.get(paintedID), Row.class);
+                    final Row paintedRow = RowColumn.fromJSON(myCsvData.get(paintedID));
                     final int paintedWidth = paintedRow.getMediaWidth().orElse(0);
                     final int paintedHeight = paintedRow.getMediaHeight().orElse(0);
 

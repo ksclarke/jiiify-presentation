@@ -10,6 +10,8 @@ import org.yaml.snakeyaml.constructor.SafeConstructor;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -20,17 +22,30 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * A mapping between CSV column names and IIIF Presentation API concepts.
  */
 public class Mapping {
 
+    /** The classpath location of the YAML mapping bundled with the library. */
+    private static final String DEFAULT_MAPPING = "/csv/mapping.yaml";
+
     /** A mapping between CSV keys and values. */
     private final Map<String, List<String>> myKeys;
 
     /** A mapping between CSV aliases and keys. */
     private final Map<String, String> myAliases;
+
+    /**
+     * Creates a mapping from the YAML file bundled with the library.
+     *
+     * @throws IOException If there is trouble reading the bundled YAML file
+     */
+    public Mapping() throws IOException {
+        this(defaultMapping());
+    }
 
     /**
      * Creates a mapping between CSV column names as defined in the supplied YAML file and IIIF Presentation API
@@ -51,14 +66,25 @@ public class Mapping {
      * @throws IOException If there is trouble reading from the supplied YAML file
      * @throws IllegalArgumentI18nException If the YAML file is not valid
      */
-    @SuppressWarnings({ PMD.CYCLOMATIC_COMPLEXITY })
     public Mapping(final Path aPath) throws IOException {
+        this(Files.newBufferedReader(aPath, StandardCharsets.UTF_8));
+    }
+
+    /**
+     * Creates a mapping from YAML text, closing the reader when it's done.
+     *
+     * @param aReader A reader of YAML describing the mapping
+     * @throws IOException If there is trouble reading the YAML
+     * @throws IllegalArgumentI18nException If the YAML is not valid
+     */
+    @SuppressWarnings({ PMD.CYCLOMATIC_COMPLEXITY })
+    private Mapping(final Reader aReader) throws IOException {
         final Map<String, List<String>> keys = new HashMap<>();
         final Map<String, String> aliases = new HashMap<>();
         final Yaml yaml = new Yaml(new JPv3Constructor());
         final Object yamlDoc;
 
-        try (Reader reader = Files.newBufferedReader(aPath, StandardCharsets.UTF_8)) {
+        try (Reader reader = aReader) {
             yamlDoc = yaml.load(reader);
         }
 
@@ -98,6 +124,15 @@ public class Mapping {
     }
 
     /**
+     * Gets the mapping's keys: the CSV column names it describes.
+     *
+     * @return The mapping's keys
+     */
+    public Set<String> getKeys() {
+        return myKeys.keySet();
+    }
+
+    /**
      * Checks whether the supplied key is contained in the mapping.
      *
      * @param aKey A key to check
@@ -132,6 +167,22 @@ public class Mapping {
     /**
      * A YAML constructor for the JPv3 YAML schema.
      */
+    /**
+     * Opens the YAML mapping bundled with the library.
+     *
+     * @return A reader of the bundled YAML
+     * @throws IOException If the bundled YAML can't be found
+     */
+    private static Reader defaultMapping() throws IOException {
+        final InputStream yaml = Mapping.class.getResourceAsStream(DEFAULT_MAPPING);
+
+        if (yaml == null) {
+            throw new IOException("Missing the bundled CSV mapping: " + DEFAULT_MAPPING);
+        }
+
+        return new InputStreamReader(yaml, StandardCharsets.UTF_8);
+    }
+
     private static final class JPv3Constructor extends SafeConstructor {
 
         /**

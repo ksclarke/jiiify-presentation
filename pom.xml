@@ -51,6 +51,7 @@
         <combinatorics.version>3.4.0</combinatorics.version>
         <media.fragments.uri.version>2.4</media.fragments.uri.version>
         <snakeyaml.version>2.7</snakeyaml.version>
+        <fastcsv.version>4.4.1</fastcsv.version>
 
         <!-- Build-related dependencies -->
         <jspecify.version>1.0.1</jspecify.version>
@@ -420,6 +421,11 @@
                     <groupId>org.yaml</groupId>
                     <artifactId>snakeyaml</artifactId>
                     <version>${snakeyaml.version}</version>
+                </dependency>
+                <dependency>
+                    <groupId>de.siegmar</groupId>
+                    <artifactId>fastcsv</artifactId>
+                    <version>${fastcsv.version}</version>
                 </dependency>
                 <dependency>
                     <groupId>org.jetbrains.kotlin</groupId>

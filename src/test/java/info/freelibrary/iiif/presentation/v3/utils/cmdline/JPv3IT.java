@@ -10,9 +10,8 @@ import static org.junit.Assume.assumeTrue;
 import ch.qos.logback.classic.LoggerContext;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
-import com.fasterxml.jackson.databind.MappingIterator;
-import com.fasterxml.jackson.dataformat.csv.CsvMapper;
-import com.fasterxml.jackson.dataformat.csv.CsvSchema;
+import de.siegmar.fastcsv.reader.CsvReader;
+import de.siegmar.fastcsv.reader.NamedCsvRecord;
 import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
 import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
 import info.freelibrary.iiif.presentation.v3.utils.csv.Configs;
@@ -260,9 +259,8 @@ public class JPv3IT {
 
         // Check the output CSV files to confirm they got IIIF Manifest URL(s)
         readZipEntry(csvFileName).ifPresentOrElse(contents -> {
-            try (MappingIterator<Map<String, String>> iterator = new CsvMapper().readerForMapOf(String.class).with(
-              CsvSchema.emptySchema().withHeader()).readValues(contents)) {
-                iterator.readAll().forEach(map -> {
+            try (CsvReader<NamedCsvRecord> records = CsvReader.builder().ofNamedCsvRecord(contents)) {
+                records.stream().map(NamedCsvRecord::getFieldsAsMap).forEach(map -> {
                     final String objectType = JPv3Utils.getObjectType(map);
                     final Row row = new Row(null, objectType, null);
 

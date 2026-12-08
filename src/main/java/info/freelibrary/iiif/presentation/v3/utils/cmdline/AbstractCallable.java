@@ -3,12 +3,10 @@ package info.freelibrary.iiif.presentation.v3.utils.cmdline;
 import static info.freelibrary.util.Constants.*;
 import static info.freelibrary.util.ThrowingConsumer.uncheck;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.MappingIterator;
-import com.fasterxml.jackson.databind.ObjectReader;
-import com.fasterxml.jackson.databind.SequenceWriter;
-import com.fasterxml.jackson.dataformat.csv.CsvMapper;
-import com.fasterxml.jackson.dataformat.csv.CsvSchema;
+import de.siegmar.fastcsv.reader.CsvReader;
+import de.siegmar.fastcsv.reader.CsvRecord;
+import de.siegmar.fastcsv.writer.CsvWriter;
+import de.siegmar.fastcsv.writer.LineDelimiter;
 import info.freelibrary.iiif.presentation.v3.Collection;
 import info.freelibrary.iiif.presentation.v3.properties.MediaType;
 import info.freelibrary.iiif.presentation.v3.utils.Manifestor;
@@ -27,7 +25,7 @@ import org.jspecify.annotations.NonNull;
 
 import java.io.File;
 import java.io.IOException;
-import java.io.Writer;
+import java.io.StringWriter;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URLDecoder;
@@ -41,6 +39,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -59,6 +58,16 @@ public abstract class AbstractCallable implements Callable<Integer> {
 
     /** The expected endpoint for collection documents. */
     public static final String COLLECTIONS_PATH = "/collections/";
+
+    /**
+     * Builds the CSV readers, as lenient as the Jackson reader was: records may have more or fewer fields than the
+     * header, and characters may follow a closing quote.
+     */
+    private static final CsvReader.CsvReaderBuilder CSV_READER = CsvReader.builder().detectBomHeader(true)
+      .allowExtraFields(true).allowMissingFields(true).allowExtraCharsAfterClosingQuote(true);
+
+    /** Builds the CSV writers, with Unix line endings. */
+    private static final CsvWriter.CsvWriterBuilder CSV_WRITER = CsvWriter.builder().lineDelimiter(LineDelimiter.LF);
 
     /** The file extension for CSV files. */
     public static final String CSV_EXT = DOT_CHAR + MediaType.TEXT_CSV.getExt();
@@ -210,18 +219,18 @@ public abstract class AbstractCallable implements Callable<Integer> {
      * @throws IllegalArgumentI18nException If the object type isn't recognized
      */
     public String updateCSV(final String aCsvString, final String aHost) throws IOException {
-        final CsvSchema.Builder columns = CsvSchema.builder().setUseHeader(true);
         final String server = aHost.endsWith(SLASH) ? aHost : aHost + SLASH;
         final List<Map<String, String>> modifiedRows = new ArrayList<>();
-        final CsvSchema schema = CsvSchema.emptySchema().withHeader();
-        final CsvMapper csvMapper = new CsvMapper();
-        final TypeReference<Map<String, String>> typeRef = new TypeReference<>() {};
-        final ObjectReader reader = csvMapper.readerFor(typeRef).with(schema);
+        final List<String> headers = new ArrayList<>();
         final String idKey = "Item ARK"; // Need to handle this better in the future
+        final StringWriter csvData = new StringWriter();
 
-        try (MappingIterator<Map<String, String>> originalRows = reader.readValues(aCsvString)) {
-            while (originalRows.hasNext()) {
-                final Map<String, String> row = new HashMap<>(originalRows.next());
+        try (CsvReader<CsvRecord> reader = CSV_READER.ofCsvRecord(aCsvString)) {
+            final Iterator<CsvRecord> records = reader.iterator();
+            final List<String> fileHeaders = records.hasNext() ? records.next().getFields() : List.of();
+
+            while (records.hasNext()) {
+                final Map<String, String> row = toMap(fileHeaders, records.next().getFields());
                 final String id = row.get(idKey);
                 final String objectType = JPv3Utils.getObjectType(row);
                 final String resourceType = JPv3Utils.getResourceType(row);
@@ -249,10 +258,18 @@ public abstract class AbstractCallable implements Callable<Integer> {
 
         // Skip any pre-existing IIIF_MANIFEST_URL headers; we add a new one
         readHeaders(aCsvString).stream().filter(header -> !Keys.IIIF_MANIFEST_URL.equals(header))
-          .forEach(columns::addColumn);
-        columns.addColumn(Keys.IIIF_MANIFEST_URL);
+          .forEach(headers::add);
+        headers.add(Keys.IIIF_MANIFEST_URL);
 
-        return csvMapper.writerFor(modifiedRows.getClass()).with(columns.build()).writeValueAsString(modifiedRows);
+        try (CsvWriter writer = CSV_WRITER.build(csvData)) {
+            writer.writeRecord(headers);
+
+            for (final Map<String, String> row : modifiedRows) {
+                writer.writeRecord(headers.stream().map(header -> row.getOrDefault(header, EMPTY)).toList());
+            }
+        }
+
+        return csvData.toString();
     }
 
     /**
@@ -263,21 +280,12 @@ public abstract class AbstractCallable implements Callable<Integer> {
      * @throws IOException If there is trouble reading the CSV string
      */
     protected List<String> readHeaders(final String aCsvString) throws IOException {
-        final CsvSchema schema = CsvSchema.emptySchema().withHeader().withColumnReordering(true);
-        final TypeReference<Map<String, String>> rowType = new TypeReference<>() {};
-        final ObjectReader objectReader = new CsvMapper().readerFor(rowType).with(schema);
+        try (CsvReader<CsvRecord> reader = CSV_READER.ofCsvRecord(aCsvString)) {
+            final Iterator<CsvRecord> records = reader.iterator();
+            final List<String> headers = records.hasNext() ? records.next().getFields() : List.of();
 
-        try (MappingIterator<Map<String, String>> headerReader = objectReader.readValues(aCsvString)) {
-            final List<String> headers;
-
-            if (headerReader.hasNext()) {
-                final CsvSchema actualSchema = (CsvSchema) headerReader.getParser().getSchema();
-                headers = actualSchema.getColumnNames();
-            } else {
-                headers = List.of();
-            }
-
-            return headers;
+            // As before, a file with headers but no data rows is treated as having no headers
+            return records.hasNext() ? new ArrayList<>(headers) : List.of();
         }
     }
 
@@ -339,13 +347,11 @@ public abstract class AbstractCallable implements Callable<Integer> {
      */
     private void writeCSV(final Collection aCollection, final Path aCsvPath) throws IOException {
         final List<String> row = new ArrayList<>();
-        final CsvMapper mapper = new CsvMapper();
-        final CsvSchema.Builder builder = CsvSchema.builder();
+        final List<String> headers = new ArrayList<>();
         final String id = aCollection.getID();
-        final CsvSchema schema;
 
         // "Object Type" is always a collection here
-        builder.addColumn(Keys.OBJECT_TYPE);
+        headers.add(Keys.OBJECT_TYPE);
         row.add(Keys.COLLECTION);
 
         // Add "Title"
@@ -357,25 +363,39 @@ public abstract class AbstractCallable implements Callable<Integer> {
                 });
             });
 
-            builder.addColumn(Keys.TITLE);
+            headers.add(Keys.TITLE);
         });
 
         // Add "Item ID", making the same assumption about the structure of manifest server URLs
-        builder.addColumn(Keys.ITEM_ID);
+        headers.add(Keys.ITEM_ID);
         row.add(URLDecoder.decode(id.substring(id.lastIndexOf('/') + 1), StandardCharsets.UTF_8));
 
         // Add "Parent ID"
-        builder.addColumn(Keys.PARENT_ID);
+        headers.add(Keys.PARENT_ID);
         row.add(EMPTY);
 
-        // Prepare the headers
-        schema = builder.setUseHeader(true).build();
-
         // Write the CSV file
-        try (Writer fileWriter = Files.newBufferedWriter(aCsvPath, StandardCharsets.UTF_8); SequenceWriter csvWriter =
-          mapper.writerFor(String[].class).with(schema).writeValues(fileWriter)) {
-            csvWriter.write(row.toArray(new String[]{}));
+        try (CsvWriter csvWriter = CSV_WRITER.build(aCsvPath, StandardCharsets.UTF_8)) {
+            csvWriter.writeRecord(headers);
+            csvWriter.writeRecord(row);
         }
+    }
+
+    /**
+     * Pairs a CSV record's values with the file's headers. When a header repeats, its last value is kept.
+     *
+     * @param aHeaders The CSV file's headers
+     * @param aValues A record's values
+     * @return The record's values by header
+     */
+    private static Map<String, String> toMap(final List<String> aHeaders, final List<String> aValues) {
+        final Map<String, String> row = new HashMap<>();
+
+        for (int index = 0; index < aHeaders.size(); index++) {
+            row.put(aHeaders.get(index), index < aValues.size() ? aValues.get(index) : EMPTY);
+        }
+
+        return row;
     }
 
     /**

@@ -1,34 +1,16 @@
 
 package info.freelibrary.iiif.presentation.v3.utils.csv;
 
-import com.fasterxml.jackson.annotation.JsonAlias;
-import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.fasterxml.jackson.annotation.JsonSetter;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
-import info.freelibrary.util.I18nRuntimeException;
 import info.freelibrary.util.warnings.PMD;
 
-import java.io.IOException;
 import java.net.URL;
 import java.util.Optional;
 import java.util.OptionalInt;
 
 /** A simple class to hold the CSV row data. */
-@JsonInclude(JsonInclude.Include.NON_EMPTY)
-@JsonPropertyOrder({ Keys.FILE_NAME, Keys.OBJECT_TYPE, Keys.RESOURCE_TYPE, Keys.TITLE, Keys.ITEM_SEQUENCE, Keys.ITEM_ID,
-    Keys.PARENT_ID, Keys.TARGET, Keys.BEHAVIOR, Keys.VIEWING_DIRECTION, Keys.BUCKETEER_STATE, Keys.THUMBNAIL,
-    Keys.MEDIA_HEIGHT, Keys.MEDIA_WIDTH, Keys.ACCESS_URL, Keys.NOTES })
 @SuppressWarnings({ PMD.GOD_CLASS, PMD.CYCLOMATIC_COMPLEXITY, PMD.EXCESSIVE_PUBLIC_COUNT, PMD.TOO_MANY_FIELDS,
     PMD.TOO_MANY_METHODS })
 public final class Row {
-
-    /** Create a reusable configured mapper. */
-    private static final ObjectMapper MAPPER =
-            new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT).registerModule(new Jdk8Module());
 
     /** An image file path. */
     private String myFileName;
@@ -178,8 +160,8 @@ public final class Row {
         myResourceType = aResourceType;
     }
 
-    /** Creates a new Row. */
-    private Row() {
+    /** Creates a new, empty row. */
+    Row() {
         // This is intentionally left empty
     }
 
@@ -188,7 +170,6 @@ public final class Row {
      *
      * @return An Optional containing the file name if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.FILE_NAME)
     public Optional<String> getFileName() {
         return myFileName == null || myFileName.isBlank() ? Optional.empty() : Optional.of(myFileName);
     }
@@ -199,8 +180,6 @@ public final class Row {
      * @param aFileName The file name to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.FILE_NAME)
-    @JsonAlias({ "file name", "file-name", "file.name", "file_name" })
     public Row setFileName(final String aFileName) {
         myFileName = aFileName;
         return this;
@@ -211,7 +190,6 @@ public final class Row {
      *
      * @return An Optional containing the object type if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.OBJECT_TYPE)
     public Optional<String> getObjectType() {
         return myObjectType == null || myObjectType.isBlank() ? Optional.empty() : Optional.of(myObjectType);
     }
@@ -222,8 +200,6 @@ public final class Row {
      * @param aObjectType The object type to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.OBJECT_TYPE)
-    @JsonAlias({ "object type", "object-type", "object.type", "object_type" })
     public Row setObjectType(final String aObjectType) {
         myObjectType = aObjectType;
         return this;
@@ -234,7 +210,6 @@ public final class Row {
      *
      * @return An Optional containing the resource type if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.RESOURCE_TYPE)
     public Optional<String> getResourceType() {
         return myResourceType == null || myResourceType.isBlank() ? Optional.empty() : Optional.of(myResourceType);
     }
@@ -245,8 +220,6 @@ public final class Row {
      * @param aResourceType The resource type to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.RESOURCE_TYPE)
-    @JsonAlias({ "iiif object type", "iiif-object-type", "iiif.object.type", "iiif_object_type" })
     public Row setResourceType(final String aResourceType) {
         myResourceType = aResourceType;
         return this;
@@ -257,7 +230,6 @@ public final class Row {
      *
      * @return An Optional containing the representative image if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.REPRESENTATIVE_IMAGE)
     public Optional<String> getRepresentativeImage() {
         return myRepresentativeImage == null || myRepresentativeImage.isBlank() ? Optional.empty()
                 : Optional.of(myRepresentativeImage);
@@ -269,7 +241,6 @@ public final class Row {
      * @param aRepresentativeImage The representative image to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.REPRESENTATIVE_IMAGE)
     public Row setRepresentativeImage(final String aRepresentativeImage) {
         myRepresentativeImage = aRepresentativeImage;
         return this;
@@ -280,7 +251,6 @@ public final class Row {
      *
      * @return An Optional containing the masthead if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.MASTHEAD)
     public Optional<String> getMasthead() {
         return myMasthead == null || myMasthead.isBlank() ? Optional.empty() : Optional.of(myMasthead);
     }
@@ -291,7 +261,6 @@ public final class Row {
      * @param aMasthead The masthead to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.MASTHEAD)
     public Row setMasthead(final String aMasthead) {
         myMasthead = aMasthead;
         return this;
@@ -302,7 +271,6 @@ public final class Row {
      *
      * @return An Optional containing the descriptive note if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.DESCRIPTIVE_NOTE)
     public Optional<String> getDescriptiveNote() {
         return myDescriptiveNote == null || myDescriptiveNote.isBlank() ? Optional.empty()
                 : Optional.of(myDescriptiveNote);
@@ -314,7 +282,6 @@ public final class Row {
      * @param aDescriptiveNote The descriptive note to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.DESCRIPTIVE_NOTE)
     public Row setDescriptiveNote(final String aDescriptiveNote) {
         myDescriptiveNote = aDescriptiveNote;
         return this;
@@ -325,7 +292,6 @@ public final class Row {
      *
      * @return An Optional containing the contents note if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.CONTENTS_NOTE)
     public Optional<String> getContentsNote() {
         return myContentsNote == null || myContentsNote.isBlank() ? Optional.empty() : Optional.of(myContentsNote);
     }
@@ -336,7 +302,6 @@ public final class Row {
      * @param aContentsNote The contents note to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.CONTENTS_NOTE)
     public Row setContentsNote(final String aContentsNote) {
         myContentsNote = aContentsNote;
         return this;
@@ -347,7 +312,6 @@ public final class Row {
      *
      * @return An Optional containing the alternative title if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.ALT_TITLE_OTHER)
     public Optional<String> getAltTitleOther() {
         return myAltTitleOther == null || myAltTitleOther.isBlank() ? Optional.empty() : Optional.of(myAltTitleOther);
     }
@@ -358,8 +322,6 @@ public final class Row {
      * @param aAltTitleOther The alternative title to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.ALT_TITLE_OTHER)
-    @JsonAlias({ "alt-title-other", "alt.title.other", "alt_title_other" })
     public Row setAltTitleOther(final String aAltTitleOther) {
         myAltTitleOther = aAltTitleOther;
         return this;
@@ -370,7 +332,6 @@ public final class Row {
      *
      * @return An Optional containing the visibility if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.VISIBILITY)
     public Optional<String> getVisibility() {
         return myVisibility == null || myVisibility.isBlank() ? Optional.empty() : Optional.of(myVisibility);
     }
@@ -381,7 +342,6 @@ public final class Row {
      * @param aVisibility The visibility to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.VISIBILITY)
     public Row setVisibility(final String aVisibility) {
         myVisibility = aVisibility;
         return this;
@@ -392,7 +352,6 @@ public final class Row {
      *
      * @return An Optional containing the copyright status if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.COPYRIGHT_STATUS)
     public Optional<String> getCopyrightStatus() {
         return myCopyrightStatus == null || myCopyrightStatus.isBlank() ? Optional.empty()
                 : Optional.of(myCopyrightStatus);
@@ -404,7 +363,6 @@ public final class Row {
      * @param aCopyrightStatus The copyright status to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.COPYRIGHT_STATUS)
     public Row setCopyrightStatus(final String aCopyrightStatus) {
         myCopyrightStatus = aCopyrightStatus;
         return this;
@@ -415,7 +373,6 @@ public final class Row {
      *
      * @return An Optional containing the copyright holder if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.COPYRIGHT_HOLDER)
     public Optional<String> getCopyrightHolder() {
         return myCopyrightHolder == null || myCopyrightHolder.isBlank() ? Optional.empty()
                 : Optional.of(myCopyrightHolder);
@@ -427,7 +384,6 @@ public final class Row {
      * @param aCopyrightHolder The copyright holder to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.COPYRIGHT_HOLDER)
     public Row setCopyrightHolder(final String aCopyrightHolder) {
         myCopyrightHolder = aCopyrightHolder;
         return this;
@@ -438,7 +394,6 @@ public final class Row {
      *
      * @return An Optional containing the format extent if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.FORMAT_EXTENT)
     public Optional<String> getFormatExtent() {
         return myFormatExtent == null || myFormatExtent.isBlank() ? Optional.empty() : Optional.of(myFormatExtent);
     }
@@ -449,7 +404,6 @@ public final class Row {
      * @param aFormatExtent The format extent to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.FORMAT_EXTENT)
     public Row setFormatExtent(final String aFormatExtent) {
         myFormatExtent = aFormatExtent;
         return this;
@@ -460,7 +414,6 @@ public final class Row {
      *
      * @return An Optional containing the format medium if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.FORMAT_MEDIUM)
     public Optional<String> getFormatMedium() {
         return myFormatMedium == null || myFormatMedium.isBlank() ? Optional.empty() : Optional.of(myFormatMedium);
     }
@@ -471,7 +424,6 @@ public final class Row {
      * @param aFormatMedium The format medium to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.FORMAT_MEDIUM)
     public Row setFormatMedium(final String aFormatMedium) {
         myFormatMedium = aFormatMedium;
         return this;
@@ -482,7 +434,6 @@ public final class Row {
      *
      * @return An Optional containing the repository if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.REPOSITORY)
     public Optional<String> getRepository() {
         return myRepository == null || myRepository.isBlank() ? Optional.empty() : Optional.of(myRepository);
     }
@@ -493,8 +444,6 @@ public final class Row {
      * @param aRepository The repository to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.REPOSITORY)
-    @JsonAlias({ "Name.repository" })
     public Row setRepository(final String aRepository) {
         myRepository = aRepository;
         return this;
@@ -505,7 +454,6 @@ public final class Row {
      *
      * @return An Optional containing local rights statement if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.RIGHTS_STATEMENT_LOCAL)
     public Optional<String> getLocalRights() {
         return myLocalRightsStatement == null || myLocalRightsStatement.isBlank() ? Optional.empty()
                 : Optional.of(myLocalRightsStatement);
@@ -517,7 +465,6 @@ public final class Row {
      * @param aLocalRightsStatement The local rights statement to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.RIGHTS_STATEMENT_LOCAL)
     public Row setLocalRights(final String aLocalRightsStatement) {
         myLocalRightsStatement = aLocalRightsStatement;
         return this;
@@ -528,7 +475,6 @@ public final class Row {
      *
      * @return An Optional containing rights contact if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.RIGHTS_CONTACT)
     public Optional<String> getRightsContact() {
         return myRightsContact == null || myRightsContact.isBlank() ? Optional.empty() : Optional.of(myRightsContact);
     }
@@ -539,7 +485,6 @@ public final class Row {
      * @param aRightsContact The rights contact to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.RIGHTS_CONTACT)
     public Row setRightsContact(final String aRightsContact) {
         myRightsContact = aRightsContact;
         return this;
@@ -550,7 +495,6 @@ public final class Row {
      *
      * @return An Optional containing the program if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.PROGRAM)
     public Optional<String> getProgram() {
         return myProgram == null || myProgram.isBlank() ? Optional.empty() : Optional.of(myProgram);
     }
@@ -561,7 +505,6 @@ public final class Row {
      * @param aProgram The program to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.PROGRAM)
     public Row setProgram(final String aProgram) {
         myProgram = aProgram;
         return this;
@@ -572,7 +515,6 @@ public final class Row {
      *
      * @return An Optional containing the editor if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.EDITOR)
     public Optional<String> getEditor() {
         return myEditor == null || myEditor.isBlank() ? Optional.empty() : Optional.of(myEditor);
     }
@@ -583,7 +525,6 @@ public final class Row {
      * @param aEditor The editor to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.EDITOR)
     public Row setEditor(final String aEditor) {
         myEditor = aEditor;
         return this;
@@ -594,7 +535,6 @@ public final class Row {
      *
      * @return An Optional containing the publisher if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.PUBLISHER)
     public Optional<String> getPublisher() {
         return myPublisher == null || myPublisher.isBlank() ? Optional.empty() : Optional.of(myPublisher);
     }
@@ -605,7 +545,6 @@ public final class Row {
      * @param aPublisher The publisher to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.PUBLISHER)
     public Row setPublisher(final String aPublisher) {
         myPublisher = aPublisher;
         return this;
@@ -616,7 +555,6 @@ public final class Row {
      *
      * @return An Optional containing the creator if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.CREATOR)
     public Optional<String> getCreator() {
         return myCreator == null || myCreator.isBlank() ? Optional.empty() : Optional.of(myCreator);
     }
@@ -627,8 +565,6 @@ public final class Row {
      * @param aCreator The creator to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.CREATOR)
-    @JsonAlias({ "Name.creator" })
     public Row setCreator(final String aCreator) {
         myCreator = aCreator;
         return this;
@@ -639,7 +575,6 @@ public final class Row {
      *
      * @return An Optional containing the resource type if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.TYPE_OF_RESOURCE)
     public Optional<String> getTypeOfResource() {
         return myTypeOfResource == null || myTypeOfResource.isBlank() ? Optional.empty()
                 : Optional.of(myTypeOfResource);
@@ -651,7 +586,6 @@ public final class Row {
      * @param aResourceType The resource type to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.TYPE_OF_RESOURCE)
     public Row setTypeOfResource(final String aResourceType) {
         myTypeOfResource = aResourceType;
         return this;
@@ -662,7 +596,6 @@ public final class Row {
      *
      * @return An Optional containing the place of origin if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.PLACE_OF_ORIGIN)
     public Optional<String> getPlaceOfOrigin() {
         return myPlaceOfOrigin == null || myPlaceOfOrigin.isBlank() ? Optional.empty() : Optional.of(myPlaceOfOrigin);
     }
@@ -673,7 +606,6 @@ public final class Row {
      * @param aPlaceOfOrigin The place of origin to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.PLACE_OF_ORIGIN)
     public Row setPlaceOfOrigin(final String aPlaceOfOrigin) {
         myPlaceOfOrigin = aPlaceOfOrigin;
         return this;
@@ -684,7 +616,6 @@ public final class Row {
      *
      * @return An Optional containing the genre if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.GENRE)
     public Optional<String> getGenre() {
         return myGenre == null || myGenre.isBlank() ? Optional.empty() : Optional.of(myGenre);
     }
@@ -695,7 +626,6 @@ public final class Row {
      * @param aGenre The genre to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.GENRE)
     public Row setGenre(final String aGenre) {
         myGenre = aGenre;
         return this;
@@ -706,7 +636,6 @@ public final class Row {
      *
      * @return An Optional containing the subject if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.SUBJECT)
     public Optional<String> getSubject() {
         return mySubject == null || mySubject.isBlank() ? Optional.empty() : Optional.of(mySubject);
     }
@@ -717,7 +646,6 @@ public final class Row {
      * @param aSubject The subject to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.SUBJECT)
     public Row setSubject(final String aSubject) {
         mySubject = aSubject;
         return this;
@@ -728,7 +656,6 @@ public final class Row {
      *
      * @return An Optional containing the subject name if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.SUBJECT_NAME)
     public Optional<String> getSubjectName() {
         return mySubjectName == null || mySubjectName.isBlank() ? Optional.empty() : Optional.of(mySubjectName);
     }
@@ -739,7 +666,6 @@ public final class Row {
      * @param aSubjectName The subject name to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.SUBJECT_NAME)
     public Row setSubjectName(final String aSubjectName) {
         mySubjectName = aSubjectName;
         return this;
@@ -750,7 +676,6 @@ public final class Row {
      *
      * @return An Optional containing the subject geographic if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.SUBJECT_GEO)
     public Optional<String> getSubjectGeo() {
         return mySubjectGeo == null || mySubjectGeo.isBlank() ? Optional.empty() : Optional.of(mySubjectGeo);
     }
@@ -761,7 +686,6 @@ public final class Row {
      * @param aSubjectGeo The subject geographic to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.SUBJECT_GEO)
     public Row setSubjectGeo(final String aSubjectGeo) {
         mySubjectGeo = aSubjectGeo;
         return this;
@@ -772,7 +696,6 @@ public final class Row {
      *
      * @return An Optional containing the subject temporal if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.SUBJECT_TEMPORAL)
     public Optional<String> getSubjectTemporal() {
         return mySubjectTemporal == null || mySubjectTemporal.isBlank() ? Optional.empty()
                 : Optional.of(mySubjectTemporal);
@@ -784,7 +707,6 @@ public final class Row {
      * @param aSubjectTemporal The subject temporal to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.SUBJECT_TEMPORAL)
     public Row setSubjectTemporal(final String aSubjectTemporal) {
         mySubjectTemporal = aSubjectTemporal;
         return this;
@@ -795,7 +717,6 @@ public final class Row {
      *
      * @return An Optional containing the subject topic if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.SUBJECT_TOPIC)
     public Optional<String> getSubjectTopic() {
         return mySubjectTopic == null || mySubjectTopic.isBlank() ? Optional.empty() : Optional.of(mySubjectTopic);
     }
@@ -806,7 +727,6 @@ public final class Row {
      * @param aSubjectTopic The subject topic to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.SUBJECT_TOPIC)
     public Row setSubjectTopic(final String aSubjectTopic) {
         mySubjectTopic = aSubjectTopic;
         return this;
@@ -817,7 +737,6 @@ public final class Row {
      *
      * @return An Optional containing the language if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.LANGUAGE)
     public Optional<String> getLanguage() {
         return myLanguage == null || myLanguage.isBlank() ? Optional.empty() : Optional.of(myLanguage);
     }
@@ -828,7 +747,6 @@ public final class Row {
      * @param aLanguage The language to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.LANGUAGE)
     public Row setLanguage(final String aLanguage) {
         myLanguage = aLanguage;
         return this;
@@ -839,7 +757,6 @@ public final class Row {
      *
      * @return An Optional containing the summary if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.SUMMARY)
     public Optional<String> getSummary() {
         return mySummary == null || mySummary.isBlank() ? Optional.empty() : Optional.of(mySummary);
     }
@@ -850,7 +767,6 @@ public final class Row {
      * @param aSummary The summary to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.SUMMARY)
     public Row setSummary(final String aSummary) {
         mySummary = aSummary;
         return this;
@@ -861,7 +777,6 @@ public final class Row {
      *
      * @return An Optional containing the title if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.TITLE)
     public Optional<String> getTitle() {
         return myTitle == null || myTitle.isBlank() ? Optional.empty() : Optional.of(myTitle);
     }
@@ -872,7 +787,6 @@ public final class Row {
      * @param aTitle The title to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.TITLE)
     public Row setTitle(final String aTitle) {
         myTitle = aTitle;
         return this;
@@ -883,7 +797,6 @@ public final class Row {
      *
      * @return An Optional containing the item sequence if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.ITEM_SEQUENCE)
     public Optional<String> getItemSequence() {
         return myItemSequence == null || myItemSequence.isBlank() ? Optional.empty() : Optional.of(myItemSequence);
     }
@@ -894,8 +807,6 @@ public final class Row {
      * @param aItemSequence The item sequence to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.ITEM_SEQUENCE)
-    @JsonAlias({ "item sequence", "item-sequence", "item.sequence", "item_sequence" })
     public Row setItemSequence(final String aItemSequence) {
         myItemSequence = aItemSequence;
         return this;
@@ -906,7 +817,6 @@ public final class Row {
      *
      * @return An Optional containing the item ID if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.ITEM_ID)
     public Optional<String> getItemID() {
         return myItemID == null || myItemID.isBlank() ? Optional.empty() : Optional.of(myItemID);
     }
@@ -917,8 +827,6 @@ public final class Row {
      * @param aItemID The item ID to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.ITEM_ID)
-    @JsonAlias({ "item ark", "item id", "item-ark", "item-id", "item.ark", "item.id", "item_ark", "item_id" })
     public Row setItemID(final String aItemID) {
         myItemID = aItemID;
         return this;
@@ -929,7 +837,6 @@ public final class Row {
      *
      * @return An Optional containing the parent ID if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.PARENT_ID)
     public Optional<String> getParentID() {
         return myParentID == null || myParentID.isBlank() ? Optional.empty() : Optional.of(myParentID);
     }
@@ -940,9 +847,6 @@ public final class Row {
      * @param aParentID The parent ID to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.PARENT_ID)
-    @JsonAlias({ "parent ark", "parent id", "parent-ark", "parent-id", "parent.ark", "parent.id", "parent_ark",
-        "parent_id" })
     public Row setParentID(final String aParentID) {
         myParentID = aParentID;
         return this;
@@ -953,7 +857,6 @@ public final class Row {
      *
      * @return An Optional containing the target if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.TARGET)
     public Optional<String> getTarget() {
         return myTarget == null || myTarget.isBlank() ? Optional.empty() : Optional.of(myTarget);
     }
@@ -964,8 +867,6 @@ public final class Row {
      * @param aTarget The IIIF target to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.TARGET)
-    @JsonAlias({ "iiif target", "iiif-target", "iiif.target", "iiif_target" })
     public Row setTarget(final String aTarget) {
         myTarget = aTarget;
         return this;
@@ -976,7 +877,6 @@ public final class Row {
      *
      * @return An Optional containing the behavior; a null underlying value will cause a NullPointerException
      */
-    @JsonGetter(Keys.BEHAVIOR)
     public Optional<String> getBehavior() {
         return myBehavior == null || myBehavior.isBlank() ? Optional.empty() : Optional.of(myBehavior);
     }
@@ -987,8 +887,6 @@ public final class Row {
      * @param aBehavior The behavior to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.BEHAVIOR)
-    @JsonAlias({ "viewing hint", "viewing-hint", "viewing.hint", "viewing_hint", "viewinghint" })
     public Row setBehavior(final String aBehavior) {
         myBehavior = aBehavior;
         return this;
@@ -999,7 +897,6 @@ public final class Row {
      *
      * @return An Optional containing the viewing direction if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.VIEWING_DIRECTION)
     public Optional<String> getViewingDirection() {
         return myViewingDirection == null || myViewingDirection.isBlank() ? Optional.empty()
                 : Optional.of(myViewingDirection);
@@ -1011,9 +908,6 @@ public final class Row {
      * @param aViewingDirection The viewing direction to set (e.g., ltr, rtl)
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.VIEWING_DIRECTION)
-    @JsonAlias({ "text direction", "text-direction", "text.direction", "text_direction", "viewing direction",
-        "viewing-direction", "viewing.direction", "viewing_direction" })
     public Row setViewingDirection(final String aViewingDirection) {
         myViewingDirection = aViewingDirection;
         return this;
@@ -1024,7 +918,6 @@ public final class Row {
      *
      * @return An Optional containing the bucketeer state if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.BUCKETEER_STATE)
     public Optional<String> getBucketeerState() {
         return myBucketeerState == null || myBucketeerState.isBlank() ? Optional.empty()
                 : Optional.of(myBucketeerState);
@@ -1036,8 +929,6 @@ public final class Row {
      * @param aBucketeerState The bucketeer state to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.BUCKETEER_STATE)
-    @JsonAlias({ "bucketeer state", "bucketeer-state", "bucketeer.state", "bucketeer_state" })
     public Row setBucketeerState(final String aBucketeerState) {
         myBucketeerState = aBucketeerState;
         return this;
@@ -1048,7 +939,6 @@ public final class Row {
      *
      * @return An Optional containing the thumbnail (e.g., URI or path) if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.THUMBNAIL)
     public Optional<String> getThumbnail() {
         return myThumbnail == null || myThumbnail.isBlank() ? Optional.empty() : Optional.of(myThumbnail);
     }
@@ -1059,7 +949,6 @@ public final class Row {
      * @param aThumbnail The thumbnail reference to set (e.g., URI or path)
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.THUMBNAIL)
     public Row setThumbnail(final String aThumbnail) {
         myThumbnail = aThumbnail;
         return this;
@@ -1070,8 +959,6 @@ public final class Row {
      *
      * @return An OptionalInt containing the media height if positive; otherwise, an empty OptionalInt
      */
-    @JsonGetter(Keys.MEDIA_HEIGHT)
-    @JsonInclude(JsonInclude.Include.NON_DEFAULT)
     public OptionalInt getMediaHeight() {
         return myMediaHeight > 0 ? OptionalInt.of(myMediaHeight) : OptionalInt.empty();
     }
@@ -1082,8 +969,6 @@ public final class Row {
      * @param aMediaHeight The media height in pixels (non-negative)
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.MEDIA_HEIGHT)
-    @JsonAlias({ "media height", "media-height", "media.height", "media_height" })
     public Row setMediaHeight(final int aMediaHeight) {
         myMediaHeight = aMediaHeight;
         return this;
@@ -1094,8 +979,6 @@ public final class Row {
      *
      * @return An OptionalInt containing the media width if positive; otherwise, an empty OptionalInt
      */
-    @JsonGetter(Keys.MEDIA_WIDTH)
-    @JsonInclude(JsonInclude.Include.NON_DEFAULT)
     public OptionalInt getMediaWidth() {
         return myMediaWidth > 0 ? OptionalInt.of(myMediaWidth) : OptionalInt.empty();
     }
@@ -1106,8 +989,6 @@ public final class Row {
      * @param aMediaWidth The media width in pixels (non-negative)
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.MEDIA_WIDTH)
-    @JsonAlias({ "media width", "media-width", "media.width", "media_width" })
     public Row setMediaWidth(final int aMediaWidth) {
         myMediaWidth = aMediaWidth;
         return this;
@@ -1118,7 +999,6 @@ public final class Row {
      *
      * @return An Optional containing the access URL if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.ACCESS_URL)
     public Optional<URL> getAccessURL() {
         return Optional.ofNullable(myAccessURL);
     }
@@ -1129,9 +1009,6 @@ public final class Row {
      * @param aAccessURL The access URL to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.ACCESS_URL)
-    @JsonAlias({ "access url", "access-url", "access.url", "access_url", "iiif access url", "iiif-access-url",
-        "iiif.access.url", "iiif_access_url" })
     public Row setAccessURL(final URL aAccessURL) {
         myAccessURL = aAccessURL;
         return this;
@@ -1142,7 +1019,6 @@ public final class Row {
      *
      * @return An Optional containing the manifest URL if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.IIIF_MANIFEST_URL)
     public Optional<URL> getManifestURL() {
         return Optional.ofNullable(myManifestURL);
     }
@@ -1153,7 +1029,6 @@ public final class Row {
      * @param aManifestURL The manifest URL to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.IIIF_MANIFEST_URL)
     public Row setManifestURL(final URL aManifestURL) {
         myManifestURL = aManifestURL;
         return this;
@@ -1164,7 +1039,6 @@ public final class Row {
      *
      * @return An Optional containing notes if set; otherwise, an empty Optional
      */
-    @JsonGetter(Keys.NOTES)
     public Optional<String> getNotes() {
         return myNotes == null || myNotes.isBlank() ? Optional.empty() : Optional.of(myNotes.trim());
     }
@@ -1175,24 +1049,18 @@ public final class Row {
      * @param aNotes Notes to set
      * @return This Row instance for fluent chaining
      */
-    @JsonSetter(Keys.NOTES)
     public Row setNotes(final String aNotes) {
         myNotes = aNotes;
         return this;
     }
 
     /**
-     * Returns a pretty-printed JSON representation of this row using a configured Jackson ObjectMapper. If
-     * serialization fails, falls back to the default Object.toString() implementation.
+     * Returns a pretty-printed JSON representation of this row, with the columns that have values.
      *
-     * @return A JSON string or the default toString if serialization fails
+     * @return The row's JSON
      */
     @Override
     public String toString() {
-        try {
-            return MAPPER.writeValueAsString(this).trim();
-        } catch (final IOException details) {
-            throw new I18nRuntimeException(details);
-        }
+        return RowColumn.toJSON(this, true);
     }
 }

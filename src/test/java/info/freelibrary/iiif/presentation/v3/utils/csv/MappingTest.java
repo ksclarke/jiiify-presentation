@@ -3,12 +3,14 @@ package info.freelibrary.iiif.presentation.v3.utils.csv;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 
+import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
@@ -28,7 +30,7 @@ public class MappingTest {
      */
     @Before
     public void setUp() throws Exception {
-        myMapping = new Mapping(Path.of("src/test/resources/yaml/mapping.yaml"));
+        myMapping = new Mapping();
     }
 
     /**
@@ -78,5 +80,45 @@ public class MappingTest {
     public void checkKeyPresence() {
         assertTrue(myMapping.containsKey(Keys.TITLE));
         assertFalse(myMapping.containsKey(UUID.randomUUID().toString()));
+    }
+
+    /**
+     * Tests that the path constructor reads a mapping file.
+     *
+     * @throws IOException If the mapping file can't be read
+     */
+    @Test
+    public void testPathConstructor() throws IOException {
+        final Mapping mapping = new Mapping(Path.of("src/main/resources/csv/mapping.yaml"));
+
+        assertEquals(myMapping.getKeys(), mapping.getKeys());
+    }
+
+    /**
+     * Tests that headers find their row columns through the mapping, without regard to case or separators.
+     */
+    @Test
+    public void testHeadersFindColumns() {
+        final RowColumn[] columns = RowColumn.forHeaders(List.of("file_name", "Item ARK", "Format.extent",
+                "AltTitle.translated", "IIIF target", "Bucketeer state", "NOTES", "Date.created"));
+
+        assertEquals(RowColumn.FILE_NAME, columns[0]);
+        assertEquals(RowColumn.ITEM_ID, columns[1]);
+        assertEquals(RowColumn.FORMAT_EXTENT, columns[2]);
+        assertEquals(RowColumn.ALT_TITLE_OTHER, columns[3]);
+        assertEquals(RowColumn.TARGET, columns[4]);
+        assertEquals(RowColumn.BUCKETEER_STATE, columns[5]);
+        assertEquals(RowColumn.NOTES, columns[6]);
+        assertNull(columns[7]); // A mapping entry that isn't a row column
+    }
+
+    /**
+     * Tests that a blank value doesn't replace a value an earlier column with the same meaning set.
+     */
+    @Test
+    public void testBlankValueKeepsEarlierValue() {
+        final RowColumn[] columns = RowColumn.forHeaders(List.of("Summary", "Summary"));
+
+        assertEquals("A summary", RowColumn.toRow(columns, List.of("A summary", " ")).getSummary().orElse(null));
     }
 }

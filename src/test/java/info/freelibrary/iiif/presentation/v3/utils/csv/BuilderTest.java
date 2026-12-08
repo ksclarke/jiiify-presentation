@@ -1,12 +1,14 @@
 
 package info.freelibrary.iiif.presentation.v3.utils.csv;
 
-import static org.junit.Assert.assertEquals;
 
 import info.freelibrary.iiif.presentation.v3.Collection;
+import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
 import org.junit.After;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TestName;
 
 import java.net.URI;
 import java.nio.file.Path;
@@ -17,6 +19,10 @@ import java.util.stream.Stream;
  * file to load test data and applies tests to ensure the builder's correctness.
  */
 public class BuilderTest {
+
+    /** The name of the running test. */
+    @Rule
+    public TestName myTestName = new TestName();
 
     /** The CSV file to test with. */
     private static final Path CSV_FILE = Path.of("src/test/resources/csv/jbu-collection.csv");
@@ -78,6 +84,6 @@ public class BuilderTest {
               ]
             }""";
 
-        assertEquals(expected, collection.toString());
+        TestUtils.assertEquals(myTestName, expected, collection.toString());
     }
 }

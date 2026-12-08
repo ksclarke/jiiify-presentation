@@ -20,6 +20,8 @@ import info.freelibrary.util.Logger;
 import info.freelibrary.util.LoggerFactory;
 import info.freelibrary.util.warnings.Checkstyle;
 import info.freelibrary.util.warnings.PMD;
+import io.avaje.json.JsonEofException;
+import io.avaje.json.JsonException;
 import io.avaje.json.JsonReader;
 
 import java.io.BufferedReader;
@@ -118,6 +120,10 @@ public final class JPv3Utils {
         try (InputStream inStream = Files.newInputStream(aFilePath);
                 JsonReader reader = IIIFJsonb.standard().reader(inStream)) {
             return findValue(reader, aKey);
+        } catch (final JsonEofException details) {
+            return Optional.empty(); // An empty file has no values
+        } catch (final JsonException details) {
+            throw new IOException(details.getMessage(), details);
         }
     }
 

@@ -5,28 +5,23 @@ import static info.freelibrary.iiif.presentation.v3.utils.cmdline.JPv3.CSV_EXT;
 import static info.freelibrary.iiif.presentation.v3.utils.cmdline.JPv3.ZIP_EXT;
 import static info.freelibrary.util.Constants.*;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.MapperFeature;
-import com.fasterxml.jackson.databind.MappingIterator;
-import com.fasterxml.jackson.databind.ObjectReader;
-import com.fasterxml.jackson.dataformat.csv.CsvMapper;
-import com.fasterxml.jackson.dataformat.csv.CsvParser;
-import com.fasterxml.jackson.dataformat.csv.CsvSchema;
+import de.siegmar.fastcsv.reader.CloseableIterator;
+import de.siegmar.fastcsv.reader.CsvReader;
+import de.siegmar.fastcsv.reader.CsvRecord;
 import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
 import info.freelibrary.iiif.presentation.v3.utils.cmdline.JPv3Utils;
 import info.freelibrary.util.Logger;
 import info.freelibrary.util.LoggerFactory;
 
-import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.FileSystem;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
-import java.util.Spliterator;
 import java.util.Spliterators;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
@@ -37,19 +32,18 @@ public class Reader {
     /** The logger for this class. */
     private static final Logger LOGGER = LoggerFactory.getLogger(Reader.class, MessageCodes.BUNDLE);
 
-    /** A preconfigured reader for CSV files. */
-    private final ObjectReader myReader;
+    /**
+     * Builds the CSV readers, as lenient as the Jackson reader was: records may have more or fewer fields than the
+     * header, and characters may follow a closing quote.
+     */
+    private static final CsvReader.CsvReaderBuilder CSV = CsvReader.builder().detectBomHeader(true)
+            .allowExtraFields(true).allowMissingFields(true).allowExtraCharsAfterClosingQuote(true);
 
-    /** Creates a new CSV reader capable of reading CSV files from the file system or a ZIP archive. */
+    /**
+     * Creates a new CSV reader.
+     */
     public Reader() {
-        final CsvSchema schema = CsvSchema.emptySchema().withHeader();
-        final CsvMapper.Builder builder = CsvMapper.builder();
-
-        builder.enable(MapperFeature.ACCEPT_CASE_INSENSITIVE_PROPERTIES);
-        builder.enable(CsvParser.Feature.TRIM_SPACES);
-        builder.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-
-        myReader = builder.build().readerFor(Row.class).with(schema);
+        // This is intentionally left empty
     }
 
     /**
@@ -109,18 +103,33 @@ public class Reader {
         }
 
         try {
-            final BufferedReader reader = Files.newBufferedReader(aPath, StandardCharsets.UTF_8);
-            final MappingIterator<Row> iterator = myReader.readValues(reader);
+            final CsvReader<CsvRecord> csv = CSV.ofCsvRecord(aPath, StandardCharsets.UTF_8);
+            final CloseableIterator<CsvRecord> records = csv.iterator();
 
-            // Turn iterator into a Stream<Row>
-            final Spliterator<Row> spliterator = Spliterators.spliteratorUnknownSize(iterator, 0);
-            final Stream<Row> stream = StreamSupport.stream(spliterator, false);
+            if (!records.hasNext()) {
+                JPv3Utils.closeQuietly(csv);
+                return Stream.empty();
+            }
 
-            // Ensure we close the iterator (which closes the underlying buffered reader) when the stream closes
-            return stream.onClose(() -> {
-                JPv3Utils.closeQuietly(iterator);
-            });
-        } catch (IOException details) {
+            // The first record holds the headers, which tell us the column of each field
+            final RowColumn[] columns = RowColumn.forHeaders(records.next().getFields());
+            final Iterator<Row> rows = new Iterator<>() {
+
+                @Override
+                public boolean hasNext() {
+                    return records.hasNext();
+                }
+
+                @Override
+                public Row next() {
+                    return RowColumn.toRow(columns, records.next().getFields());
+                }
+            };
+
+            // Ensure we close the CSV reader (which closes the underlying file) when the stream closes
+            return StreamSupport.stream(Spliterators.spliteratorUnknownSize(rows, 0), false)
+                    .onClose(() -> JPv3Utils.closeQuietly(csv));
+        } catch (final IOException details) {
             LOGGER.error(details, details.getMessage());
             return Stream.empty();
         }

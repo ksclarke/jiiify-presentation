@@ -1,4 +1,7 @@
 # A mapping file for JSON to CSV and vice versa.
+#
+# Each entry names a CSV column, and the values under it are other headers that mean the same column. Headers are
+# matched without regard to case, spaces, dots, dashes, or underscores, so "File Name" also matches "file_name".
 
 Alternate Title: # Translated, alternative, or other non-primary or non-uniform title
   - AltTitle.other
@@ -6,6 +9,9 @@ Alternate Title: # Translated, alternative, or other non-primary or non-uniform 
 
 Behavior: # IIIF viewer behavior; values include paged, continuous, or individuals (default)
   - viewingHint
+
+Bucketeer State: # DLP-only; the state of the item's image conversion
+  - Bucketeer State
 
 Contents Note: # Notes or summary of item contents; may supplement or replace a table of contents
   - Contents note
@@ -53,6 +59,7 @@ Geographic Subject: # Preferred geographic source: MARC List for Geographic Area
 
 IIIF Access URL: # DLP-only URL for reformatted image on IIIF server; used to create the manifest
   - IIIF Access URL
+  - Access URL
 
 IIIF Manifest URL: # Required; DLP-only URL to a manifest containing IIIF image URLs and other data
   - IIIF Manifest URL
@@ -60,6 +67,9 @@ IIIF Manifest URL: # Required; DLP-only URL to a manifest containing IIIF image 
 Item ID: # Required; A persistent unique identifier associated with a work, supplied by DLP
   - Item ARK
   - Item ID
+
+Item Sequence: # The item's position among the other children of its parent
+  - Item Sequence
 
 Language: # Language(s) of the resource, expressed as an ISO language code
   - Language
@@ -84,6 +94,9 @@ Name Subject: # Any of the topics or themes of a work, essentially the "aboutnes
 
 Note: # General notes about the resources, its production, circulation, etc.
   - Note
+
+Notes: # DLP-only; processing notes about the row
+  - Notes
 
 Object Type: # Required; DLP-only; required for IIIF/Samvera; values: Work, Page, Collection
   - Object Type
@@ -112,6 +125,9 @@ Repository: # Required; Name of repository holding physical resource; use its pr
 Resource Type: # DLP-only; for multipart collections, use Work for Object Type and Collection for Festerize
   - IIIF Object Type
 
+Rights Contact: # Contact information for the unit or institution responsible for the item's rights
+  - Rights Contact
+
 Rights Holder: # Rarely used; Prefer "Rights Contact" to provide contact info for the unit or institution
   - Rights Holder
 
@@ -123,6 +139,7 @@ Summary: # Primary about field for Collections; also an item abstract or short s
 
 Target: # The target manifest's URL
   - Target
+  - IIIF Target
 
 Temporal Subject: # Preferred time-period sources: LCSH or PeriodO
   - Subject temporal
