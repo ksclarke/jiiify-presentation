@@ -1,36 +1,21 @@
 {
   "reflection": [
     {
-      "type": "info.freelibrary.iiif.presentation.v3.utils.cmdline.JPv3",
-      "allDeclaredFields": true
-    },
-    {
-      "type": "info.freelibrary.iiif.presentation.v3.utils.cmdline.JPv3$Action",
-      "allDeclaredFields": true
-    },
-    {
       "type": "info.freelibrary.iiif.presentation.v3.id.DefaultMinter",
-      "allDeclaredConstructors": true
-    },
-    {
-      "type": "ch.qos.logback.core.status.NopStatusListener",
-      "allDeclaredConstructors": true
-    },
-    {
-      "type": "net.jpountz.xxhash.XXHash32JavaSafe",
-      "allDeclaredFields": true
-    },
-    {
-      "type": "net.jpountz.xxhash.StreamingXXHash32JavaSafe$Factory",
-      "allDeclaredFields": true
-    },
-    {
-      "type": "net.jpountz.xxhash.XXHash64JavaSafe",
-      "allDeclaredFields": true
-    },
-    {
-      "type": "net.jpountz.xxhash.StreamingXXHash64JavaSafe$Factory",
-      "allDeclaredFields": true
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "info.freelibrary.iiif.presentation.v3.Manifest"
+          ]
+        },
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String"
+          ]
+        }
+      ]
     }
   ],
   "resources": [
@@ -41,30 +26,22 @@
       "glob": "iiif_presentation_messages_*.xml"
     },
     {
-      "glob": "logback.xml"
-    },
-    {
-      "glob": "META-INF/services/java.net.spi.InetAddressResolverProvider"
-    },
-    {
       "glob": "freelib-utils_messages.xml"
     },
     {
       "glob": "freelib-utils_messages_*.xml"
     },
     {
-      "glob": "csv/mapping.yaml"
-    }
-  ],
-  "serialization": [
-    {
-      "type": "java.util.LinkedHashSet"
+      "module": "java.base",
+      "glob": "jdk/internal/icu/impl/data/icudt76b/nfkc.nrm"
     },
     {
-      "type": "java.util.HashSet"
+      "module": "java.base",
+      "glob": "jdk/internal/icu/impl/data/icudt76b/uprops.icu"
     },
     {
-      "type": "java.lang.String"
+      "module": "java.base",
+      "glob": "sun/net/idn/uidna.spp"
     }
   ]
 }

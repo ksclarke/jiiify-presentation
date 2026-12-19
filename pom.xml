@@ -52,6 +52,7 @@
         <jspecify.version>1.0.1</jspecify.version>
         <exec.plugin.version>3.5.0</exec.plugin.version>
         <native.maven.plugin.version>1.1.0</native.maven.plugin.version>
+        <graalvm.sdk.version>25.0.2</graalvm.sdk.version>
 
         <!-- Test-related dependencies -->
         <magicfree.json.version>0.11.0</magicfree.json.version>
@@ -268,15 +269,78 @@
             <id>native</id>
 
             <properties>
-                <graalvm.agent.arg>
-                    ${project.basedir}/target/classes/META-INF/native-image/${project.groupId}/${project.artifactId}/
-                </graalvm.agent.arg>
+                <!-- The trace is a reference for updating the shipped reachability-metadata.json by hand; it isn't
+                  shipped itself, since it also records what the tests and their tools need -->
+                <graalvm.agent.arg>${project.build.directory}/native-image-agent/</graalvm.agent.arg>
                 <build.profile>native</build.profile>
                 <native.image.agent>true</native.image.agent>
+
+                <!-- Default is the most basic; other options: 'x86-64-v2' or 'armv8-a' or 'native' -->
+                <build.arch>compatibility</build.arch>
             </properties>
+
+            <dependencies>
+                <!-- For the C entry points of the native shared library; native-image provides it at build time -->
+                <dependency>
+                    <groupId>org.graalvm.sdk</groupId>
+                    <artifactId>nativeimage</artifactId>
+                    <version>${graalvm.sdk.version}</version>
+                    <scope>provided</scope>
+                </dependency>
+            </dependencies>
 
             <build>
                 <plugins>
+                    <!-- Adds the native shared library's entry points, which only this profile compiles -->
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>build-helper-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>add-native-sources</id>
+                                <phase>generate-sources</phase>
+                                <goals>
+                                    <goal>add-source</goal>
+                                </goals>
+                                <configuration>
+                                    <sources>
+                                        <source>${project.basedir}/src/native/java</source>
+                                    </sources>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+
+                    <!-- Builds the library as a native shared library (.so, .dylib, or .dll), with its C headers -->
+                    <plugin>
+                        <groupId>org.graalvm.buildtools</groupId>
+                        <artifactId>native-maven-plugin</artifactId>
+                        <version>${native.maven.plugin.version}</version>
+                        <extensions>true</extensions>
+                        <executions>
+                            <execution>
+                                <id>build-native</id>
+                                <goals>
+                                    <goal>compile-no-fork</goal>
+                                </goals>
+                                <phase>package</phase>
+                            </execution>
+                        </executions>
+                        <configuration>
+                            <sharedLibrary>true</sharedLibrary>
+                            <imageName>libjiiify-presentation-v3</imageName>
+                            <buildArgs>
+                                <arg>-O3</arg>
+                                <arg>-march=${build.arch}</arg>
+                                <arg>--enable-native-access=ALL-UNNAMED</arg>
+                            </buildArgs>
+                            <metadataRepository>
+                                <enabled>true</enabled>
+                            </metadataRepository>
+                            <skip>${skipNativeBuild}</skip>
+                        </configuration>
+                    </plugin>
+
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-enforcer-plugin</artifactId>
