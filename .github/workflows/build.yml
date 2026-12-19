@@ -1,12 +1,15 @@
 name: Maven PR Build
 
-# We require all commits to go through PR on GitHub
+# We require all commits to go through PR on GitHub; builds of pushes to jackson-rewrite drive the README's CI badge
 on:
   pull_request:
     branches:
       - v2
       - v3
       - develop
+  push:
+    branches:
+      - jackson-rewrite
 
 jobs:
   build:
