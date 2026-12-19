@@ -49,9 +49,6 @@ jobs:
           MAVEN_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
           MAVEN_GPG_PASSPHRASE: ${{ secrets.BUILD_PASSPHRASE }}
           MAVEN_GPG_KEY: ${{ secrets.BUILD_KEY }}
-          JPV3_USERNAME: ${{ secrets.JPV3_USERNAME }}
-          JPV3_PASSWORD: ${{ secrets.JPV3_PASSWORD }}
         run: |
           mvn -V -B -ntp deploy -Prelease -Drevision="${{ env.RELEASE_VERSION }}" \
-            -DlogLevel="DEBUG" -DtestLogLevel="DEBUG" \
-            -Djpv3.username="$JPV3_USERNAME" -Djpv3.password="$JPV3_PASSWORD"
+            -DlogLevel="DEBUG" -DtestLogLevel="DEBUG"

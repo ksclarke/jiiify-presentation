@@ -47,8 +47,6 @@
         <jsoup.version>1.23.2</jsoup.version>
         <combinatorics.version>3.4.0</combinatorics.version>
         <media.fragments.uri.version>2.4</media.fragments.uri.version>
-        <snakeyaml.version>2.7</snakeyaml.version>
-        <fastcsv.version>4.4.1</fastcsv.version>
 
         <!-- Build-related dependencies -->
         <jspecify.version>1.0.1</jspecify.version>
@@ -59,7 +57,6 @@
         <magicfree.json.version>0.11.0</magicfree.json.version>
         <system.lambda.version>1.2.1</system.lambda.version>
         <commonmark.version>0.28.0</commonmark.version>
-        <mockito.version>5.20.0</mockito.version>
         <lorem.version>2.1</lorem.version>
 
         <!-- A property used by the build process -->
@@ -75,10 +72,6 @@
 
         <!-- Skip native build when using the 'native' profile -->
         <skipNativeBuild>false</skipNativeBuild>
-
-        <!-- Mockito configuration properties -->
-        <mockito.path>${settings.localRepository}/org/mockito/mockito-core/${mockito.version}</mockito.path>
-        <mockito.agent.arg>-javaagent:${mockito.path}/mockito-core-${mockito.version}.jar</mockito.agent.arg>
     </properties>
 
     <dependencies>
@@ -94,11 +87,6 @@
             <groupId>info.freelibrary</groupId>
             <artifactId>freelib-utils</artifactId>
             <version>${freelib.utils.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.yaml</groupId>
-            <artifactId>snakeyaml</artifactId>
-            <version>${snakeyaml.version}</version>
         </dependency>
         <dependency>
             <groupId>io.avaje</groupId>
@@ -149,12 +137,6 @@
             <groupId>com.github.stefanbirkner</groupId>
             <artifactId>system-lambda</artifactId>
             <version>${system.lambda.version}</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.mockito</groupId>
-            <artifactId>mockito-core</artifactId>
-            <version>${mockito.version}</version>
             <scope>test</scope>
         </dependency>
         <dependency>
@@ -219,9 +201,6 @@
             <plugin>
                 <artifactId>maven-javadoc-plugin</artifactId>
                 <configuration>
-                    <excludePackageNames>
-                        info.freelibrary.iiif.presentation.v3.utils.csv:info.freelibrary.iiif.presentation.v3.utils.cmdline
-                    </excludePackageNames>
                     <links>
                         <link>https://javadoc.io/doc/info.freelibrary/freelib-utils/${freelib.utils.version}/</link>
                     </links>
@@ -235,12 +214,6 @@
 
             <plugin>
                 <artifactId>maven-pmd-plugin</artifactId>
-                <configuration>
-                    <excludes>
-                        <exclude>**/info/freelibrary/iiif/presentation/v3/utils/csv/*.java</exclude>
-                        <exclude>**/info/freelibrary/iiif/presentation/v3/utils/cmdline/*.java</exclude>
-                    </excludes>
-                </configuration>
             </plugin>
 
             <plugin>
@@ -264,9 +237,6 @@
                 <artifactId>maven-failsafe-plugin</artifactId>
                 <configuration>
                     <skipITs>${skipITs}</skipITs>
-                    <systemPropertyVariables>
-                        <jiiify.version>${project.version}</jiiify.version>
-                    </systemPropertyVariables>
                     <argLine><![CDATA[
                         --add-opens java.base/sun.nio.ch=ALL-UNNAMED
                         --add-opens java.base/java.io=ALL-UNNAMED
@@ -276,56 +246,18 @@
             </plugin>
 
             <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <executions>
-                    <execution>
-                        <id>default-compile</id>
-                        <phase>compile</phase>
-                        <goals>
-                            <goal>compile</goal>
-                        </goals>
-                        <configuration>
-                            <!-- Exclude the CSV utils from the main compilation process -->
-                            <excludes>
-                                <exclude>**/info/freelibrary/iiif/presentation/v3/utils/csv/*.java</exclude>
-                                <exclude>**/info/freelibrary/iiif/presentation/v3/utils/cmdline/*.java</exclude>
-                            </excludes>
-                        </configuration>
-                    </execution>
-                    <execution>
-                        <id>default-testCompile</id>
-                        <phase>test-compile</phase>
-                        <goals>
-                            <goal>testCompile</goal>
-                        </goals>
-                        <configuration>
-                            <testExcludes>
-                                <!-- Exclude test sources associated with the excluded CSV utils -->
-                                <testExclude>**/info/freelibrary/iiif/presentation/v3/utils/csv/*.java</testExclude>
-                                <testExclude>**/info/freelibrary/iiif/presentation/v3/utils/cmdline/*.java</testExclude>
-                            </testExcludes>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-
-            <plugin>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
                     <skipTests>${skipUTs}</skipTests>
                     <!-- Uses 'add-opens' argument for system-lambda functionality in unit tests -->
                     <!--suppress UnresolvedMavenProperty warning for jacoco.agent.arg -->
-                    <argLine><![CDATA[ ${jacoco.agent.arg} ${mockito.agent.arg}
+                    <argLine><![CDATA[ ${jacoco.agent.arg}
                         --add-opens java.base/java.util=ALL-UNNAMED
                         --add-opens=java.base/java.lang=ALL-UNNAMED
                         --enable-native-access=ALL-UNNAMED
                     ]]></argLine>
                     <forkCount>1</forkCount>
                     <reuseForks>false</reuseForks>
-                    <environmentVariables>
-                        <JPV3_HOST>https://iiif.library.ucla.edu</JPV3_HOST>
-                    </environmentVariables>
                 </configuration>
             </plugin>
         </plugins>
@@ -336,99 +268,15 @@
             <id>native</id>
 
             <properties>
-                <!-- Transitive dependencies that are only used in the 'native' build -->
-                <kotlin.version>2.2.10</kotlin.version>
-                <guava.version>33.4.8-jre</guava.version>
-                <picocli.version>4.7.7</picocli.version>
-                <mapdb.version>3.1.0</mapdb.version>
-
-                <!-- Build plugin versions -->
-                <maven.clean.version>3.5.0</maven.clean.version>
-                <shade.plugin.version>3.6.2</shade.plugin.version>
-
-                <!-- Testing properties -->
-                <jpv3.username>test_user</jpv3.username>
-                <jpv3.password>test_pswd</jpv3.password>
-
                 <graalvm.agent.arg>
                     ${project.basedir}/target/classes/META-INF/native-image/${project.groupId}/${project.artifactId}/
                 </graalvm.agent.arg>
                 <build.profile>native</build.profile>
                 <native.image.agent>true</native.image.agent>
-
-                <!-- Default is the most basic; other options: 'x86-64-v2' or 'armv8-a' or 'native' -->
-                <build.arch>compatibility</build.arch>
             </properties>
-
-            <dependencies>
-                <dependency>
-                    <groupId>ch.qos.logback</groupId>
-                    <artifactId>logback-classic</artifactId>
-                    <scope>compile</scope>
-                </dependency>
-                <dependency>
-                    <groupId>info.picocli</groupId>
-                    <artifactId>picocli</artifactId>
-                    <version>${picocli.version}</version>
-                </dependency>
-                <dependency>
-                    <groupId>org.mapdb</groupId>
-                    <artifactId>mapdb</artifactId>
-                    <version>${mapdb.version}</version>
-                    <exclusions>
-                        <!-- Exclude transitive Kotlin stdlib SNAPSHOT (replace with the stable version below) -->
-                        <exclusion>
-                            <groupId>org.jetbrains.kotlin</groupId>
-                            <artifactId>kotlin-stdlib</artifactId>
-                        </exclusion>
-                        <!-- Exclude transitive Guava SNAPSHOT (replace with the stable version below) -->
-                        <exclusion>
-                            <groupId>com.google.guava</groupId>
-                            <artifactId>guava</artifactId>
-                        </exclusion>
-                    </exclusions>
-                </dependency>
-                <dependency>
-                    <groupId>org.yaml</groupId>
-                    <artifactId>snakeyaml</artifactId>
-                    <version>${snakeyaml.version}</version>
-                </dependency>
-                <dependency>
-                    <groupId>de.siegmar</groupId>
-                    <artifactId>fastcsv</artifactId>
-                    <version>${fastcsv.version}</version>
-                </dependency>
-                <dependency>
-                    <groupId>org.jetbrains.kotlin</groupId>
-                    <artifactId>kotlin-stdlib</artifactId>
-                    <version>${kotlin.version}</version>
-                </dependency>
-                <dependency>
-                    <groupId>com.google.guava</groupId>
-                    <artifactId>guava</artifactId>
-                    <version>${guava.version}</version>
-                </dependency>
-            </dependencies>
 
             <build>
                 <plugins>
-                    <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-clean-plugin</artifactId>
-                        <version>${maven.clean.version}</version>
-                        <configuration>
-                            <filesets>
-                                <fileset>
-                                    <!-- In case someone runs the program from the basedir -->
-                                    <directory>.</directory>
-                                    <includes>
-                                        <include>*.zip</include>
-                                    </includes>
-                                </fileset>
-                            </filesets>
-                        </configuration>
-                    </plugin>
-
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-enforcer-plugin</artifactId>
@@ -449,79 +297,7 @@
                         </executions>
                     </plugin>
 
-                    <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-compiler-plugin</artifactId>
-                        <executions>
-                            <execution>
-                                <id>default-compile</id>
-                                <phase>compile</phase>
-                                <goals>
-                                    <goal>compile</goal>
-                                </goals>
-                                <configuration>
-                                    <!-- Clear any inherited excludes for native -->
-                                    <excludes combine.self="override"/>
-                                    <annotationProcessorPaths>
-                                        <path>
-                                            <groupId>info.picocli</groupId>
-                                            <artifactId>picocli-codegen</artifactId>
-                                            <version>${picocli.version}</version>
-                                        </path>
-                                    </annotationProcessorPaths>
-                                    <compilerArgs>
-                                        <arg>-Aproject=${project.groupId}/${project.artifactId}</arg>
-                                    </compilerArgs>
-                                </configuration>
-                            </execution>
-                            <execution>
-                                <id>default-testCompile</id>
-                                <phase>test-compile</phase>
-                                <goals>
-                                    <goal>testCompile</goal>
-                                </goals>
-                                <configuration>
-                                    <testExcludes combine.self="override"/>
-                                </configuration>
-                            </execution>
-                        </executions>
-                    </plugin>
-
-                    <plugin>
-                        <groupId>org.graalvm.buildtools</groupId>
-                        <artifactId>native-maven-plugin</artifactId>
-                        <version>${native.maven.plugin.version}</version>
-                        <extensions>true</extensions>
-                        <executions>
-                            <execution>
-                                <id>build-native</id>
-                                <goals>
-                                    <goal>compile-no-fork</goal>
-                                </goals>
-                                <phase>package</phase>
-                            </execution>
-                        </executions>
-                        <configuration>
-                            <agent>true</agent>
-                            <mainClass>info.freelibrary.iiif.presentation.v3.utils.cmdline.JPv3</mainClass>
-                            <imageName>jpv3</imageName>
-                            <buildArgs>
-                                <!--<arg>-Os</arg>--><!-- small size for containers -->
-                                <arg>-O3</arg><!-- optimized for desktop -->
-                                <arg>-march=${build.arch}</arg>
-                                <!--<buildArg>-/-gc=G1</buildArg>--><!-- Adds 20 MB for GC addition -->
-                                <!--<arg>-\-exact-reachability-metadata</arg>-->
-                                <arg>--enable-native-access=ALL-UNNAMED</arg>
-                                <arg>--enable-url-protocols=https</arg>
-                                <arg>-H:-ReduceImplicitExceptionStackTraceInformation</arg><!-- For debugging -->
-                            </buildArgs>
-                            <metadataRepository>
-                                <enabled>true</enabled>
-                            </metadataRepository>
-                            <skip>${skipNativeBuild}</skip>
-                        </configuration>
-                    </plugin>
-
+                    <!-- Traces the tests, so the library ships the native-image metadata for what they exercise -->
                     <plugin>
                         <artifactId>maven-surefire-plugin</artifactId>
                         <configuration>
@@ -529,31 +305,12 @@
                                 <native.image.agent>true</native.image.agent>
                             </systemPropertyVariables>
                             <!--suppress UnresolvedMavenProperty warning for jacoco.agent.arg-->
-                            <argLine><![CDATA[ ${jacoco.agent.arg} ${mockito.agent.arg}
-                              -agentlib:native-image-agent=config-merge-dir=${graalvm.agent.arg},caller-filter-file=${project.basedir}/src/main/tools/graalvm/agent-caller-filter.json
+                            <argLine><![CDATA[ ${jacoco.agent.arg}
+                              -agentlib:native-image-agent=config-merge-dir=${graalvm.agent.arg}
                               --add-opens java.base/java.util=ALL-UNNAMED
                               --add-opens=java.base/java.lang=ALL-UNNAMED
                               --enable-native-access=ALL-UNNAMED
                             ]]></argLine>
-                        </configuration>
-                    </plugin>
-
-                    <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-failsafe-plugin</artifactId>
-                        <configuration>
-                            <!-- This works for UCLA currently, need a container or mock for more generic testing -->
-                            <environmentVariables>
-                                <JPV3_USERNAME>${jpv3.username}</JPV3_USERNAME>
-                                <JPV3_PASSWORD>${jpv3.password}</JPV3_PASSWORD>
-                            </environmentVariables>
-                        </configuration>
-                    </plugin>
-
-                    <plugin>
-                        <artifactId>maven-pmd-plugin</artifactId>
-                        <configuration>
-                            <excludes combine.self="override"/>
                         </configuration>
                     </plugin>
                 </plugins>
@@ -713,7 +470,6 @@
                                 <param>${benchmark.lib}/jspecify.jar</param>
                                 <param>${benchmark.lib}/media-fragments-uri.jar</param>
                                 <param>${benchmark.lib}/slf4j-api.jar</param>
-                                <param>${benchmark.lib}/snakeyaml.jar</param>
                             </classpath>
                             <buildArgs>
                                 <arg>-O3</arg>
