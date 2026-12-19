@@ -530,7 +530,7 @@
                             </systemPropertyVariables>
                             <!--suppress UnresolvedMavenProperty warning for jacoco.agent.arg-->
                             <argLine><![CDATA[ ${jacoco.agent.arg} ${mockito.agent.arg}
-                              -agentlib:native-image-agent=config-merge-dir=${graalvm.agent.arg}
+                              -agentlib:native-image-agent=config-merge-dir=${graalvm.agent.arg},caller-filter-file=${project.basedir}/src/main/tools/graalvm/agent-caller-filter.json
                               --add-opens java.base/java.util=ALL-UNNAMED
                               --add-opens=java.base/java.lang=ALL-UNNAMED
                               --enable-native-access=ALL-UNNAMED

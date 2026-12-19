@@ -1,0 +1,6 @@
+{
+  "rules": [
+    { "excludeClasses": "net.bytebuddy.**" },
+    { "excludeClasses": "org.mockito.**" }
+  ]
+}
