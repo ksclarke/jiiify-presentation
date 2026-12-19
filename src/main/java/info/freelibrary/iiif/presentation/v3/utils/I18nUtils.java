@@ -45,6 +45,9 @@ public final class I18nUtils {
     private static final Pattern FRAGMENT_PATTERN =
             Pattern.compile("^<([a-zA-Z0-9\\-]+)(\\s[^>]*)?>.*?<\\/\\1>$", Pattern.DOTALL);
 
+    /** An equals sign, which separates an attribute's name from its value. */
+    private static final String EQUALS = "=";
+
     /** A greater than symbol used for opening tag names. */
     private static final String GREATER_THAN = ">";
 
@@ -65,6 +68,9 @@ public final class I18nUtils {
 
     /** Logger used by the I18nUtils class. */
     private static final Logger LOGGER = LoggerFactory.getLogger(I18nUtils.class, MessageCodes.BUNDLE);
+
+    /** The most passes stripHTML makes before it gives up on the text settling. */
+    private static final int MAX_STRIP_PASSES = 10;
 
     /** Supported link protocols. */
     private static final String[] PROTOCOLS = { "http", "https", "mailto" };
@@ -245,8 +251,26 @@ public final class I18nUtils {
      * @return A string without an HTML elements
      */
     public static String stripHTML(final String aString) {
-        return Parser.unescapeEntities(
-                Jsoup.clean(encodeSingleBrackets(aString.replaceAll(CDATA_PATTERN, EMPTY)), Safelist.none()), false);
+        String text = aString;
+
+        // Unescaping entities can surface new markup, so strip until the text stops changing
+        for (int pass = 0; pass < MAX_STRIP_PASSES; pass++) {
+            String stripped = stripHtmlOnce(text);
+
+            // IIIF clients render a value that starts with '<' and ends with '>' as HTML, so parse it as HTML
+            if (looksLikeHTML(stripped)) {
+                stripped = Jsoup.parseBodyFragment(stripped).text();
+            }
+
+            if (stripped.equals(text)) {
+                return text;
+            }
+
+            text = stripped;
+        }
+
+        // If the text never settled, drop the brackets so nothing in it can be read as markup
+        return text.replace(LESS_THAN, EMPTY).replace(GREATER_THAN, EMPTY);
     }
 
     /**
@@ -323,6 +347,13 @@ public final class I18nUtils {
      * @return True if the string has no attribute; else, false
      */
     private static boolean hasNoAttribute(final StringBuilder aBuilder, final int aStart, final int aGtIndex) {
+        // An attribute with a value, quoted or not (e.g., onerror=alert(1)), means it's markup and not text
+        final int equalsIndex = aBuilder.indexOf(EQUALS, aStart);
+
+        if (equalsIndex != -1 && equalsIndex < aGtIndex) {
+            return false;
+        }
+
         for (int index = aGtIndex - 1; index >= aStart; index--) {
             switch (aBuilder.charAt(index)) {
                 case '\'', '"':
@@ -374,5 +405,28 @@ public final class I18nUtils {
      */
     private static boolean isNotPI(final StringBuilder aBuilder, final int aGtIndex) {
         return aBuilder.charAt(aGtIndex - 1) != '?';
+    }
+
+    /**
+     * Tests whether IIIF clients would treat the supplied value as HTML: the spec says a value is HTML when its first
+     * character is &lt; and its last is &gt;. Surrounding whitespace is ignored, since clients may trim it.
+     *
+     * @param aString A string value
+     * @return True if the value would be read as HTML; else, false
+     */
+    private static boolean looksLikeHTML(final String aString) {
+        final String value = aString.strip();
+        return value.startsWith(LESS_THAN) && value.endsWith(GREATER_THAN);
+    }
+
+    /**
+     * Strips HTML from a single string in one pass, keeping stand-alone &lt; and &gt; characters as text.
+     *
+     * @param aString A string that may contain HTML elements
+     * @return The string with one level of HTML elements removed and its entities unescaped
+     */
+    private static String stripHtmlOnce(final String aString) {
+        return Parser.unescapeEntities(
+                Jsoup.clean(encodeSingleBrackets(aString.replaceAll(CDATA_PATTERN, EMPTY)), Safelist.none()), false);
     }
 }

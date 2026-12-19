@@ -12,6 +12,12 @@ import info.freelibrary.iiif.presentation.v3.properties.I18n;
  */
 public class I18nUtilsTest {
 
+    /** The text left after stripping script tags from a title. */
+    private static final String TITLE = "Title";
+
+    /** The text left after stripping an image from the middle of a sentence. */
+    private static final String SEE_HERE = "See here";
+
     /**
      * Tests stripping the form and input tags.
      */
@@ -101,6 +107,24 @@ public class I18nUtilsTest {
     }
 
     /**
+     * Tests that cleaning keeps an image with quoted attributes in a self-closing tag.
+     */
+    @Test
+    public final void testCleaningImageWithQuotedAttributes() {
+        final String html = "<p><img src=\"https://example.org/a.jpg\" alt=\"A\" /></p>";
+        assertEquals(html, I18nUtils.cleanHTML(html));
+    }
+
+    /**
+     * Tests that cleaning removes an unquoted event handler from an image in the middle of a value.
+     */
+    @Test
+    public final void testCleaningMidValueEventHandler() {
+        assertEquals("<p>See <img src=\"x\" /> here</p>",
+                I18nUtils.cleanHTML("<p>See <img src=x onerror=alert(1)> here</p>"));
+    }
+
+    /**
      * Tests for the presence of a generic start tag.
      */
     @Test
@@ -177,6 +201,22 @@ public class I18nUtilsTest {
     }
 
     /**
+     * Tests that a double-encoded script tag doesn't come back as markup after its entities are unescaped.
+     */
+    @Test
+    public final void testStrippingDoubleEncodedScript() {
+        assertEquals(TITLE, I18nUtils.stripHTML("Title &amp;lt;script&amp;gt;alert(1)&amp;lt;/script&amp;gt;"));
+    }
+
+    /**
+     * Tests that an encoded script tag doesn't come back as markup after its entities are unescaped.
+     */
+    @Test
+    public final void testStrippingEncodedScript() {
+        assertEquals(TITLE, I18nUtils.stripHTML("Title &lt;script&gt;alert(1)&lt;/script&gt;"));
+    }
+
+    /**
      * Tests stripping HTML tags from supplied text.
      */
     @Test
@@ -208,6 +248,64 @@ public class I18nUtilsTest {
         for (int index = 0; index < cleanI18ns.length; index++) {
             assertEquals(cleanI18ns[index].toString(), results[index].toString());
         }
+    }
+
+    /**
+     * Tests that an image with an unquoted event handler isn't passed through as HTML.
+     */
+    @Test
+    public final void testStrippingImgEventHandler() {
+        assertEquals("", I18nUtils.stripHTML("<p><img src=x onerror=alert(1)></p>"));
+    }
+
+    /**
+     * Tests that a value IIIF clients would read as HTML is stripped as HTML.
+     */
+    @Test
+    public final void testStrippingStandaloneTagLikeText() {
+        assertEquals("", I18nUtils.stripHTML("<B then B>"));
+    }
+
+    /**
+     * Tests that an encoded image with an unquoted event handler in the middle of a value is stripped.
+     */
+    @Test
+    public final void testStrippingMidValueEncodedEventHandler() {
+        assertEquals(SEE_HERE, I18nUtils.stripHTML("See &lt;img src=x onerror=alert(1)&gt; here"));
+    }
+
+    /**
+     * Tests that an image with an unquoted event handler in the middle of a value is stripped.
+     */
+    @Test
+    public final void testStrippingMidValueEventHandler() {
+        assertEquals(SEE_HERE, I18nUtils.stripHTML("See <img src=x onerror=alert(1)> here"));
+    }
+
+    /**
+     * Tests that an SVG with an unquoted event handler isn't passed through as HTML.
+     */
+    @Test
+    public final void testStrippingSvgEventHandler() {
+        assertEquals("", I18nUtils.stripHTML("<b><svg onload=alert(document.domain)></b>"));
+    }
+
+    /**
+     * Tests that bracketed text with an equals sign is treated as markup, which is the cost of catching unquoted
+     * attributes.
+     */
+    @Test
+    public final void testStrippingTextWithEqualsInBrackets() {
+        assertEquals("if x0", I18nUtils.stripHTML("if x<y and y=z>0"));
+    }
+
+    /**
+     * Tests that an equals sign between spaced-out brackets is left as text.
+     */
+    @Test
+    public final void testStrippingTextWithSpacedBrackets() {
+        final String text = "a < b = c > d";
+        assertEquals(text, I18nUtils.stripHTML(text));
     }
 
     /**
