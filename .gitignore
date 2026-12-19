@@ -12,6 +12,9 @@ logback-test.xml
 src/main/tools/travis
 src/main/tools/eclipse
 
+# Local plans that I don't want to push into source control yet
+src/plans/
+
 # In support of using $revision in the version element in the POM
 .flattened-pom.xml
 
