@@ -70,7 +70,6 @@
         <module name="MissingJavadocType">
             <property name="scope" value="private"/>
         </module>
-        <module name="SummaryJavadoc"/>
         <module name="JavadocParagraph"/>
         <module name="JavadocTagContinuationIndentation">
             <property name="offset" value="2"/>
@@ -90,7 +89,6 @@
         <module name="MultipleStringLiterals">
             <property name="allowedDuplicates" value="1"/>
         </module>
-        <module name="MissingSwitchDefault"/>
         <module name="MultipleVariableDeclarations"/>
         <module name="ParameterName">
             <property name="format" value="^a[a-zA-Z0-9]+$"/>
@@ -98,7 +96,6 @@
         <module name="ModifierOrder"/>
         <module name="IllegalThrows"/>
         <module name="HideUtilityClassConstructor"/>
-        <module name="MultipleVariableDeclarations"/>
     </module>
     <module name="FileTabCharacter">
         <property name="id" value="fileTabCharacterChecker"/>

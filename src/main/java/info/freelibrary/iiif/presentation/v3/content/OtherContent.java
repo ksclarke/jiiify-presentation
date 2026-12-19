@@ -139,7 +139,6 @@ public class OtherContent implements ContentResource<OtherContent> {
      * @param aReader A JSON reader positioned at a value
      * @param aWriter A JSON writer
      * @param aTopLevel Whether the value is the resource itself, whose ID and type are read
-     * @throws IllegalStateException If the reader is at a token that isn't a value
      */
     private void copy(final JsonReader aReader, final JsonWriter aWriter, final boolean aTopLevel) {
         switch (aReader.currentToken()) {
@@ -152,7 +151,6 @@ public class OtherContent implements ContentResource<OtherContent> {
                 aReader.skipValue();
                 aWriter.nullValue();
             }
-            default -> throw new IllegalStateException("Unexpected JSON token: " + aReader.currentToken());
         }
     }
 

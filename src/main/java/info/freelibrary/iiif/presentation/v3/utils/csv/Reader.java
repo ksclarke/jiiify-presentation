@@ -8,6 +8,7 @@ import static info.freelibrary.util.Constants.*;
 import de.siegmar.fastcsv.reader.CloseableIterator;
 import de.siegmar.fastcsv.reader.CsvReader;
 import de.siegmar.fastcsv.reader.CsvRecord;
+import de.siegmar.fastcsv.reader.FieldMismatchStrategy;
 import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
 import info.freelibrary.iiif.presentation.v3.utils.cmdline.JPv3Utils;
 import info.freelibrary.util.Logger;
@@ -33,11 +34,10 @@ public class Reader {
     private static final Logger LOGGER = LoggerFactory.getLogger(Reader.class, MessageCodes.BUNDLE);
 
     /**
-     * Builds the CSV readers, which are lenient: records may have more or fewer fields than the header, and characters
-     * may follow a closing quote.
+     * Builds the CSV readers, which are lenient: records may have more or fewer fields than the header.
      */
     private static final CsvReader.CsvReaderBuilder CSV = CsvReader.builder().detectBomHeader(true)
-            .allowExtraFields(true).allowMissingFields(true).allowExtraCharsAfterClosingQuote(true);
+            .extraFieldStrategy(FieldMismatchStrategy.IGNORE).missingFieldStrategy(FieldMismatchStrategy.IGNORE);
 
     /**
      * Creates a new CSV reader.
