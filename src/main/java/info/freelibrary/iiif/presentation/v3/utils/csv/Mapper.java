@@ -52,6 +52,9 @@ public class Mapper {
     /** The logger for this class. */
     private static final Logger LOGGER = LoggerFactory.getLogger(Mapper.class, MessageCodes.BUNDLE);
 
+    /** The name of the database file, in its own private temporary directory. */
+    private static final String DB_FILE_NAME = "mapper.db";
+
     /** File extension for IIIF (International Image Interoperability Framework) JSON files. */
     private static final String JSON_EXT = ".json";
 
@@ -79,6 +82,9 @@ public class Mapper {
     /** The builder for the IIIF Presentation API v3 resources. */
     private final Builder myBuilder;
 
+    /** The private temporary directory that holds the database file. */
+    private final Path myDatabaseDir;
+
     /** The database for the CSV data. */
     private final DB myDatabase;
 
@@ -97,8 +103,12 @@ public class Mapper {
     public Mapper(final Stream<Path> aCsvStream, final Path aOutputFile) throws MappingException, IOException {
         final Reader reader = new Reader();
 
+        // Only the owner can open this directory, so other local users can't read the CSV data in the database
+        myDatabaseDir = Files.createTempDirectory("jpv3-");
+        myDatabaseDir.toFile().deleteOnExit();
+
         // Auto-close the database via the db's config options, but also provide a manual close() method below
-        myDatabase = createDatabase(Files.createTempFile("jpv3-", ".db"));
+        myDatabase = createDatabase(myDatabaseDir.resolve(DB_FILE_NAME));
 
         myOutputFile = Objects.requireNonNull(aOutputFile, LOGGER.getMessage(MessageCodes.JPA_171));
         myZipWriter = new ZipWriter(myOutputFile);
@@ -385,7 +395,19 @@ public class Mapper {
             if (!myDatabase.isClosed()) {
                 myDatabase.close();
             }
+
+            // The database file is deleted when it's closed, which leaves its directory empty
+            Files.deleteIfExists(myDatabaseDir);
         }
+    }
+
+    /**
+     * Gets the database file. This is used in testing.
+     *
+     * @return The path of the database file
+     */
+    Path getDatabaseFile() {
+        return myDatabaseDir.resolve(DB_FILE_NAME);
     }
 
     /**
@@ -415,18 +437,17 @@ public class Mapper {
     }
 
     /**
-     * Creates a database for the CSV file.
+     * Creates a database for the CSV data.
      *
-     * @param aCsvFile A CSV file with the data we need
-     * @return A data map for the CSV file
+     * @param aDbFile The file to keep the database in, which is deleted when the database is closed
+     * @return A database for the CSV data
      */
-    private DB createDatabase(final Path aCsvFile) {
-        final long dbSize = aCsvFile.toFile().length() * 2; // Ballpark db size, based on CSV file
+    private DB createDatabase(final Path aDbFile) {
         final long allocationSize = 64 * 1024 * 1024; // Was 256 * 1024 * 1024 before
-        final DBMaker.Maker maker = DBMaker.tempFileDB();
+        final DBMaker.Maker maker = DBMaker.fileDB(aDbFile.toFile());
 
         // We don't use cleanerHackEnable() because it accesses Unsafe Java code and newer JDKs warn about it
         maker.fileMmapEnableIfSupported().fileMmapPreclearDisable().fileDeleteAfterClose();
-        return maker.closeOnJvmShutdown().allocateIncrement(allocationSize).allocateStartSize(dbSize).make();
+        return maker.closeOnJvmShutdown().allocateIncrement(allocationSize).make();
     }
 }

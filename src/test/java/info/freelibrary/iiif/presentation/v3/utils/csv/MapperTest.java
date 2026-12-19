@@ -4,8 +4,10 @@ package info.freelibrary.iiif.presentation.v3.utils.csv;
 import static info.freelibrary.iiif.presentation.v3.utils.TestUtils.replaceIDs;
 import static info.freelibrary.util.Constants.*;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
+import static org.junit.Assume.assumeTrue;
 
 import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
 import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
@@ -29,6 +31,7 @@ import java.nio.file.FileSystem;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.util.Arrays;
 import java.util.Optional;
 import java.util.UUID;
@@ -144,6 +147,30 @@ public class MapperTest {
         }
 
         Files.delete(myZipFile);
+    }
+
+    /**
+     * Tests that the database is kept in a directory only its owner can open, and that the directory is deleted when
+     * the Mapper is closed.
+     *
+     * @throws Exception If there is trouble creating or closing the Mapper
+     */
+    @Test
+    public void testMapperDatabaseIsPrivate() throws Exception {
+        final Mapper mapper = new Mapper(Stream.of(CSV_FILE), myZipFile);
+        final Path dbFile = mapper.getDatabaseFile();
+        final Path dbDir = dbFile.getParent();
+
+        try {
+            assertTrue(Files.exists(dbFile));
+            assumeTrue(dbDir.getFileSystem().supportedFileAttributeViews().contains("posix"));
+            assertEquals(PosixFilePermissions.fromString("rwx------"), Files.getPosixFilePermissions(dbDir));
+        } finally {
+            mapper.close();
+        }
+
+        assertFalse(Files.exists(dbDir));
+        Files.deleteIfExists(myZipFile);
     }
 
     /** Tests that no exception is thrown when the Mapper is initialized. */
