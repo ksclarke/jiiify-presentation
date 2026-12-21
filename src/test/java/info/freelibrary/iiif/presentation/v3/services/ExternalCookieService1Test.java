@@ -154,7 +154,7 @@ public class ExternalCookieService1Test {
     @Test
     public final void testSetTypeString() {
         try {
-            new ExternalCookieService1().setType(AuthCookieService.class.getSimpleName());
+            new ExternalCookieService1().setType(AbstractCookieService.TYPE);
         } catch (final IllegalArgumentException details) {
             fail(details.getMessage());
         }

@@ -267,25 +267,25 @@ abstract class AbstractImageService<T extends AbstractImageService<T>> extends A
      * @param aService The image service to copy to
      */
     protected void copyTo(final AbstractImageService<T> aService) {
-        aService.copyTo(this);
+        super.copyTo(aService);
 
         aService.myProtocolIsSet = myProtocolIsSet;
         aService.myWidth = myWidth;
         aService.myHeight = myHeight;
 
-        if (aService.myFormats != null) {
+        if (myFormats != null) {
             aService.myFormats = new ArrayList<>(myFormats); // Format(s) are immutable
         }
 
-        if (aService.myQualities != null) {
+        if (myQualities != null) {
             aService.myQualities = new ArrayList<>(myQualities); // Quality(s) are immutable
         }
 
-        if (aService.mySizes != null) {
+        if (mySizes != null) {
             aService.mySizes = mySizes.stream().map(Size::copy).collect(toCollection(ArrayList::new));
         }
 
-        if (aService.myTiles != null) {
+        if (myTiles != null) {
             aService.myTiles = myTiles.stream().map(Tile::copy).collect(toCollection(ArrayList::new));
         }
     }

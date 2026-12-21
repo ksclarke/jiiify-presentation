@@ -185,7 +185,7 @@ public class KioskCookieService1Test {
     @Test
     public final void testSetTypeString() {
         try {
-            new KioskCookieService1(myID).setType(AuthCookieService.class.getSimpleName());
+            new KioskCookieService1(myID).setType(AbstractCookieService.TYPE);
         } catch (final IllegalArgumentException details) {
             Assert.fail(details.getMessage());
         }

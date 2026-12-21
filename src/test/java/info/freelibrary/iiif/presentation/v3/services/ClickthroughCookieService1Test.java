@@ -208,8 +208,7 @@ public class ClickthroughCookieService1Test {
     public final void testSetTypeString() {
         final ClickthroughCookieService1 service = new ClickthroughCookieService1(myID, myLabel);
 
-        assertOptEquals(AuthCookieService.class.getSimpleName(),
-                service.setType(AuthCookieService.class.getSimpleName()).getType());
+        assertOptEquals(AbstractCookieService.TYPE, service.setType(AbstractCookieService.TYPE).getType());
     }
 
     /**

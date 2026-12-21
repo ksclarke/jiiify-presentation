@@ -107,13 +107,11 @@ abstract class AbstractCookieService<T extends AbstractCookieService<T>> extends
      */
     @Override
     public T setType(final String aType) {
-        final String type = AuthCookieService.class.getSimpleName();
-
-        if (!type.equals(aType)) {
-            throw new IllegalArgumentException(LOGGER.getMessage(MessageCodes.JPA_125, aType, type));
+        if (!TYPE.equals(aType)) {
+            throw new IllegalArgumentException(LOGGER.getMessage(MessageCodes.JPA_125, aType, TYPE));
         }
 
-        return super.setType(type);
+        return super.setType(TYPE);
     }
 
     /**
@@ -122,7 +120,7 @@ abstract class AbstractCookieService<T extends AbstractCookieService<T>> extends
      * @param aService A cookie service
      */
     protected void copyTo(final AbstractCookieService<T> aService) {
-        aService.copyTo(this);
+        super.copyTo(aService);
 
         aService.myFailureDescription = myFailureDescription;
         aService.myFailureHeader = myFailureHeader;

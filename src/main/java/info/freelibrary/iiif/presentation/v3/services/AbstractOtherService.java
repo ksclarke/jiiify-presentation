@@ -18,6 +18,13 @@ abstract class AbstractOtherService<T extends AbstractOtherService<T>> extends A
     private MediaType myFormat;
 
     /**
+     * Creates an empty service, for a subclass to fill in (e.g., when copying).
+     */
+    protected AbstractOtherService() {
+        super();
+    }
+
+    /**
      * Creates a new unspecified service from the supplied ID and type.
      *
      * @param aID A service ID

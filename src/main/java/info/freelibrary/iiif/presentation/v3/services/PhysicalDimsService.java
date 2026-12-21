@@ -56,7 +56,7 @@ public class PhysicalDimsService extends AbstractService<PhysicalDimsService> im
      * @param aService The service to copy
      */
     public PhysicalDimsService(final PhysicalDimsService aService) {
-        super(aService.getID().orElseThrow(), null, Profile.DIMS_SERVICE);
+        super();
         aService.copyTo(this);
 
         myPhysicalScale = aService.getPhysicalScale();

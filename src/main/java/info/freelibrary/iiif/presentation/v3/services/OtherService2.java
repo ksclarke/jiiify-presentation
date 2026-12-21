@@ -52,8 +52,7 @@ public final class OtherService2 extends AbstractOtherService<OtherService2> imp
      * @param aService A service to copy
      */
     public OtherService2(final OtherService2 aService) {
-        super(aService.getID().orElseThrow(), aService.getType().orElseGet(null),
-                (OtherService.Profile) aService.getProfile().orElseThrow());
+        super();
         aService.copyTo(this);
     }
 
