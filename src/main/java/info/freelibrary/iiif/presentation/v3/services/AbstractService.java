@@ -5,7 +5,7 @@ import static java.util.stream.Collectors.toCollection;
 
 import info.freelibrary.iiif.presentation.v3.Service;
 import info.freelibrary.iiif.presentation.v3.id.UriUtils;
-import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
+import info.freelibrary.iiif.presentation.v3.utils.json.IIIFJsonb;
 import info.freelibrary.util.warnings.JDK;
 import info.freelibrary.util.warnings.PMD;
 

@@ -5,7 +5,7 @@ import static org.junit.Assert.assertEquals;
 
 import org.junit.Test;
 
-import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
+import info.freelibrary.iiif.presentation.v3.utils.json.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.utils.TestConstants;
 
 /**

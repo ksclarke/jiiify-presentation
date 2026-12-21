@@ -2,7 +2,7 @@
 package info.freelibrary.iiif.presentation.v3.properties;
 
 import info.freelibrary.iiif.presentation.v3.id.UriUtils;
-import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
+import info.freelibrary.iiif.presentation.v3.utils.json.IIIFJsonb;
 import info.freelibrary.util.warnings.JDK;
 
 import java.util.ArrayList;

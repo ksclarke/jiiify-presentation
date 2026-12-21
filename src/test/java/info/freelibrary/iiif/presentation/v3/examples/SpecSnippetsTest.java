@@ -6,7 +6,7 @@ import static info.freelibrary.iiif.presentation.v3.utils.TestUtils.format;
 
 import info.freelibrary.iiif.presentation.v3.Manifest;
 import info.freelibrary.iiif.presentation.v3.cookbooks.AbstractCookbookTest;
-import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
+import info.freelibrary.iiif.presentation.v3.utils.json.IIIFJsonb;
 import info.freelibrary.util.StringUtils;
 import org.junit.Rule;
 import org.junit.Test;

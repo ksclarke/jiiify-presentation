@@ -1,0 +1,126 @@
+package info.freelibrary.iiif.presentation.v3.utils.json;
+
+import static info.freelibrary.util.Constants.*;
+import static org.junit.Assert.assertEquals;
+
+import org.junit.Test;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Stream;
+
+/**
+ * Checks avaje content resource round trips for every image, video, sound, text, dataset and model resource in the
+ * cookbook fixtures.
+ */
+public class CookbookContentTest {
+
+    /** The root directory containing cookbook fixture JSON. */
+    private static final Path COOKBOOK_PATH = Path.of("src/test/resources/cookbook");
+
+    /** The JSON key that holds an object's type. */
+    private static final String TYPE = "type";
+
+    /** The content types covered by the native content adapter. */
+    private static final Set<String> CONTENT_TYPES = Set.of("Image", "Video", "Sound", "Text", "Dataset", "Model");
+
+    /** The fields that hold content resources, as opposed to link properties that share a type name. */
+    private static final Set<String> CONTENT_FIELDS = Set.of("body", "source", "thumbnail", "logo");
+
+    /** The closing parenthesis used in diagnostic messages. */
+    private static final String CLOSE_PAREN = ")";
+
+    /** Failures in the avaje output. */
+    private final List<String> myFailures = new ArrayList<>();
+
+    /** Fidelity differences from the original fixture. */
+    private final List<String> myFidelityDifferences = new ArrayList<>();
+
+    /**
+     * Checks every content resource in the cookbook fixtures.
+     *
+     * @throws IOException If a cookbook fixture cannot be read
+     */
+    @Test
+    public void testCookbookContent() throws IOException {
+        try (Stream<Path> paths = Files.walk(COOKBOOK_PATH)) {
+            for (final Path path : paths.filter(file -> file.toString().endsWith(".json")).toList()) {
+                inspect(TestJson.readTree(Files.readString(path)), path.toString(), false);
+            }
+        }
+
+        assertEquals(myFailures.toString(), 0, myFailures.size());
+        assertEquals(myFidelityDifferences.toString(), 0, myFidelityDifferences.size());
+    }
+
+    /**
+     * Recursively finds every content resource object.
+     *
+     * @param aNode The current JSON node
+     * @param aPath The current fixture path
+     * @param aInContent Whether the node sits under a field that holds content resources
+     * @throws IOException If a resource cannot be converted to JSON
+     */
+    private void inspect(final JsonTree aNode, final String aPath, final boolean aInContent) throws IOException {
+        if (aNode.isObject()) {
+            final JsonTree type = aNode.get(TYPE);
+
+            if (aInContent && type != null && CONTENT_TYPES.contains(type.asText())) {
+                compareContent(aNode, aPath);
+            }
+
+            for (final Map.Entry<String, JsonTree> field : TestJson.properties(aNode)) {
+                final boolean content = CONTENT_FIELDS.contains(field.getKey());
+                inspect(field.getValue(), aPath + SLASH + field.getKey(), content);
+            }
+        } else if (aNode.isArray()) {
+            for (int index = 0; index < aNode.size(); index++) {
+                inspect(aNode.get(index), aPath + SLASH + index, aInContent);
+            }
+        }
+    }
+
+    /**
+     * Compares an avaje content round trip with the original fragment.
+     *
+     * @param aNode A content resource fragment
+     * @param aPath Its JSON path
+     * @throws IOException If the fragment cannot be converted to JSON
+     */
+    private void compareContent(final JsonTree aNode, final String aPath) throws IOException {
+        final String json = aNode.toString();
+        final Class<?> type = ContentResourceFactory.classOf(aNode.get(TYPE).asText());
+        final String output = roundTripAvaje(json, type);
+        final JsonTree avajeOutput;
+
+        try {
+            avajeOutput = TestJson.readTree(output);
+        } catch (final RuntimeException details) {
+            myFailures.add(aPath + " (avaje output is not JSON: " + output + CLOSE_PAREN);
+            return;
+        }
+
+        if (!JsonEquivalence.equivalent(aNode, avajeOutput)) {
+            myFidelityDifferences.add(aPath);
+        }
+    }
+
+    /**
+     * Reads and writes a content resource through the avaje configuration, binding it to the supplied class.
+     *
+     * @param <T> The content class
+     * @param aJson The content resource JSON
+     * @param aType The content class
+     * @return The avaje output as JSON
+     */
+    private static <T> String roundTripAvaje(final String aJson, final Class<T> aType) {
+        final io.avaje.jsonb.Jsonb jsonb = IIIFJsonb.standard();
+        return jsonb.type(aType).toJson(jsonb.type(aType).fromJson(aJson));
+    }
+
+}

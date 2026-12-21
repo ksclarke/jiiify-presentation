@@ -1,0 +1,159 @@
+package info.freelibrary.iiif.presentation.v3.utils.json;
+
+import static org.junit.Assert.assertEquals;
+
+import info.freelibrary.iiif.presentation.v3.annotation.Target;
+import info.freelibrary.iiif.presentation.v3.properties.PartOf;
+import org.junit.Test;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
+
+/**
+ * Checks avaje adapter round trips for cookbook target and partOf fragments.
+ */
+public class CookbookFragmentTest {
+
+    /** The root directory containing cookbook fixture JSON. */
+    private static final Path COOKBOOK_PATH = Path.of("src/test/resources/cookbook");
+
+    /** The JSON path separator. */
+    private static final String SLASH = "/";
+
+    /** The closing parenthesis used in diagnostic messages. */
+    private static final String CLOSE_PAREN = ")";
+
+    /** Failures in the avaje output. */
+    private final List<String> myFailures = new ArrayList<>();
+
+    /** Fidelity differences from the original fixture. */
+    private final List<String> myFidelityDifferences = new ArrayList<>();
+
+    /**
+     * Checks all cookbook target and partOf fragments.
+     *
+     * @throws IOException If a cookbook fixture cannot be read
+     */
+    @Test
+    public void testCookbookFragments() throws IOException {
+        try (Stream<Path> paths = Files.walk(COOKBOOK_PATH)) {
+            for (final Path path : paths.filter(file -> file.toString().endsWith(".json")).toList()) {
+                final JsonTree root = TestJson.readTree(Files.readString(path));
+                inspect(root, path.toString());
+            }
+        }
+
+        assertEquals(myFailures.toString(), 0, myFailures.size());
+        assertEquals(myFidelityDifferences.toString(), 0, myFidelityDifferences.size());
+    }
+
+    /**
+     * Recursively finds target and partOf values.
+     *
+     * @param aNode The current JSON node
+     * @param aPath The current fixture path
+     * @throws IOException If a fragment cannot be converted to JSON
+     */
+    private void inspect(final JsonTree aNode, final String aPath) throws IOException {
+        if (aNode.isObject()) {
+
+            for (final Map.Entry<String, JsonTree> field : TestJson.properties(aNode)) {
+                final String fieldPath = aPath + SLASH + field.getKey();
+
+                if ("target".equals(field.getKey())) {
+                    inspectTargets(field.getValue(), fieldPath);
+                } else if ("partOf".equals(field.getKey())) {
+                    inspectPartOfs(field.getValue(), fieldPath);
+                }
+
+                inspect(field.getValue(), fieldPath);
+            }
+        } else if (aNode.isArray()) {
+            for (int index = 0; index < aNode.size(); index++) {
+                inspect(aNode.get(index), aPath + SLASH + index);
+            }
+        }
+    }
+
+    /**
+     * Round-trips targets, splitting target arrays into individual target values.
+     *
+     * @param aNode A target node
+     * @param aPath Its JSON path
+     * @throws IOException If a fragment cannot be converted to JSON
+     */
+    private void inspectTargets(final JsonTree aNode, final String aPath) throws IOException {
+        if (aNode.isArray()) {
+            for (int index = 0; index < aNode.size(); index++) {
+                compareTarget(aNode.get(index), aPath + SLASH + index);
+            }
+        } else {
+            compareTarget(aNode, aPath);
+        }
+    }
+
+    /**
+     * Round-trips partOf values, splitting arrays into individual values.
+     *
+     * @param aNode A partOf node
+     * @param aPath Its JSON path
+     * @throws IOException If a fragment cannot be converted to JSON
+     */
+    private void inspectPartOfs(final JsonTree aNode, final String aPath) throws IOException {
+        if (aNode.isArray()) {
+            for (int index = 0; index < aNode.size(); index++) {
+                comparePartOf(aNode.get(index), aPath + SLASH + index);
+            }
+        } else {
+            comparePartOf(aNode, aPath);
+        }
+    }
+
+    /**
+     * Compares an avaje target round trip with the original fragment.
+     *
+     * @param aNode A target fragment
+     * @param aPath Its JSON path
+     * @throws IOException If the fragment cannot be converted to JSON
+     */
+    private void compareTarget(final JsonTree aNode, final String aPath) throws IOException {
+        final String json = aNode.toString();
+        final String output = IIIFJsonb.standard().type(Target.class)
+                .toJson(IIIFJsonb.standard().type(Target.class).fromJson(json));
+
+        compareOriginal(aNode, TestJson.readTree(output), aPath);
+    }
+
+    /**
+     * Compares an avaje partOf round trip with the original fragment.
+     *
+     * @param aNode A partOf fragment
+     * @param aPath Its JSON path
+     * @throws IOException If the fragment cannot be converted to JSON
+     */
+    private void comparePartOf(final JsonTree aNode, final String aPath) throws IOException {
+        final String json = aNode.toString();
+        final String output = IIIFJsonb.standard().type(PartOf.class)
+                .toJson(IIIFJsonb.standard().type(PartOf.class).fromJson(json));
+
+        compareOriginal(aNode, TestJson.readTree(output), aPath);
+    }
+
+    /**
+     * Retains fidelity differences for the test report.
+     *
+     * @param aOriginal The original fixture fragment
+     * @param aRoundTrip The converted fragment
+     * @param aPath The fragment's JSON path
+     */
+    private void compareOriginal(final JsonTree aOriginal, final JsonTree aRoundTrip, final String aPath) {
+        if (!JsonEquivalence.equivalent(aOriginal, aRoundTrip)) {
+            myFidelityDifferences.add(aPath);
+        }
+    }
+}

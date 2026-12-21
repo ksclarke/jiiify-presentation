@@ -5,7 +5,7 @@ weight: 11
 ---
 
 JPv3 has a small set of micro benchmarks for its JSON code: the avaje-jsonb adapters in the
-`info.freelibrary.iiif.presentation.v3.jsonb` package. They measure reading, writing and tree building on the JVM with
+`info.freelibrary.iiif.presentation.v3.utils.json` package. They measure reading, writing and tree building on the JVM with
 [JMH](https://github.com/openjdk/jmh), and reading in a GraalVM native image.
 
 The benchmarks are opt-in. Their sources live in `src/jmh/java` and are only compiled when the `benchmark` Maven profile
@@ -58,7 +58,7 @@ Prepare the inputs. This writes `target/jmh/cookbook-manifests.txt` and `target/
 that the library can read every input:
 
 ```shell
-java -cp "$CP" info.freelibrary.iiif.presentation.v3.jsonb.BenchmarkCorpus
+java -cp "$CP" info.freelibrary.iiif.presentation.v3.utils.json.BenchmarkCorpus
 ```
 
 Run all the benchmarks, with allocation measurement, and save the results as JSON (this takes about five minutes):
@@ -141,7 +141,7 @@ configuration the native image needs, in `target/jmh/avaje-agent`:
 
 ```shell
 java -agentlib:native-image-agent=config-output-dir=target/jmh/avaje-agent \
-  -cp "$CP" info.freelibrary.iiif.presentation.v3.jsonb.AvajeNativeBenchmark 1
+  -cp "$CP" info.freelibrary.iiif.presentation.v3.utils.json.AvajeNativeBenchmark 1
 ```
 
 Then build the image. This takes several minutes and writes `target/avaje-benchmark`:

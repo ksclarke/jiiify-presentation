@@ -488,7 +488,7 @@
                                 <phase>package</phase>
                                 <configuration>
                                     <imageName>avaje-benchmark</imageName>
-                                    <mainClass>info.freelibrary.iiif.presentation.v3.jsonb.AvajeNativeBenchmark</mainClass>
+                                    <mainClass>info.freelibrary.iiif.presentation.v3.utils.json.AvajeNativeBenchmark</mainClass>
                                     <!-- Leaves out the library's shipped metadata and uses this benchmark's own trace -->
                                     <buildArgs combine.children="append">
                                         <arg>--exclude-config</arg>

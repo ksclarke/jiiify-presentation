@@ -10,7 +10,7 @@ import java.io.IOException;
 import org.junit.Test;
 
 import info.freelibrary.iiif.presentation.v3.AbstractTest;
-import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
+import info.freelibrary.iiif.presentation.v3.utils.json.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.json.Json;
 

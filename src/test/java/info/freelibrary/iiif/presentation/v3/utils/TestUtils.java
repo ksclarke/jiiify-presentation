@@ -8,7 +8,7 @@ import static info.freelibrary.iiif.presentation.v3.utils.JsonKeys.LANGUAGE;
 import static info.freelibrary.iiif.presentation.v3.utils.JsonKeys.MOTIVATION;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
-import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
+import info.freelibrary.iiif.presentation.v3.utils.json.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.properties.selectors.FragmentSelector;
 import info.freelibrary.iiif.presentation.v3.utils.json.JsonParsingException;
 import info.freelibrary.json.Json;

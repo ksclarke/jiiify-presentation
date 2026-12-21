@@ -2,7 +2,7 @@
 package info.freelibrary.iiif.presentation.v3.properties;
 
 import info.freelibrary.iiif.presentation.v3.Resource;
-import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
+import info.freelibrary.iiif.presentation.v3.utils.json.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
 import info.freelibrary.util.Logger;
 import info.freelibrary.util.LoggerFactory;

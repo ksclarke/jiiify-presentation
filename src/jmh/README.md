@@ -1,7 +1,7 @@
 # JSON Serialization Micro-Benchmarks
 
 This directory contains opt-in micro-benchmarks for the project's JSON serialization layer—specifically the
-[`avaje-jsonb`](https://avaje.io/jsonb/) adapters in `info.freelibrary.iiif.presentation.v3.jsonb`, which serialize and
+[`avaje-jsonb`](https://avaje.io/jsonb/) adapters in `info.freelibrary.iiif.presentation.v3.utils.json`, which serialize and
 deserialize [IIIF Presentation API 3.0](https://iiif.io/api/presentation/3.0/) model objects (such as `Manifest`, 
 `Canvas`, and annotations).
 
@@ -86,7 +86,7 @@ mvn -B -q -Pbenchmark dependency:build-classpath -Dmdep.includeScope=test -Dmdep
 CP="target/test-classes:target/classes:$(cat target/jmh-classpath.txt)"
 
 # 2. Prepare the cookbook and large-manifest inputs under target/jmh
-java -cp "$CP" info.freelibrary.iiif.presentation.v3.jsonb.BenchmarkCorpus
+java -cp "$CP" info.freelibrary.iiif.presentation.v3.utils.json.BenchmarkCorpus
 
 # 3. Run the full JMH suite with GC allocation metrics and save JSON results
 java -cp "$CP" org.openjdk.jmh.Main SerializationBenchmark -prof gc -rf json -rff target/jmh/results.json
