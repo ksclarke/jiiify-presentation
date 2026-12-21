@@ -14,7 +14,7 @@ import io.avaje.jsonb.Jsonb;
  * An avaje adapter for manifests, using only the public model API. The manifest is read as a tree by
  * {@link ManifestReader} and written by {@link ManifestWriter}.
  */
-public final class ManifestAdapter implements JsonAdapter<Manifest> {
+final class ManifestAdapter implements JsonAdapter<Manifest> {
 
     /** Builds manifests from their trees. */
     private final ManifestReader myReader;
@@ -30,7 +30,7 @@ public final class ManifestAdapter implements JsonAdapter<Manifest> {
      *
      * @param aJsonb The JSON binding that holds the adapters for the values in a manifest
      */
-    public ManifestAdapter(final Jsonb aJsonb) {
+    ManifestAdapter(final Jsonb aJsonb) {
         myReader = new ManifestReader(aJsonb);
         myWriter = new ManifestWriter(aJsonb);
         myJsonb = aJsonb;

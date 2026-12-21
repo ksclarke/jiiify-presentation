@@ -29,7 +29,7 @@ import java.util.function.Function;
  *
  * @param <T> The canvas class
  */
-public final class CanvasAdapter<T extends AbstractCanvas<T>> implements JsonAdapter<T> {
+final class CanvasAdapter<T extends AbstractCanvas<T>> implements JsonAdapter<T> {
 
     /** The Jsonb instance that supplies the nested adapters. */
     private final Jsonb myJsonb;
@@ -43,7 +43,7 @@ public final class CanvasAdapter<T extends AbstractCanvas<T>> implements JsonAda
      * @param aJsonb The Jsonb instance that supplies the nested adapters
      * @param aFactory The factory that creates a canvas from its ID
      */
-    public CanvasAdapter(final Jsonb aJsonb, final Function<String, T> aFactory) {
+    CanvasAdapter(final Jsonb aJsonb, final Function<String, T> aFactory) {
         myJsonb = aJsonb;
         myFactory = aFactory;
     }

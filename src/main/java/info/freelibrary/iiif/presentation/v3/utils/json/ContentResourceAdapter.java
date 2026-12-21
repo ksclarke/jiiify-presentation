@@ -21,7 +21,7 @@ import io.avaje.jsonb.Jsonb;
  *
  * @param <T> The content class this adapter binds
  */
-public final class ContentResourceAdapter<T extends ContentResource<?>> implements JsonAdapter<T> {
+final class ContentResourceAdapter<T extends ContentResource<?>> implements JsonAdapter<T> {
 
     /** The content class this adapter binds. */
     private final Class<T> myType;
@@ -35,7 +35,7 @@ public final class ContentResourceAdapter<T extends ContentResource<?>> implemen
      * @param aJsonb The avaje configuration whose adapters are used
      * @param aType The content class, which must be supported by the content factory
      */
-    public ContentResourceAdapter(final Jsonb aJsonb, final Class<T> aType) {
+    ContentResourceAdapter(final Jsonb aJsonb, final Class<T> aType) {
         myJsonb = aJsonb;
         myType = aType;
     }

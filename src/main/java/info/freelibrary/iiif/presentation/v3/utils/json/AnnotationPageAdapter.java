@@ -19,7 +19,7 @@ import java.util.Optional;
  * An avaje adapter for annotation pages. Items and the next and previous pages are streamed; the remaining fields are
  * read into a tree and applied once the page is complete.
  */
-public final class AnnotationPageAdapter implements JsonAdapter<AnnotationPage<?>> {
+final class AnnotationPageAdapter implements JsonAdapter<AnnotationPage<?>> {
 
     /** The adapter for the annotations on a page. */
     private final AnnotationAdapter myAnnotationAdapter;
@@ -36,7 +36,7 @@ public final class AnnotationPageAdapter implements JsonAdapter<AnnotationPage<?
      * @param aJsonb The Jsonb instance that supplies the nested adapters
      * @param aUseURIs Whether the next and previous pages are written as URI strings
      */
-    public AnnotationPageAdapter(final Jsonb aJsonb, final boolean aUseURIs) {
+    AnnotationPageAdapter(final Jsonb aJsonb, final boolean aUseURIs) {
         myAnnotationAdapter = new AnnotationAdapter(aJsonb);
         myUseURIs = aUseURIs;
         myJsonb = aJsonb;

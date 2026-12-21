@@ -27,7 +27,7 @@ import java.util.Optional;
  * A JSONB adapter for reference and embedded {@code partOf} values. Embedded resources are written without their
  * {@code @context}, and read by their IIIF type.
  */
-public final class PartOfAdapter implements JsonAdapter<PartOf> {
+final class PartOfAdapter implements JsonAdapter<PartOf> {
 
     /** The number of properties in a reference-form {@code partOf}: {@code id} and {@code type}. */
     private static final int REFERENCE_SIZE = 2;
@@ -56,7 +56,7 @@ public final class PartOfAdapter implements JsonAdapter<PartOf> {
      * @param aJsonb The JSON builder that holds the adapters for the embedded resources
      * @param aUseURIs Whether eligible references should be written as URI strings
      */
-    public PartOfAdapter(final Jsonb aJsonb, final boolean aUseURIs) {
+    PartOfAdapter(final Jsonb aJsonb, final boolean aUseURIs) {
         myJsonb = aJsonb;
         myUseURIs = aUseURIs;
         myManifestWriter = new ManifestWriter(aJsonb);

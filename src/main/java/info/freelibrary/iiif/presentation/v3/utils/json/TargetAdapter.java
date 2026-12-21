@@ -19,7 +19,7 @@ import java.util.Optional;
 /**
  * A JSONB adapter for annotation targets.
  */
-public final class TargetAdapter implements JsonAdapter<Target> {
+final class TargetAdapter implements JsonAdapter<Target> {
 
     /** The adapter used for {@code partOf} values. */
     private final JsonAdapter<PartOf> myPartOfAdapter;
@@ -35,7 +35,7 @@ public final class TargetAdapter implements JsonAdapter<Target> {
      *
      * @param aJsonb The avaje JSON configuration
      */
-    public TargetAdapter(final Jsonb aJsonb) {
+    TargetAdapter(final Jsonb aJsonb) {
         myPartOfAdapter = aJsonb.adapter(PartOf.class);
         mySelectorAdapter = aJsonb.adapter(Selector.class);
         myJsonb = aJsonb;

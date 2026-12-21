@@ -19,7 +19,7 @@ import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 /**
  * A JSONB adapter for providers, built through the public {@link Provider} API.
  */
-public final class ProviderAdapter implements JsonAdapter<Provider> {
+final class ProviderAdapter implements JsonAdapter<Provider> {
 
     /** The adapter used for labels. */
     private final JsonAdapter<Label> myLabelAdapter;
@@ -38,7 +38,7 @@ public final class ProviderAdapter implements JsonAdapter<Provider> {
      *
      * @param aJsonb The avaje JSON configuration
      */
-    public ProviderAdapter(final Jsonb aJsonb) {
+    ProviderAdapter(final Jsonb aJsonb) {
         myLabelAdapter = aJsonb.adapter(Label.class);
         myHomepageAdapter = aJsonb.adapter(Homepage.class);
         myLogoAdapter = aJsonb.adapter(ImageContent.class);

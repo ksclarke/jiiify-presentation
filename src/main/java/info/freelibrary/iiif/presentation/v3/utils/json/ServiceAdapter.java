@@ -22,7 +22,7 @@ import java.util.function.Function;
 /**
  * A JSONB adapter for services.
  */
-public final class ServiceAdapter implements JsonAdapter<Service> {
+final class ServiceAdapter implements JsonAdapter<Service> {
 
     @Override
     public Service fromJson(final JsonReader aReader) {

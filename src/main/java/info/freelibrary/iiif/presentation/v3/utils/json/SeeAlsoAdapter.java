@@ -10,7 +10,7 @@ import info.freelibrary.iiif.presentation.v3.properties.SeeAlso;
 /**
  * A JSONB adapter for see also link properties, built through the public {@link SeeAlso} API.
  */
-public final class SeeAlsoAdapter implements JsonAdapter<SeeAlso> {
+final class SeeAlsoAdapter implements JsonAdapter<SeeAlso> {
 
     /** The codec for the fields shared by link properties. */
     private final LinkFieldsCodec myCodec;
@@ -20,7 +20,7 @@ public final class SeeAlsoAdapter implements JsonAdapter<SeeAlso> {
      *
      * @param aJsonb The avaje JSON configuration
      */
-    public SeeAlsoAdapter(final Jsonb aJsonb) {
+    SeeAlsoAdapter(final Jsonb aJsonb) {
         myCodec = new LinkFieldsCodec(aJsonb);
     }
 

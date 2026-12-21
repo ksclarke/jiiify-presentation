@@ -20,7 +20,7 @@ import java.util.Optional;
  * An avaje adapter for annotation collections, using only the public model API. The collection is read as a tree and
  * its first and last pages are read through the annotation page adapter.
  */
-public final class AnnotationCollectionAdapter implements JsonAdapter<AnnotationCollection> {
+final class AnnotationCollectionAdapter implements JsonAdapter<AnnotationCollection> {
 
     /** The totals are written only when they are greater than this value. */
     private static final int MIN_TOTAL = 1;
@@ -37,7 +37,7 @@ public final class AnnotationCollectionAdapter implements JsonAdapter<Annotation
      * @param aJsonb The JSON builder that holds the adapters for the values in an annotation collection
      * @param aUseURIs Whether the first and last pages are written as URI strings
      */
-    public AnnotationCollectionAdapter(final Jsonb aJsonb, final boolean aUseURIs) {
+    AnnotationCollectionAdapter(final Jsonb aJsonb, final boolean aUseURIs) {
         myJsonb = aJsonb;
         myUseURIs = aUseURIs;
     }

@@ -15,7 +15,7 @@ import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
  * An avaje adapter for navigation places, which are GeoJSON feature collections, using only the public model API. The
  * geometries, properties and bounding boxes of each feature are handled by {@link GeoJsonCodec}.
  */
-public final class NavPlaceAdapter implements JsonAdapter<NavPlace> {
+final class NavPlaceAdapter implements JsonAdapter<NavPlace> {
 
     @Override
     public NavPlace fromJson(final JsonReader aReader) {

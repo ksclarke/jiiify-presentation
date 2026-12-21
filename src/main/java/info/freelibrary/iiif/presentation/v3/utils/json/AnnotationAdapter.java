@@ -20,7 +20,7 @@ import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
  * An avaje adapter for annotations. Reads the annotation's class from its motivation; an annotation without one is a
  * plain web annotation.
  */
-public class AnnotationAdapter implements JsonAdapter<Annotation<?>> {
+class AnnotationAdapter implements JsonAdapter<Annotation<?>> {
 
     /** The Jsonb instance that supplies the nested adapters. */
     private final Jsonb myJsonb;
@@ -33,7 +33,7 @@ public class AnnotationAdapter implements JsonAdapter<Annotation<?>> {
      *
      * @param aJsonb The Jsonb instance that supplies the nested adapters
      */
-    public AnnotationAdapter(final Jsonb aJsonb) {
+    AnnotationAdapter(final Jsonb aJsonb) {
         myJsonb = aJsonb;
         myTargetAdapter = aJsonb.adapter(Target.class);
     }

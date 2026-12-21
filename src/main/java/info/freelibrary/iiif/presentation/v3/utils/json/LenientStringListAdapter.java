@@ -11,14 +11,14 @@ import io.avaje.jsonb.Jsonb;
 /**
  * A JSONB adapter for string lists that also accepts a single string, as a list of one.
  */
-public final class LenientStringListAdapter implements JsonAdapter<List<String>> {
+final class LenientStringListAdapter implements JsonAdapter<List<String>> {
 
     /**
      * Creates a lenient string list adapter.
      *
      * @param aJsonb An avaje JSON builder
      */
-    public LenientStringListAdapter(final Jsonb aJsonb) {
+    LenientStringListAdapter(final Jsonb aJsonb) {
         // Nothing to configure; the adapter only reads and writes strings
     }
 

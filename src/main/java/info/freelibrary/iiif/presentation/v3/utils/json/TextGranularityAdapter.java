@@ -9,7 +9,7 @@ import info.freelibrary.iiif.presentation.v3.properties.TextGranularity;
 /**
  * A JSONB adapter for text granularity, which is written as its label string.
  */
-public final class TextGranularityAdapter implements JsonAdapter<TextGranularity> {
+final class TextGranularityAdapter implements JsonAdapter<TextGranularity> {
 
     @Override
     public TextGranularity fromJson(final JsonReader aReader) {

@@ -19,7 +19,7 @@ import io.avaje.jsonb.Jsonb;
 /**
  * A JSONB adapter for {@code MediaType} values, which are written as their string form.
  */
-public final class MediaTypeAdapter implements JsonAdapter<MediaType> {
+final class MediaTypeAdapter implements JsonAdapter<MediaType> {
 
     /** Logger for this adapter. */
     private static final Logger LOGGER = LoggerFactory.getLogger(MediaTypeAdapter.class, MessageCodes.BUNDLE);
@@ -29,7 +29,7 @@ public final class MediaTypeAdapter implements JsonAdapter<MediaType> {
      *
      * @param aJsonb An avaje JSON builder
      */
-    public MediaTypeAdapter(final Jsonb aJsonb) {
+    MediaTypeAdapter(final Jsonb aJsonb) {
         // Nothing to configure; the adapter only reads and writes strings
     }
 

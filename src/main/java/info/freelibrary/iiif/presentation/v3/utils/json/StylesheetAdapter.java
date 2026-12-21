@@ -16,7 +16,7 @@ import info.freelibrary.util.StringUtils;
 /**
  * A JSONB adapter for painting annotation stylesheets, which are either a URI string or an object with inline CSS.
  */
-public final class StylesheetAdapter implements JsonAdapter<Stylesheet> {
+final class StylesheetAdapter implements JsonAdapter<Stylesheet> {
 
     /** The message for a stylesheet with neither a URI nor a CSS value. */
     private static final String MISSING_VALUE = "A stylesheet requires a URI or CSS value";

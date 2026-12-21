@@ -10,7 +10,7 @@ import info.freelibrary.iiif.presentation.v3.properties.Homepage;
 /**
  * A JSONB adapter for homepage link properties, built through the public {@link Homepage} API.
  */
-public final class HomepageAdapter implements JsonAdapter<Homepage> {
+final class HomepageAdapter implements JsonAdapter<Homepage> {
 
     /** The codec for the fields shared by link properties. */
     private final LinkFieldsCodec myCodec;
@@ -20,7 +20,7 @@ public final class HomepageAdapter implements JsonAdapter<Homepage> {
      *
      * @param aJsonb The avaje JSON configuration
      */
-    public HomepageAdapter(final Jsonb aJsonb) {
+    HomepageAdapter(final Jsonb aJsonb) {
         myCodec = new LinkFieldsCodec(aJsonb);
     }
 

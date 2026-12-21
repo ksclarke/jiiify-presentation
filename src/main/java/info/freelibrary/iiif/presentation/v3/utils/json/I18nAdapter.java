@@ -15,7 +15,7 @@ import info.freelibrary.iiif.presentation.v3.properties.I18n;
  *
  * @param <T> The internationalized property type
  */
-public final class I18nAdapter<T> implements JsonAdapter<T> {
+final class I18nAdapter<T> implements JsonAdapter<T> {
 
     /** Creates a property from its internationalizations. */
     private final Function<List<I18n>, T> myFactory;
@@ -29,7 +29,7 @@ public final class I18nAdapter<T> implements JsonAdapter<T> {
      * @param aFactory Creates a property from its internationalizations
      * @param aAccessor Gets the internationalizations of a property
      */
-    public I18nAdapter(final Function<List<I18n>, T> aFactory, final Function<T, List<I18n>> aAccessor) {
+    I18nAdapter(final Function<List<I18n>, T> aFactory, final Function<T, List<I18n>> aAccessor) {
         myFactory = aFactory;
         myAccessor = aAccessor;
     }

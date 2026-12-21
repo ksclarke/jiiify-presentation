@@ -23,7 +23,7 @@ import org.jsoup.nodes.Document.OutputSettings;
 /**
  * A JSONB adapter for selectors. Chooses the selector class from its type.
  */
-public final class SelectorAdapter implements JsonAdapter<Selector> {
+final class SelectorAdapter implements JsonAdapter<Selector> {
 
     /** The type of an audio content selector. */
     private static final String AUDIO = "AudioContentSelector";

@@ -27,7 +27,7 @@ import java.util.List;
  * An avaje adapter for a range (a manifest's structure), using only the public model API. A range is read as a tree, as
  * the manifest and canvas adapters are, and its items are dispatched on their type.
  */
-public final class RangeAdapter implements JsonAdapter<Range> {
+final class RangeAdapter implements JsonAdapter<Range> {
 
     /** The JSON key of a range's items. */
     private static final String ITEMS = "items";
@@ -49,7 +49,7 @@ public final class RangeAdapter implements JsonAdapter<Range> {
      *
      * @param aJsonb The avaje JSON configuration
      */
-    public RangeAdapter(final Jsonb aJsonb) {
+    RangeAdapter(final Jsonb aJsonb) {
         myJsonb = aJsonb;
         myCanvasAdapter = new CanvasAdapter<>(aJsonb, Canvas::new);
     }

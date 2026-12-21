@@ -11,7 +11,7 @@ import io.avaje.jsonb.Jsonb;
  * An avaje adapter for collections, using only the public model API. The collection is read as a tree by
  * {@link CollectionReader} and written by {@link CollectionWriter}.
  */
-public final class CollectionAdapter implements JsonAdapter<Collection> {
+final class CollectionAdapter implements JsonAdapter<Collection> {
 
     /** Builds collections from their trees. */
     private final CollectionReader myReader;
@@ -24,7 +24,7 @@ public final class CollectionAdapter implements JsonAdapter<Collection> {
      *
      * @param aJsonb The JSON builder that holds the adapters for the values in a collection
      */
-    public CollectionAdapter(final Jsonb aJsonb) {
+    CollectionAdapter(final Jsonb aJsonb) {
         myReader = new CollectionReader(aJsonb);
         myWriter = new CollectionWriter(aJsonb);
     }

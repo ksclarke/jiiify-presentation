@@ -10,7 +10,7 @@ import info.freelibrary.iiif.presentation.v3.properties.Rendering;
 /**
  * A JSONB adapter for rendering link properties, built through the public {@link Rendering} API.
  */
-public final class RenderingAdapter implements JsonAdapter<Rendering> {
+final class RenderingAdapter implements JsonAdapter<Rendering> {
 
     /** The codec for the fields shared by link properties. */
     private final LinkFieldsCodec myCodec;
@@ -20,7 +20,7 @@ public final class RenderingAdapter implements JsonAdapter<Rendering> {
      *
      * @param aJsonb The avaje JSON configuration
      */
-    public RenderingAdapter(final Jsonb aJsonb) {
+    RenderingAdapter(final Jsonb aJsonb) {
         myCodec = new LinkFieldsCodec(aJsonb);
     }
 

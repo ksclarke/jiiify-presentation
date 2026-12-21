@@ -18,7 +18,7 @@ import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
  *
  * @param <T> The label and value type
  */
-public final class LabelValueAdapter<T extends Metadata> implements JsonAdapter<T> {
+final class LabelValueAdapter<T extends Metadata> implements JsonAdapter<T> {
 
     /** The adapter used for labels. */
     private final JsonAdapter<Label> myLabelAdapter;
@@ -35,7 +35,7 @@ public final class LabelValueAdapter<T extends Metadata> implements JsonAdapter<
      * @param aJsonb The avaje JSON configuration
      * @param aFactory Creates the pair from its label and value
      */
-    public LabelValueAdapter(final Jsonb aJsonb, final BiFunction<Label, Value, T> aFactory) {
+    LabelValueAdapter(final Jsonb aJsonb, final BiFunction<Label, Value, T> aFactory) {
         myLabelAdapter = aJsonb.adapter(Label.class);
         myValueAdapter = aJsonb.adapter(Value.class);
         myFactory = aFactory;

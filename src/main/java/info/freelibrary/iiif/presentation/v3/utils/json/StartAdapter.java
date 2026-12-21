@@ -12,7 +12,7 @@ import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
  * An avaje adapter for a start, using only the public model API. A start is either a canvas or a specific resource
  * with a canvas source and a selector.
  */
-public final class StartAdapter implements JsonAdapter<Start> {
+final class StartAdapter implements JsonAdapter<Start> {
 
     /** The selector adapter, which reads and writes the start's selector. */
     private final JsonAdapter<Selector> mySelectorAdapter;
@@ -22,7 +22,7 @@ public final class StartAdapter implements JsonAdapter<Start> {
      *
      * @param aSelectorAdapter The adapter for the start's selector
      */
-    public StartAdapter(final JsonAdapter<Selector> aSelectorAdapter) {
+    StartAdapter(final JsonAdapter<Selector> aSelectorAdapter) {
         mySelectorAdapter = aSelectorAdapter;
     }
 
