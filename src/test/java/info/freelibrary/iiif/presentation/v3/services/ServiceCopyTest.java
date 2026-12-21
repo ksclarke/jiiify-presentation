@@ -29,6 +29,21 @@ public class ServiceCopyTest {
     /** A test label. */
     private static final String LABEL = "Log in";
 
+    /** A test failure header. */
+    private static final String FAILURE_HEADER = "Failed";
+
+    /** A test other service type. */
+    private static final String OTHER_TYPE = "Thing";
+
+    /** A test other service profile. */
+    private static final String OTHER_PROFILE = "https://example.org/profile";
+
+    /** Inches, as physical dimensions units. */
+    private static final String INCHES = "in";
+
+    /** Centimeters, as physical dimensions units. */
+    private static final String CENTIMETERS = "cm";
+
     /**
      * Tests copying an Image API 3 service with all of its lists set.
      */
@@ -92,7 +107,7 @@ public class ServiceCopyTest {
     public void testKioskCookieService1Copy() {
         final KioskCookieService1 service = new KioskCookieService1(ID);
 
-        service.setFailureHeader("Failed").setFailureDescription("Kiosk access failed")
+        service.setFailureHeader(FAILURE_HEADER).setFailureDescription("Kiosk access failed")
                 .setServices(new AuthTokenService1(NESTED_ID));
         checkCopy(service, service.copy());
     }
@@ -104,7 +119,7 @@ public class ServiceCopyTest {
     public void testExternalCookieService1Copy() {
         final ExternalCookieService1 service = new ExternalCookieService1();
 
-        service.setFailureHeader("Failed").setServices(new AuthTokenService1(NESTED_ID));
+        service.setFailureHeader(FAILURE_HEADER).setServices(new AuthTokenService1(NESTED_ID));
         checkCopy(service, service.copy());
 
         service.setID(ID);
@@ -126,13 +141,13 @@ public class ServiceCopyTest {
      */
     @Test
     public void testPhysicalDimsServiceCopy() {
-        final PhysicalDimsService service = new PhysicalDimsService(0.0025, "in");
+        final PhysicalDimsService service = new PhysicalDimsService(0.0025, INCHES);
 
         checkCopy(service, service.copy());
         assertEquals(0.0025, service.copy().getPhysicalScale(), 0.0);
-        assertEquals("in", service.copy().getPhysicalUnits());
+        assertEquals(INCHES, service.copy().getPhysicalUnits());
 
-        checkCopy(new PhysicalDimsService(ID, 0.5, "cm"), new PhysicalDimsService(ID, 0.5, "cm").copy());
+        checkCopy(new PhysicalDimsService(ID, 0.5, CENTIMETERS), new PhysicalDimsService(ID, 0.5, CENTIMETERS).copy());
     }
 
     /**
@@ -150,13 +165,13 @@ public class ServiceCopyTest {
      */
     @Test
     public void testOtherService2Copy() {
-        final OtherService.Profile profile = new OtherService.Profile("https://example.org/profile");
+        final OtherService.Profile profile = new OtherService.Profile(OTHER_PROFILE);
 
         checkCopy(new OtherService2(ID), new OtherService2(ID).copy());
         checkCopy(new OtherService2(ID, profile), new OtherService2(ID, profile).copy());
-        checkCopy(new OtherService2(ID, "Thing"), new OtherService2(ID, "Thing").copy());
+        checkCopy(new OtherService2(ID, OTHER_TYPE), new OtherService2(ID, OTHER_TYPE).copy());
 
-        final OtherService2 service = new OtherService2(ID, "Thing", profile).setFormat(MediaType.TEXT_HTML);
+        final OtherService2 service = new OtherService2(ID, OTHER_TYPE, profile).setFormat(MediaType.TEXT_HTML);
 
         checkCopy(service, service.copy());
         assertOptEquals(MediaType.TEXT_HTML, service.copy().getFormat());
@@ -167,13 +182,13 @@ public class ServiceCopyTest {
      */
     @Test
     public void testOtherService3Copy() {
-        final OtherService.Profile profile = new OtherService.Profile("https://example.org/profile");
+        final OtherService.Profile profile = new OtherService.Profile(OTHER_PROFILE);
 
         checkCopy(new OtherService3(ID), new OtherService3(ID).copy());
         checkCopy(new OtherService3(ID, profile), new OtherService3(ID, profile).copy());
-        checkCopy(new OtherService3(ID, "Thing"), new OtherService3(ID, "Thing").copy());
+        checkCopy(new OtherService3(ID, OTHER_TYPE), new OtherService3(ID, OTHER_TYPE).copy());
 
-        final OtherService3 service = new OtherService3(ID, "Thing", profile).setFormat(MediaType.TEXT_HTML);
+        final OtherService3 service = new OtherService3(ID, OTHER_TYPE, profile).setFormat(MediaType.TEXT_HTML);
 
         checkCopy(service, service.copy());
         assertOptEquals(MediaType.TEXT_HTML, service.copy().getFormat());
@@ -199,7 +214,7 @@ public class ServiceCopyTest {
      */
     private static void fillUserMediatedService(final UserMediatedCookieService aService) {
         aService.setConfirmLabel("Go").setHeader("Please log in").setDescription("Log in to see this item");
-        aService.setFailureHeader("Failed").setFailureDescription("You could not be logged in");
+        aService.setFailureHeader(FAILURE_HEADER).setFailureDescription("You could not be logged in");
         aService.setServices(new AuthTokenService1(NESTED_ID));
     }
 
