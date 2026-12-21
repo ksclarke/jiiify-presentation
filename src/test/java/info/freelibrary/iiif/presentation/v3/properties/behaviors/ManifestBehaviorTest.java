@@ -8,7 +8,6 @@ import java.io.IOException;
 
 import org.junit.Test;
 
-import info.freelibrary.util.StringUtils;
 
 import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.utils.Manifestor;
@@ -45,7 +44,7 @@ public class ManifestBehaviorTest {
      */
     @Test(expected = JsonParsingException.class)
     public final void testJsonDeserializationDisjoint() throws IOException {
-        final String json = StringUtils.read(new File(TEST_MANIFEST));
+        final String json = TestUtils.read(new File(TEST_MANIFEST));
         new Manifestor().readManifest(json);
     }
 

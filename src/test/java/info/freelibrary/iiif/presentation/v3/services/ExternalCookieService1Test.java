@@ -173,7 +173,7 @@ public class ExternalCookieService1Test {
      */
     @Test
     public final void testToString() throws IOException {
-        final String json = StringUtils.read(new File("src/test/resources/json/external-cookie-service.json"));
+        final String json = TestUtils.read(new File("src/test/resources/json/external-cookie-service.json"));
         final AuthTokenService1 tokenService = new AuthTokenService1(myID);
         final ExternalCookieService1 cookieService = new ExternalCookieService1().setServices(tokenService);
 

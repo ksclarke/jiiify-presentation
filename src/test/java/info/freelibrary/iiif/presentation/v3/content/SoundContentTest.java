@@ -15,7 +15,6 @@ import java.util.UUID;
 import org.junit.Before;
 import org.junit.Test;
 
-import info.freelibrary.util.StringUtils;
 
 import info.freelibrary.iiif.presentation.v3.AbstractTest;
 import info.freelibrary.iiif.presentation.v3.Manifest;
@@ -25,6 +24,7 @@ import info.freelibrary.iiif.presentation.v3.properties.behaviors.CanvasBehavior
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.InvalidBehaviorException;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.ResourceBehavior;
 import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
+import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
 
 /**
  * Tests for {@link SoundContent}.
@@ -52,7 +52,7 @@ public class SoundContentTest extends AbstractTest {
      */
     @Test
     public final void testFixture0003() throws IOException {
-        final String expected = format(StringUtils.read(new File("src/test/resources/fixtures/0002-mvm-audio.json")));
+        final String expected = format(TestUtils.read(new File("src/test/resources/fixtures/0002-mvm-audio.json")));
         final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         assertEquals(expected, format(found));

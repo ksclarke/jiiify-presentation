@@ -37,7 +37,7 @@ public class SpecificResourceTest extends AbstractTest {
 
     static {
         try {
-            EXPECTED = StringUtils.read(new File("src/test/resources/json/specificresource.json"));
+            EXPECTED = TestUtils.read(new File("src/test/resources/json/specificresource.json"));
         } catch (final IOException details) {
             throw new I18nRuntimeException(details);
         }

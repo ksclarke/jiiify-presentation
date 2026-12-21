@@ -499,6 +499,6 @@ public class PlaceholderCanvasTest extends AbstractTest {
      */
     private String getFixture(final Class<?> aClass) throws IOException {
         final String className = aClass.getSimpleName().toLowerCase(Locale.US);
-        return format(StringUtils.read(new File(TestUtils.TEST_DIR, StringUtils.format(FILE, className))));
+        return format(TestUtils.read(new File(TestUtils.TEST_DIR, StringUtils.format(FILE, className))));
     }
 }

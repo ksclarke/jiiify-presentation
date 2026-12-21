@@ -14,7 +14,6 @@ import org.junit.Test;
 import org.junit.rules.TestName;
 
 
-import info.freelibrary.util.StringUtils;
 
 import info.freelibrary.iiif.presentation.v3.Manifest;
 import info.freelibrary.iiif.presentation.v3.ResourceTypes;
@@ -233,7 +232,7 @@ public class RenderingTest {
      * @throws IOException If there is trouble reading the rendering file or serializing the constructed rendering(s)
      */
     private void checkSerialization(final File aExpected) throws IOException {
-        final String expected = StringUtils.read(aExpected);
+        final String expected = TestUtils.read(aExpected);
         final String found = TestUtils.toJson(JsonKeys.RENDERING, myManifest.getRenderings(), true);
 
         TestUtils.assertEquals(myTestName, expected, found);

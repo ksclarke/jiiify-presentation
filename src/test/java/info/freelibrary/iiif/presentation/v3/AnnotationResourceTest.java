@@ -14,7 +14,6 @@ import org.junit.rules.TestName;
 
 import info.freelibrary.json.Json;
 import info.freelibrary.json.JsonObject;
-import info.freelibrary.util.StringUtils;
 
 import info.freelibrary.iiif.presentation.v3.annotation.PaintingAnnotation;
 import info.freelibrary.iiif.presentation.v3.properties.behaviors.InvalidBehaviorException;
@@ -67,7 +66,7 @@ public class AnnotationResourceTest extends AbstractTest {
      */
     @Test
     public void testAnnotationPageToString() throws IOException {
-        final JsonObject json = Json.parse(StringUtils.read(ANNOTATION_PAGE)).asObject();
+        final JsonObject json = Json.parse(TestUtils.read(ANNOTATION_PAGE)).asObject();
         final AnnotationPage<?> page;
 
         json.remove(JsonKeys.CONTEXT); // Confirm this isn't added if it isn't present
@@ -83,7 +82,7 @@ public class AnnotationResourceTest extends AbstractTest {
      */
     @Test
     public void testExternalAnnotationPageToString() throws IOException {
-        final String expected = StringUtils.read(ANNOTATION_PAGE);
+        final String expected = TestUtils.read(ANNOTATION_PAGE);
         final String found = IIIFJsonb.standard().type(AnnotationPage.class).fromJson(expected).toString();
 
         TestUtils.assertEquals(myTestName, expected, found);

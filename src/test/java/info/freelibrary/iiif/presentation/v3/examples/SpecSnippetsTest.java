@@ -14,6 +14,7 @@ import org.junit.rules.TestName;
 
 import java.io.File;
 import java.io.IOException;
+import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
 
 /**
  * Tests built around examples/snippets in the v3 presentation specification.
@@ -50,7 +51,7 @@ public class SpecSnippetsTest extends AbstractCookbookTest {
      */
     @Override
     protected String getExpected(final String aManifestName) throws IOException {
-        return updateDuration(StringUtils.read(new File(StringUtils.format(MANIFEST_PATTERN, aManifestName))));
+        return updateDuration(TestUtils.read(new File(StringUtils.format(MANIFEST_PATTERN, aManifestName))));
     }
 
 }

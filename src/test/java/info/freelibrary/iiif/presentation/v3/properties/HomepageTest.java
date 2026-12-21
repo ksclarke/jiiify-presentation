@@ -8,7 +8,6 @@ import info.freelibrary.iiif.presentation.v3.Manifest;
 import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
-import info.freelibrary.util.StringUtils;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
@@ -220,7 +219,7 @@ public class HomepageTest {
      * @throws IOException If there is trouble reading the homepage file or serializing the constructed homepage(s)
      */
     private void checkSerialization(final File aExpected) throws IOException {
-        final String expected = StringUtils.read(aExpected);
+        final String expected = TestUtils.read(aExpected);
         final String found = toJson(JsonKeys.HOMEPAGE, myManifest.getHomepages(), true);
 
         TestUtils.assertEquals(myTestName, expected, found);

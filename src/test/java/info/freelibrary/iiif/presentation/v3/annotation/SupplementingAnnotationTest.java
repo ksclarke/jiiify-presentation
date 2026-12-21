@@ -27,7 +27,6 @@ import info.freelibrary.iiif.presentation.v3.properties.selectors.FragmentSelect
 import info.freelibrary.iiif.presentation.v3.properties.selectors.MediaFragmentSelector;
 import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
 import info.freelibrary.util.Constants;
-import info.freelibrary.util.StringUtils;
 import org.junit.Test;
 
 import java.io.File;
@@ -77,7 +76,7 @@ public class SupplementingAnnotationTest extends AbstractTest {
         final SupplementingAnnotation annotation = new SupplementingAnnotation(myAnnoID, myCanvas).setBody(content)
                 .setTargets(new Target(myCanvas.getID()));
 
-        assertEquals(format(StringUtils.read(ANNOTATION)), format(toJson(annotation)));
+        assertEquals(format(TestUtils.read(ANNOTATION)), format(toJson(annotation)));
     }
 
     /**
@@ -100,7 +99,7 @@ public class SupplementingAnnotationTest extends AbstractTest {
         annotation.setTextGranularity(new TextGranularity(Level.LINE));
         annotation.setBody(body).setTargets(specificResource);
 
-        assertEquals(format(StringUtils.read(TEXT_GRANULARITY)), format(toJson(annotation)));
+        assertEquals(format(TestUtils.read(TEXT_GRANULARITY)), format(toJson(annotation)));
     }
 
     /**

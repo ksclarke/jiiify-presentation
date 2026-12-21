@@ -6,7 +6,6 @@ import info.freelibrary.iiif.presentation.v3.Manifest;
 import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.utils.json.JsonParsingException;
 import info.freelibrary.util.I18nRuntimeException;
-import info.freelibrary.util.StringUtils;
 import io.avaje.json.JsonException;
 import io.avaje.json.JsonReader;
 
@@ -91,7 +90,7 @@ public class Manifestor {
      * @throws JsonParsingException If the collection isn't valid
      */
     public Collection readCollection(final File aJsonFile, final Charset aCharset) throws IOException {
-        return read(StringUtils.read(aJsonFile, aCharset), Collection.class);
+        return read(Files.readString(aJsonFile.toPath(), aCharset), Collection.class);
     }
 
     /**
@@ -127,7 +126,7 @@ public class Manifestor {
      * @throws JsonParsingException If the manifest isn't valid
      */
     public Manifest readManifest(final File aJsonFile, final Charset aCharset) throws IOException {
-        return read(StringUtils.read(aJsonFile, aCharset), Manifest.class);
+        return read(Files.readString(aJsonFile.toPath(), aCharset), Manifest.class);
     }
 
     /**

@@ -19,6 +19,7 @@ import org.junit.rules.TestName;
 
 import java.io.File;
 import java.io.IOException;
+import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
 
 /**
  * Tests converting cookbook JSON files into manifests and back again.
@@ -1338,6 +1339,6 @@ public class RoundTripTest extends AbstractCookbookTest {
      */
     @Override
     protected String getExpected(final String aManifestName) throws IOException {
-        return updateDuration(StringUtils.read(new File(StringUtils.format(MANIFEST_PATTERN, aManifestName))));
+        return updateDuration(TestUtils.read(new File(StringUtils.format(MANIFEST_PATTERN, aManifestName))));
     }
 }

@@ -106,7 +106,7 @@ public class TextualBodyTest {
         final String id = UUID.randomUUID().toString();
         final File json = new File("src/test/resources/json/textual-body.json");
         final TextualBody body = new TextualBody().setID(id).setFormat(MediaType.TEXT_PLAIN);
-        final String expected = StringUtils.format(StringUtils.read(json), id);
+        final String expected = StringUtils.format(TestUtils.read(json), id);
 
         body.setLanguage("en").setPurpose(Purpose.DESCRIBING).setValue("This is a description.");
         TestUtils.assertEquals(myTestName, expected, body.toString());

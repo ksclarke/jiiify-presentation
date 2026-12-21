@@ -26,7 +26,6 @@ import info.freelibrary.json.Json;
 import info.freelibrary.json.JsonObject;
 import info.freelibrary.util.Constants;
 import info.freelibrary.util.I18nRuntimeException;
-import info.freelibrary.util.StringUtils;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TestName;
@@ -72,10 +71,10 @@ public class RangeTest extends AbstractTest {
         final File rangeJsonFile = new File("src/test/resources/json/range.json");
 
         try {
-            RANGE_ITEM_JSON = format(StringUtils.read(rangeJsonFile, StandardCharsets.UTF_8));
-            CANVAS_ITEM_JSON = format(StringUtils.read(canvasRefJsonFile, StandardCharsets.UTF_8));
-            CANVAS_ITEMS_JSON = format(StringUtils.read(canvasArrayJsonFile, StandardCharsets.UTF_8));
-            SPECIFIC_RESOURCE_ITEM_JSON = format(StringUtils.read(specificResourceJsonFile, StandardCharsets.UTF_8));
+            RANGE_ITEM_JSON = format(TestUtils.read(rangeJsonFile, StandardCharsets.UTF_8));
+            CANVAS_ITEM_JSON = format(TestUtils.read(canvasRefJsonFile, StandardCharsets.UTF_8));
+            CANVAS_ITEMS_JSON = format(TestUtils.read(canvasArrayJsonFile, StandardCharsets.UTF_8));
+            SPECIFIC_RESOURCE_ITEM_JSON = format(TestUtils.read(specificResourceJsonFile, StandardCharsets.UTF_8));
         } catch (final IOException details) {
             throw new I18nRuntimeException(details);
         }
@@ -92,7 +91,7 @@ public class RangeTest extends AbstractTest {
      */
     @Test
     public final void testFixture0024() throws IOException {
-        final String expected = StringUtils.read(new File("src/test/resources/fixtures/0024-book-4-toc.json"));
+        final String expected = TestUtils.read(new File("src/test/resources/fixtures/0024-book-4-toc.json"));
         final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         TestUtils.assertEquals(myTestName, expected, found);

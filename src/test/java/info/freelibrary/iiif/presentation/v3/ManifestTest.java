@@ -26,7 +26,6 @@ import info.freelibrary.iiif.presentation.v3.services.ImageService3.Profile;
 import info.freelibrary.iiif.presentation.v3.services.OtherService3;
 import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
 import info.freelibrary.util.Constants;
-import info.freelibrary.util.StringUtils;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
@@ -312,7 +311,7 @@ public class ManifestTest extends AbstractTest {
      */
     @Test
     public void testParsingManifest() throws IOException {
-        final String expected = format(StringUtils.read(new File(SINAI_JSON)));
+        final String expected = format(TestUtils.read(new File(SINAI_JSON)));
         final String found = IIIFJsonb.standard().type(Manifest.class).fromJson(expected).toString();
 
         TestUtils.assertEquals(myTestName, expected, format(found));
@@ -472,7 +471,7 @@ public class ManifestTest extends AbstractTest {
      */
     @Test
     public void testToString() throws IOException {
-        final String expected = format(StringUtils.read(new File(SINAI_JSON)));
+        final String expected = format(TestUtils.read(new File(SINAI_JSON)));
         final String actual = format(myManifest.toString());
 
         TestUtils.assertEquals(myTestName, expected, actual);

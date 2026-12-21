@@ -23,6 +23,7 @@ import org.junit.rules.TestName;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
@@ -154,6 +155,32 @@ public final class TestUtils {
     }
 
     /**
+     * Reads a UTF-8 file, without its final line ending. This matches the freelib-utils {@code StringUtils.read}
+     * method that version 7 removed, so the tests compare the same strings they did before.
+     *
+     * @param aFile A file to read
+     * @return The file's contents
+     * @throws IOException If the file cannot be read
+     */
+    public static String read(final File aFile) throws IOException {
+        return read(aFile, UTF_8);
+    }
+
+    /**
+     * Reads a file in the supplied character set, without its final line ending.
+     *
+     * @param aFile A file to read
+     * @param aCharset The file's character set
+     * @return The file's contents
+     * @throws IOException If the file cannot be read
+     */
+    public static String read(final File aFile, final Charset aCharset) throws IOException {
+        final String contents = Files.readString(aFile.toPath(), aCharset);
+
+        return contents.endsWith("\n") ? contents.substring(0, contents.length() - 1) : contents;
+    }
+
+    /**
      * Gets the JSON of a top-level field in a test fixture.
      *
      * @param aFixture A fixture file containing a JSON object
@@ -163,7 +190,7 @@ public final class TestUtils {
      * @throws java.util.NoSuchElementException If the fixture doesn't have the field
      */
     public static String fixtureArray(final File aFixture, final String aKey) throws IOException {
-        return Json.parse(StringUtils.read(aFixture)).asObject().get(aKey).orElseThrow().toString();
+        return Json.parse(read(aFixture)).asObject().get(aKey).orElseThrow().toString();
     }
 
     /**
@@ -177,7 +204,7 @@ public final class TestUtils {
      * @throws java.util.NoSuchElementException If the fixture doesn't have the field
      */
     public static String fixtureItem(final File aFixture, final String aKey, final int aIndex) throws IOException {
-        return Json.parse(StringUtils.read(aFixture)).asObject().getJsonArray(aKey).orElseThrow().get(aIndex)
+        return Json.parse(read(aFixture)).asObject().getJsonArray(aKey).orElseThrow().get(aIndex)
                 .toString();
     }
 

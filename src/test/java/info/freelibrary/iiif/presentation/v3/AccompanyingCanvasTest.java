@@ -484,7 +484,7 @@ public class AccompanyingCanvasTest {
      */
     private String getFixture(final Class<?> aClass) throws IOException {
         final String className = aClass.getSimpleName().toLowerCase(Locale.US);
-        return StringUtils.read(new File(TestUtils.TEST_DIR, StringUtils.format(FILE, className)));
+        return TestUtils.read(new File(TestUtils.TEST_DIR, StringUtils.format(FILE, className)));
     }
 
 }

@@ -21,7 +21,6 @@ import info.freelibrary.iiif.presentation.v3.services.GeoJsonService;
 import info.freelibrary.iiif.presentation.v3.utils.Manifestor;
 import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
 import info.freelibrary.iiif.presentation.v3.utils.json.JsonParsingException;
-import info.freelibrary.util.StringUtils;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
@@ -197,7 +196,7 @@ public class CollectionTest {
      */
     @Test
     public void testFromJSON() throws IOException {
-        final String expected = StringUtils.read(TEST_FILE1);
+        final String expected = TestUtils.read(TEST_FILE1);
         final String found = IIIFJsonb.standard().type(Collection.class).fromJson(expected).toString();
 
         TestUtils.assertEquals(myTestName, expected, found);
@@ -208,7 +207,7 @@ public class CollectionTest {
      */
     @Test(expected = JsonParsingException.class)
     public void testFromManifest() throws IOException {
-        final String expected = StringUtils.read(new File(TestUtils.TEST_DIR, "z1960050.json"));
+        final String expected = TestUtils.read(new File(TestUtils.TEST_DIR, "z1960050.json"));
         new Manifestor().readCollection(expected);
     }
 
@@ -333,7 +332,7 @@ public class CollectionTest {
         collection.setItems(items);
         collection.setThumbnails(new ImageContent(thumbnailID));
 
-        TestUtils.assertEquals(myTestName, StringUtils.read(TEST_FILE1), collection.toString());
+        TestUtils.assertEquals(myTestName, TestUtils.read(TEST_FILE1), collection.toString());
     }
 
 }

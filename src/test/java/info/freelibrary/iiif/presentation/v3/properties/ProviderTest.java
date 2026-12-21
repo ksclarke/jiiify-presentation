@@ -10,7 +10,6 @@ import info.freelibrary.iiif.presentation.v3.ResourceTypes;
 import info.freelibrary.iiif.presentation.v3.content.ImageContent;
 import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
-import info.freelibrary.util.StringUtils;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
@@ -97,7 +96,7 @@ public class ProviderTest extends AbstractTest {
      */
     @Test
     public final void testFromToString() throws IOException {
-        final String expected = StringUtils.read(TEST_FIXTURE);
+        final String expected = TestUtils.read(TEST_FIXTURE);
         final Provider provider = IIIFJsonb.standard().type(Provider.class).fromJson(expected);
         final String found = IIIFJsonb.standard().type(Provider.class).toJson(provider);
 

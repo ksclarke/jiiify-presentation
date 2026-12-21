@@ -43,7 +43,7 @@
 
         <!-- Application dependencies -->
         <avaje.jsonb.version>3.16</avaje.jsonb.version>
-        <freelib.utils.version>6.0.2</freelib.utils.version>
+        <freelib.utils.version>0.0.0-SNAPSHOT</freelib.utils.version>
         <jsoup.version>1.23.2</jsoup.version>
         <combinatorics.version>3.4.0</combinatorics.version>
         <media.fragments.uri.version>2.4</media.fragments.uri.version>

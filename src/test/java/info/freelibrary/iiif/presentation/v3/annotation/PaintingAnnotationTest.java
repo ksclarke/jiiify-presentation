@@ -20,7 +20,6 @@ import java.util.UUID;
 
 import org.junit.Test;
 
-import info.freelibrary.util.StringUtils;
 
 import info.freelibrary.iiif.presentation.v3.AbstractTest;
 import info.freelibrary.iiif.presentation.v3.Canvas;
@@ -223,7 +222,7 @@ public class PaintingAnnotationTest extends AbstractTest {
         final PaintingAnnotation annotation = new PaintingAnnotation(myAnnoID, myCanvas).setBody(content)
                 .setTargets(new Target(myCanvaID)).setTimeMode(TimeMode.LOOP);
 
-        assertEquals(format(StringUtils.read(ANNOTATION)), format(toJson(annotation)));
+        assertEquals(format(TestUtils.read(ANNOTATION)), format(toJson(annotation)));
     }
 
     /**

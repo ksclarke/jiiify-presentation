@@ -9,7 +9,6 @@ import java.nio.charset.StandardCharsets;
 
 import org.junit.Test;
 
-import info.freelibrary.util.StringUtils;
 
 import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.iiif.presentation.v3.utils.Manifestor;
@@ -45,7 +44,7 @@ public class CanvasBehaviorTest {
      */
     @Test(expected = JsonParsingException.class)
     public final void testJsonDeserializationDisjoint() throws IOException {
-        final String json = StringUtils.read(new File(TEST_MANIFEST), StandardCharsets.UTF_8);
+        final String json = TestUtils.read(new File(TEST_MANIFEST), StandardCharsets.UTF_8);
         new Manifestor().readManifest(json);
     }
 

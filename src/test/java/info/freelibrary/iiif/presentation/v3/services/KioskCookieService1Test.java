@@ -204,7 +204,7 @@ public class KioskCookieService1Test {
      */
     @Test
     public final void testToString() throws IOException {
-        final String json = StringUtils.read(new File("src/test/resources/json/kiosk-cookie-service.json"));
+        final String json = TestUtils.read(new File("src/test/resources/json/kiosk-cookie-service.json"));
         final KioskCookieService1 cookieService = new KioskCookieService1(myID);
         final AuthTokenService1 tokenService = new AuthTokenService1(myID);
         final String expected = StringUtils.format(json, myID, myID);

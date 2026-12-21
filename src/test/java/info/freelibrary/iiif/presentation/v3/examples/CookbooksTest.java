@@ -43,6 +43,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
 
 /**
  * Java tests creating the examples found in the cookbook recipes.
@@ -1177,7 +1178,7 @@ public class CookbooksTest extends AbstractCookbookTest {
     @Override
     protected String getExpected(final String aName) throws IOException {
         final File expectedFile = new File(StringUtils.format(EXPECTED, aName));
-        return normalizeIDs(StringUtils.read(expectedFile, StandardCharsets.UTF_8));
+        return normalizeIDs(TestUtils.read(expectedFile, StandardCharsets.UTF_8));
     }
 
     /**

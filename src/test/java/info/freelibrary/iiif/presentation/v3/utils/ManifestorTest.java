@@ -11,7 +11,6 @@ import info.freelibrary.iiif.presentation.v3.ResourceTypes;
 import info.freelibrary.iiif.presentation.v3.jsonb.IIIFJsonb;
 import info.freelibrary.util.Logger;
 import info.freelibrary.util.LoggerFactory;
-import info.freelibrary.util.StringUtils;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TestName;
@@ -52,7 +51,7 @@ public class ManifestorTest {
      */
     @Test
     public final void testReadCollectionString() throws IOException {
-        testCollection(new Manifestor().readCollection(StringUtils.read(COLLECTION)));
+        testCollection(new Manifestor().readCollection(TestUtils.read(COLLECTION)));
     }
 
     /**
@@ -78,7 +77,7 @@ public class ManifestorTest {
      */
     @Test
     public final void testReadManifestString() throws IOException {
-        testManifest(new Manifestor().readManifest(StringUtils.read(MANIFEST)));
+        testManifest(new Manifestor().readManifest(TestUtils.read(MANIFEST)));
     }
 
     /**
@@ -103,11 +102,11 @@ public class ManifestorTest {
     @Test
     public final void testWriteCollection() throws IOException {
         final File tmpJsonFile = new File(TMP_DIR, UUID.randomUUID().toString() + JSON_EXT);
-        final String json = StringUtils.read(COLLECTION);
+        final String json = TestUtils.read(COLLECTION);
         final Collection collection = IIIFJsonb.standard().type(Collection.class).fromJson(json);
 
         new Manifestor().write(collection, tmpJsonFile);
-        assertEquals(format(json), format(StringUtils.read(tmpJsonFile)));
+        assertEquals(format(json), format(TestUtils.read(tmpJsonFile)));
     }
 
     /**
@@ -116,11 +115,11 @@ public class ManifestorTest {
     @Test
     public final void testWriteCollectionWithCharset() throws IOException {
         final File tmpJsonFile = new File(TMP_DIR, UUID.randomUUID().toString() + JSON_EXT);
-        final String json = StringUtils.read(COLLECTION);
+        final String json = TestUtils.read(COLLECTION);
         final Collection collection = IIIFJsonb.standard().type(Collection.class).fromJson(json);
 
         new Manifestor().write(collection, tmpJsonFile, StandardCharsets.UTF_8);
-        assertEquals(format(json), format(StringUtils.read(tmpJsonFile)));
+        assertEquals(format(json), format(TestUtils.read(tmpJsonFile)));
     }
 
     /**
@@ -129,11 +128,11 @@ public class ManifestorTest {
     @Test
     public final void testWriteManifest() throws IOException {
         final File tmpJsonFile = new File(TMP_DIR, UUID.randomUUID().toString() + JSON_EXT);
-        final String json = StringUtils.read(MANIFEST);
+        final String json = TestUtils.read(MANIFEST);
         final Manifest manifest = IIIFJsonb.standard().type(Manifest.class).fromJson(json);
 
         new Manifestor().write(manifest, tmpJsonFile);
-        TestUtils.assertEquals(myTestName, format(json), format(StringUtils.read(tmpJsonFile)));
+        TestUtils.assertEquals(myTestName, format(json), format(TestUtils.read(tmpJsonFile)));
     }
 
     /**
@@ -142,11 +141,11 @@ public class ManifestorTest {
     @Test
     public final void testWriteManifestWithCharset() throws IOException {
         final File tmpJsonFile = new File(TMP_DIR, UUID.randomUUID().toString() + JSON_EXT);
-        final String json = StringUtils.read(MANIFEST);
+        final String json = TestUtils.read(MANIFEST);
         final Manifest manifest = IIIFJsonb.standard().type(Manifest.class).fromJson(json);
 
         new Manifestor().write(manifest, tmpJsonFile, StandardCharsets.UTF_8);
-        TestUtils.assertEquals(myTestName, format(json), format(StringUtils.read(tmpJsonFile)));
+        TestUtils.assertEquals(myTestName, format(json), format(TestUtils.read(tmpJsonFile)));
     }
 
     /**
@@ -182,11 +181,11 @@ public class ManifestorTest {
     public final void testGetResourceTypeString() throws IOException {
         final Manifestor manifestor = new Manifestor();
 
-        manifestor.getResourceType(StringUtils.read(MANIFEST)).ifPresentOrElse(type -> {
+        manifestor.getResourceType(TestUtils.read(MANIFEST)).ifPresentOrElse(type -> {
             assertEquals(ResourceTypes.MANIFEST, type);
         }, () -> fail(LOGGER.getMessage(MessageCodes.JPA_176)));
 
-        manifestor.getResourceType(StringUtils.read(COLLECTION)).ifPresentOrElse(type -> {
+        manifestor.getResourceType(TestUtils.read(COLLECTION)).ifPresentOrElse(type -> {
             assertEquals(ResourceTypes.COLLECTION, type);
         }, () -> fail(LOGGER.getMessage(MessageCodes.JPA_176)));
     }
@@ -198,7 +197,7 @@ public class ManifestorTest {
      * @throws IOException If there is trouble reading the collection fixture
      */
     private void testCollection(final Collection aCollection) throws IOException {
-        assertEquals(format(StringUtils.read(COLLECTION, StandardCharsets.UTF_8)), format(aCollection.toString()));
+        assertEquals(format(TestUtils.read(COLLECTION, StandardCharsets.UTF_8)), format(aCollection.toString()));
     }
 
     /**
@@ -208,7 +207,7 @@ public class ManifestorTest {
      * @throws IOException If there is trouble reading the manifest fixture
      */
     private void testManifest(final Manifest aManifest) throws IOException {
-        TestUtils.assertEquals(myTestName, format(StringUtils.read(MANIFEST, StandardCharsets.UTF_8)),
+        TestUtils.assertEquals(myTestName, format(TestUtils.read(MANIFEST, StandardCharsets.UTF_8)),
           format(aManifest.toString()));
     }
 }

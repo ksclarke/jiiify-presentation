@@ -2000,7 +2000,7 @@ public class CanvasTest extends AbstractCookbookTest {
      */
     @Override
     protected String getExpected(final String aJsonFile) throws IOException {
-        return format(StringUtils.read(new File(TestUtils.TEST_DIR, aJsonFile)));
+        return format(TestUtils.read(new File(TestUtils.TEST_DIR, aJsonFile)));
     }
 
     /**
