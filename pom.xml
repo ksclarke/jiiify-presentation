@@ -291,6 +291,18 @@
 
             <build>
                 <plugins>
+                    <!-- The entry points use the GraalVM SDK. The module doesn't require it, so Maven puts it on the
+                      classpath, and the module reads the classpath only in this profile -->
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-compiler-plugin</artifactId>
+                        <configuration>
+                            <compilerArgs combine.children="append">
+                                <arg>--add-reads</arg>
+                                <arg>info.freelibrary.iiif.presentation.v3=ALL-UNNAMED</arg>
+                            </compilerArgs>
+                        </configuration>
+                    </plugin>
                     <!-- Adds the native shared library's entry points, which only this profile compiles -->
                     <plugin>
                         <groupId>org.codehaus.mojo</groupId>
