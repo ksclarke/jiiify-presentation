@@ -91,9 +91,13 @@ jobs:
           javac -d "$RUNNER_TEMP/noid" NoidInit.java
           for opts in "" "-XX:-UseJVMCICompiler"; do
             echo "== java ${opts:-(default JIT)}: expecting 1500625"
-            for run in 1 2 3 4 5; do
-              java $opts -cp "$RUNNER_TEMP/noid" NoidInit
+            short=0
+            for run in $(seq 1 20); do
+              count=$(java $opts -cp "$RUNNER_TEMP/noid" NoidInit | tr -d '\r')
+              echo "run $run: $count"
+              if [ "$count" != "1500625" ]; then short=$((short + 1)); fi
             done
+            echo "== java ${opts:-(default JIT)}: $short of 20 runs were wrong"
           done
 
       - name: Build with Maven as a native build
