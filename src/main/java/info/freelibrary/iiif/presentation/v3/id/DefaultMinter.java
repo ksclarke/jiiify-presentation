@@ -27,7 +27,8 @@ import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Mints intra-manifest IDs using predictable ID templates.
+ * Mints intra-manifest IDs using predictable ID templates. A minter is shared by everything that gets one for the same
+ * manifest from {@link MinterFactory}, so its methods are synchronized.
  */
 class DefaultMinter implements Minter {
 
@@ -101,7 +102,7 @@ class DefaultMinter implements Minter {
     }
 
     /**
-     * The existing IDs.
+     * The IDs this minter mustn't mint: the ones the manifest already uses, and the ones this minter has minted.
      */
     private final Set<String> myExistingIDs = new HashSet<>();
 
@@ -116,11 +117,6 @@ class DefaultMinter implements Minter {
     private final String myManifestID;
 
     /**
-     * The number of used NOIDs.
-     */
-    private int myUsedNOIDs;
-
-    /**
      * Creates a manifest component ID minter.
      *
      * @param aManifest The manifest for which to mint IDs
@@ -130,7 +126,7 @@ class DefaultMinter implements Minter {
         myIterator = new NoidIterator();
 
         // Record which IDs are already in use by this manifest
-        findPreexistingIDs(aManifest);
+        myExistingIDs.addAll(findManifestIDs(aManifest));
     }
 
     /**
@@ -149,10 +145,10 @@ class DefaultMinter implements Minter {
      * @return An ID to use on an annotation
      */
     @Override
-    public String getAnnotationID() {
+    public synchronized String getAnnotationID() {
         try {
             final String id = StringUtils.format(ANNO_ID_TEMPLATE, myManifestID, myIterator.next());
-            return myExistingIDs.contains(id) ? getAnnotationID() : increment(id);
+            return myExistingIDs.contains(id) ? getAnnotationID() : remember(id);
         } catch (final NoSuchElementException details) {
             throw new MintingException(details, MessageCodes.JPA_105, myManifestID, Annotation.class.getSimpleName());
         }
@@ -166,12 +162,13 @@ class DefaultMinter implements Minter {
      * @return An ID to use on the supplied annotation page
      */
     @Override
-    public <C extends CanvasResource<C>> String getAnnotationPageID(final CanvasResource<C> aCanvasResource) {
+    public synchronized <C extends CanvasResource<C>> String getAnnotationPageID(
+            final CanvasResource<C> aCanvasResource) {
         try {
             final String canvasID = aCanvasResource.getID();
             final String id = StringUtils.format(PAGE_ID_TEMPLATE, canvasID, myIterator.next());
 
-            return myExistingIDs.contains(id) ? getAnnotationPageID(aCanvasResource) : increment(id);
+            return myExistingIDs.contains(id) ? getAnnotationPageID(aCanvasResource) : remember(id);
         } catch (final NoSuchElementException details) {
             throw new MintingException(details, MessageCodes.JPA_105, myManifestID,
                     AnnotationPage.class.getSimpleName());
@@ -184,10 +181,10 @@ class DefaultMinter implements Minter {
      * @return An ID to use on a canvas
      */
     @Override
-    public String getCanvasID() {
+    public synchronized String getCanvasID() {
         try {
             final String id = StringUtils.format(CANVAS_ID_TEMPLATE, myManifestID, myIterator.next());
-            return myExistingIDs.contains(id) ? getCanvasID() : increment(id);
+            return myExistingIDs.contains(id) ? getCanvasID() : remember(id);
         } catch (final NoSuchElementException details) {
             throw new MintingException(details, MessageCodes.JPA_105, myManifestID, Canvas.class.getSimpleName());
         }
@@ -203,10 +200,10 @@ class DefaultMinter implements Minter {
      * @throws MintingException If the ID generation process encounters an issue
      */
     @Override
-    public String getAnnotationBodyID(final String anAnnotationID) {
+    public synchronized String getAnnotationBodyID(final String anAnnotationID) {
         try {
             final String id = StringUtils.format(BODY_ID_TEMPLATE, anAnnotationID, myIterator.next());
-            return myExistingIDs.contains(id) ? getAnnotationBodyID(anAnnotationID) : increment(id);
+            return myExistingIDs.contains(id) ? getAnnotationBodyID(anAnnotationID) : remember(id);
         } catch (final NoSuchElementException details) {
             throw new MintingException(details, MessageCodes.JPA_105, myManifestID, Canvas.class.getSimpleName());
         }
@@ -230,10 +227,10 @@ class DefaultMinter implements Minter {
      * @return An ID to use on a range
      */
     @Override
-    public String getRangeID() {
+    public synchronized String getRangeID() {
         try {
             final String id = StringUtils.format(RANGE_ID_TEMPLATE, myManifestID, myIterator.next());
-            return myExistingIDs.contains(id) ? getRangeID() : increment(id);
+            return myExistingIDs.contains(id) ? getRangeID() : remember(id);
         } catch (final NoSuchElementException details) {
             throw new MintingException(details, MessageCodes.JPA_105, myManifestID, Range.class.getSimpleName());
         }
@@ -245,7 +242,7 @@ class DefaultMinter implements Minter {
      * @return Whether there is another ID available to be minted
      */
     @Override
-    public boolean hasNext() {
+    public synchronized boolean hasNext() {
         return myIterator.hasNext();
     }
 
@@ -255,8 +252,8 @@ class DefaultMinter implements Minter {
      * @return The number of IDs that are available for use
      */
     @Override
-    public int remaining() {
-        return NOIDS.size() - (myUsedNOIDs + myExistingIDs.size());
+    public synchronized int remaining() {
+        return NOIDS.size() - myExistingIDs.size();
     }
 
     /**
@@ -270,65 +267,84 @@ class DefaultMinter implements Minter {
     }
 
     /**
+     * Records the IDs the supplied manifest already uses, so this minter won't mint them. This doesn't look for all
+     * IDs, just the ones a minter might create. The manifest is checked on its own first, so a duplicate within the
+     * manifest is still reported, while IDs this minter already knows are skipped.
+     *
+     * @param aManifest A manifest whose IDs this minter should avoid
+     * @throws MintingException If the manifest uses the same canvas ID more than once
+     */
+    @Override
+    public synchronized void addExistingIDs(final Manifest aManifest) {
+        myExistingIDs.addAll(findManifestIDs(aManifest));
+    }
+
+    /**
      * Gets the IDs from annotations.
      *
      * @param <A> A type of annotation
      * @param aAnnotationList A list of annotations
+     * @param aIDs The IDs found so far in the manifest, to which these are added
      */
-    private <A extends Annotation<A>> void findAnnotationIDs(final List<A> aAnnotationList) {
-        aAnnotationList.stream().forEach(annotation -> {
-            if (!myExistingIDs.add(annotation.getID())) {
+    private static <A extends Annotation<A>> void findAnnotationIDs(final List<A> aAnnotationList,
+            final Set<String> aIDs) {
+        aAnnotationList.forEach(annotation -> {
+            if (!aIDs.add(annotation.getID())) {
                 LOGGER.warn(MessageCodes.JPA_100, annotation.getID());
             }
         });
     }
 
     /**
-     * Find IDs already associated with this manifest. This doesn't look for all IDs, but just the ones that a minter
-     * might create.
+     * Finds the IDs a manifest uses. This doesn't look for all IDs, but just the ones that a minter might create.
      *
      * @param aManifest A supplied manifest
-     * @throws MintingException If a pre-existing ID is attempted to be added
+     * @return The IDs the manifest uses
+     * @throws MintingException If the manifest uses the same canvas ID more than once
      */
     @SuppressWarnings({ PMD.COGNITIVE_COMPLEXITY })
-    private void findPreexistingIDs(final Manifest aManifest) {
+    private static Set<String> findManifestIDs(final Manifest aManifest) {
+        final Set<String> ids = new HashSet<>();
+
         for (final Canvas canvas : aManifest.getCanvases()) {
-            if (!myExistingIDs.add(canvas.getID())) {
+            if (!ids.add(canvas.getID())) {
                 throw new MintingException(MessageCodes.JPA_100, canvas.getID());
             }
 
             for (final AnnotationPage<PaintingAnnotation> paintingPage : canvas.getPaintingPages()) {
-                if (!myExistingIDs.add(paintingPage.getID())) {
+                if (!ids.add(paintingPage.getID())) {
                     LOGGER.warn(MessageCodes.JPA_100, paintingPage.getID());
                 }
 
-                findAnnotationIDs(paintingPage.getAnnotations());
+                findAnnotationIDs(paintingPage.getAnnotations(), ids);
             }
 
             for (final AnnotationPage<SupplementingAnnotation> supplementingPage : canvas.getSupplementingPages()) {
-                if (!myExistingIDs.add(supplementingPage.getID())) {
+                if (!ids.add(supplementingPage.getID())) {
                     LOGGER.warn(MessageCodes.JPA_100, supplementingPage.getID());
                 }
 
-                findAnnotationIDs(supplementingPage.getAnnotations());
+                findAnnotationIDs(supplementingPage.getAnnotations(), ids);
             }
         }
 
         aManifest.getRanges().forEach(range -> {
-            if (!myExistingIDs.add(range.getID())) {
+            if (!ids.add(range.getID())) {
                 LOGGER.warn(MessageCodes.JPA_100, range.getID());
             }
         });
+
+        return ids;
     }
 
     /**
-     * Increments the ID count, returning the ID to be used.
+     * Records an ID this minter is about to return, so it's never minted again.
      *
      * @param aID An ID to be used
      * @return The ID to be used
      */
-    private String increment(final String aID) {
-        myUsedNOIDs += 1;
+    private String remember(final String aID) {
+        myExistingIDs.add(aID);
         return aID;
     }
 

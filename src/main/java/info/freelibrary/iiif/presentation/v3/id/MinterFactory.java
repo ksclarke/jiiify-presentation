@@ -4,9 +4,11 @@ package info.freelibrary.iiif.presentation.v3.id;
 import java.lang.reflect.InvocationTargetException;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import info.freelibrary.iiif.presentation.v3.Manifest;
 import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
+import info.freelibrary.util.warnings.PMD;
 
 /**
  * A factory that returns a minter used in automatically creating IDs for resources related to a manifest.
@@ -25,8 +27,8 @@ public final class MinterFactory {
     /** We keep an internal modifiable environmental map so we can modify it during testing. */
     private static final Map<String, String> ENV_PROPERTIES;
 
-    /** A map of minters. */
-    private static final Map<String, Minter> MINTERS = new HashMap<>();
+    /** The minters, by manifest ID; a manifest keeps the same minter, so it never gets an ID twice. */
+    private static final Map<String, Minter> MINTERS = new ConcurrentHashMap<>();
 
     // The static map initializations.
     static {
@@ -51,23 +53,40 @@ public final class MinterFactory {
     }
 
     /**
-     * Gets a minter for the supplied manifest.
+     * Gets a minter for the supplied manifest. The first call for a manifest ID creates the minter, which records the
+     * IDs the manifest already uses; later calls for the same manifest ID, through either <code>getMinter</code>
+     * method, return that same minter. When this method returns a minter that already existed, it first passes the
+     * manifest to {@link Minter#addExistingIDs(Manifest)}, so the minter learns about IDs added to the manifest since.
      *
      * @param aManifest The manifest associated with the minter
      * @return The minter associated with the manifest
+     * @throws MintingException If the minter can't be created, or the manifest uses the same canvas ID more than once
      */
     public static Minter getMinter(final Manifest aManifest) {
-        return MINTERS.getOrDefault(aManifest.getID(), getNewMinter(aManifest));
+        final boolean[] created = { false };
+        final Minter minter = MINTERS.computeIfAbsent(aManifest.getID(), id -> {
+            created[0] = true;
+            return createMinter(Manifest.class, aManifest);
+        });
+
+        // A new minter has just read the manifest; one that already existed may have missed IDs added since
+        if (!created[0]) {
+            minter.addExistingIDs(aManifest);
+        }
+
+        return minter;
     }
 
     /**
-     * Gets a minter for the supplied manifest ID.
+     * Gets a minter for the supplied manifest ID. The first call for a manifest ID creates the minter; later calls for
+     * the same manifest ID, through either <code>getMinter</code> method, return that same minter.
      *
      * @param aManifestID The ID of a manifest associated with the minter
      * @return The minter associated with the supplied manifest ID
+     * @throws MintingException If the minter can't be created
      */
     public static Minter getMinter(final String aManifestID) {
-        return MINTERS.getOrDefault(aManifestID, getNewMinter(aManifestID));
+        return MINTERS.computeIfAbsent(aManifestID, id -> createMinter(String.class, aManifestID));
     }
 
     /**
@@ -95,39 +114,28 @@ public final class MinterFactory {
     }
 
     /**
-     * Returns and remembers a minter created for use with the supplied manifest.
+     * Creates a minter of the configured class, using its constructor that takes the supplied argument.
      *
-     * @param aManifest The manifest associated with this minter
+     * @param <T> The type of the constructor's argument
+     * @param aType The class of the constructor's argument: {@link Manifest} or {@link String}
+     * @param aArgument The manifest, or manifest ID, that the minter is for
      * @return A new minter for manifest component IDs
-     * @throws MintingException If there is trouble retrieving the minter
+     * @throws MintingException If the minter can't be created
      */
-    private static Minter getNewMinter(final Manifest aManifest) {
+    @SuppressWarnings(PMD.PRESERVE_STACK_TRACE) // A constructor's exception is rethrown whole, with its own trace
+    private static <T> Minter createMinter(final Class<T> aType, final T aArgument) {
         try {
             final Class<?> clath = Class.forName(getMinterName());
-            final Class<?>[] args = { Manifest.class };
+            return (Minter) clath.getDeclaredConstructor(aType).newInstance(aArgument);
+        } catch (final InvocationTargetException details) {
+            // The minter's constructor threw: pass on its exception, rather than the reflection wrapper around it
+            if (details.getCause() instanceof final RuntimeException cause) {
+                throw cause;
+            }
 
-            return MINTERS.put(aManifest.getID(), (Minter) clath.getDeclaredConstructor(args).newInstance(aManifest));
-        } catch (IllegalAccessException | ClassNotFoundException | InstantiationException | NoSuchMethodException |
-                InvocationTargetException details) {
-            throw new MintingException(details, MessageCodes.JPA_107, details.getMessage());
-        }
-    }
-
-    /**
-     * Returns and remembers a minter created for use with the supplied manifest ID.
-     *
-     * @param aManifestID The ID of the manifest associated with this minter
-     * @return A new minter for manifest component IDs
-     * @throws MintingException If there is trouble retrieving the minter
-     */
-    private static Minter getNewMinter(final String aManifestID) {
-        try {
-            final Class<?> clath = Class.forName(getMinterName());
-            final Class<?>[] args = { String.class };
-
-            return MINTERS.put(aManifestID, (Minter) clath.getDeclaredConstructor(args).newInstance(aManifestID));
-        } catch (IllegalAccessException | ClassNotFoundException | InstantiationException | NoSuchMethodException |
-                InvocationTargetException details) {
+            throw new MintingException(details.getCause(), MessageCodes.JPA_107, details.getCause());
+        } catch (IllegalAccessException | ClassNotFoundException | InstantiationException |
+                NoSuchMethodException details) {
             throw new MintingException(details, MessageCodes.JPA_107, details.getMessage());
         }
     }

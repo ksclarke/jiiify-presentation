@@ -45,7 +45,6 @@
         <avaje.jsonb.version>3.16</avaje.jsonb.version>
         <freelib.utils.version>7.0.0</freelib.utils.version>
         <jsoup.version>1.23.2</jsoup.version>
-        <media.fragments.uri.version>2.4</media.fragments.uri.version>
 
         <!-- Build-related dependencies -->
         <jspecify.version>1.0.1</jspecify.version>
@@ -98,11 +97,6 @@
             <groupId>org.jsoup</groupId>
             <artifactId>jsoup</artifactId>
             <version>${jsoup.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.github.tkurz</groupId>
-            <artifactId>media-fragments-uri</artifactId>
-            <version>${media.fragments.uri.version}</version>
         </dependency>
 
         <!-- The dependencies below are only used for testing -->
@@ -473,7 +467,6 @@
                                 <param>${benchmark.lib}/freelib-utils.jar</param>
                                 <param>${benchmark.lib}/jsoup.jar</param>
                                 <param>${benchmark.lib}/jspecify.jar</param>
-                                <param>${benchmark.lib}/media-fragments-uri.jar</param>
                                 <param>${benchmark.lib}/slf4j-api.jar</param>
                             </classpath>
                             <buildArgs>

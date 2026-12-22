@@ -5,8 +5,6 @@ import static org.junit.Assert.assertEquals;
 
 import org.junit.Test;
 
-import com.github.tkurz.media.fragments.temporal.Clocktime;
-
 import info.freelibrary.iiif.presentation.v3.properties.selectors.MediaFragmentSelector.EndTime;
 
 /**
@@ -22,7 +20,7 @@ public class EndTimeTest {
         final Number[] numbers = { 0, 0.0f, 0.0d };
 
         for (final Number number : numbers) {
-            assertEquals(0, new EndTime(number).getClocktime().compareTo(Clocktime.ZERO));
+            assertEquals(0.0, new EndTime(number).getSeconds(), 0.0);
         }
     }
 

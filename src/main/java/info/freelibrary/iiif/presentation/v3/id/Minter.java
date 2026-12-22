@@ -2,6 +2,7 @@
 package info.freelibrary.iiif.presentation.v3.id;
 
 import info.freelibrary.iiif.presentation.v3.CanvasResource;
+import info.freelibrary.iiif.presentation.v3.Manifest;
 
 /**
  * An ID minter for manifests.
@@ -73,4 +74,22 @@ public interface Minter {
      * @return The total number of IDs that this minter can mint
      */
     int size();
+
+    /**
+     * Records the IDs that the supplied manifest already uses, so this minter won't mint them. IDs it already knows
+     * are skipped, so calling this more than once with the same manifest is harmless. {@link MinterFactory} calls it
+     * whenever a minter is requested for a manifest, so a minter that's reused also learns about IDs that were added to
+     * the manifest after the minter was created.
+     *
+     * <p>
+     * This default does nothing, which suits a minter that doesn't track the IDs a manifest uses. A minter that does
+     * should override it.
+     * </p>
+     *
+     * @param aManifest A manifest whose IDs this minter should avoid
+     * @throws MintingException If the manifest itself uses the same canvas ID more than once
+     */
+    default void addExistingIDs(final Manifest aManifest) {
+        // This is intentionally left empty
+    }
 }

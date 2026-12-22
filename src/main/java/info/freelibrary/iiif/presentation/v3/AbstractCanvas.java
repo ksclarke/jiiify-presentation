@@ -54,6 +54,9 @@ public abstract class AbstractCanvas<T extends AbstractCanvas<T>> extends Naviga
     /** A zero (non-existent) duration. */
     private static final float ZERO_DURATION = 0.0f;
 
+    /** The largest extent of a region that's given in percent. */
+    private static final int ONE_HUNDRED_PERCENT = 100;
+
     /** The canvas' duration. */
     private float myDuration;
 
@@ -732,7 +735,7 @@ public abstract class AbstractCanvas<T extends AbstractCanvas<T>> extends Naviga
      *         doesn't exist
      */
     @SuppressWarnings({ PMD.CYCLOMATIC_COMPLEXITY, PMD.COGNITIVE_COMPLEXITY, Sonar.COGNITIVE_COMPLEXITY,
-        PMD.AVOID_DEEPLY_NESTED_IF_STMTS })
+        PMD.AVOID_DEEPLY_NESTED_IF_STMTS, PMD.N_PATH_COMPLEXITY })
     private Canvas getCanvasFragment(final MediaFragmentSelector aCanvasRegion) {
         final String canvasID = getID() + Constants.HASH + aCanvasRegion.toString();
         final Canvas canvasFragment = new Canvas(canvasID);
@@ -747,15 +750,24 @@ public abstract class AbstractCanvas<T extends AbstractCanvas<T>> extends Naviga
                         getID());
             }
 
-            if (getWidth() < aCanvasRegion.getX() + aCanvasRegion.getWidth() ||
-                    getHeight() < aCanvasRegion.getY() + aCanvasRegion.getHeight()) {
+            // A percent region is bounded by 100%, and a pixel region by the canvas' width and height
+            final long maxWidth = aCanvasRegion.isPercent() ? ONE_HUNDRED_PERCENT : getWidth();
+            final long maxHeight = aCanvasRegion.isPercent() ? ONE_HUNDRED_PERCENT : getHeight();
+
+            if (maxWidth < (long) aCanvasRegion.getX() + aCanvasRegion.getWidth() ||
+                    maxHeight < (long) aCanvasRegion.getY() + aCanvasRegion.getHeight()) {
                 throw new SelectorOutOfBoundsException(MessageCodes.JPA_065, aCanvasRegion.toString(), SPATIAL,
                         getID());
             }
 
-            // Use the selector's spatial dimensions
-            width = aCanvasRegion.getWidth();
-            height = aCanvasRegion.getHeight();
+            // Use the selector's spatial dimensions, scaling a percent region to the canvas' width and height
+            if (aCanvasRegion.isPercent()) {
+                width = (int) Math.round((double) getWidth() * aCanvasRegion.getWidth() / ONE_HUNDRED_PERCENT);
+                height = (int) Math.round((double) getHeight() * aCanvasRegion.getHeight() / ONE_HUNDRED_PERCENT);
+            } else {
+                width = aCanvasRegion.getWidth();
+                height = aCanvasRegion.getHeight();
+            }
         } else {
             // Use the canvas' spatial dimensions
             width = getWidth();

@@ -2,21 +2,18 @@
 package info.freelibrary.iiif.presentation.v3.properties.selectors;
 
 import static info.freelibrary.util.Constants.AMPERSAND;
+import static info.freelibrary.util.Constants.COMMA;
+import static info.freelibrary.util.Constants.EMPTY;
 
-import com.github.tkurz.media.fragments.FragmentParser;
-import com.github.tkurz.media.fragments.ParseException;
-import com.github.tkurz.media.fragments.base.MediaFragment;
-import com.github.tkurz.media.fragments.spatial.SpatialFragment;
-import com.github.tkurz.media.fragments.temporal.Clocktime;
-import com.github.tkurz.media.fragments.temporal.NPTFragment;
-import com.github.tkurz.media.fragments.temporal.TemporalFragment;
 import info.freelibrary.iiif.presentation.v3.Canvas;
+import info.freelibrary.iiif.presentation.v3.properties.selectors.MediaFragmentParser.Fragment;
+import info.freelibrary.iiif.presentation.v3.properties.selectors.MediaFragmentParser.Interval;
+import info.freelibrary.iiif.presentation.v3.properties.selectors.MediaFragmentParser.Region;
 import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
 import info.freelibrary.util.Logger;
 import info.freelibrary.util.LoggerFactory;
-import info.freelibrary.util.warnings.PMD;
 
-import java.io.StringReader;
+import java.math.BigDecimal;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,9 +21,9 @@ import java.util.Objects;
 
 /**
  * A media fragment selector selects a region of interest in a resource with spatial and/or temporal dimensions
- * (typically a {@link Canvas}).
+ * (typically a {@link Canvas}). A spatial region is in pixels, or in percent of the resource's width and height (see
+ * {@link #isPercent()}); a temporal interval is in seconds.
  */
-@SuppressWarnings({ PMD.GOD_CLASS })
 public class MediaFragmentSelector implements FragmentSelector {
 
     /** The URI of the <a href="http://www.w3.org/TR/media-frags/">Media Fragments URI specification</a>. */
@@ -35,17 +32,26 @@ public class MediaFragmentSelector implements FragmentSelector {
     /** The logger for the MediaFragmentSelector. */
     private static final Logger LOGGER = LoggerFactory.getLogger(MediaFragmentSelector.class, MessageCodes.BUNDLE);
 
-    /** The selector's end. */
-    private float myEnd;
+    /** The selector's end, in seconds: positive infinity when the interval has no end. */
+    private double myEnd;
+
+    /** Whether the selector's interval was given a start. */
+    private boolean myHasStart;
 
     /** The selector's height. */
     private int myHeight;
 
-    /** The selector's media fragment. */
-    private final MediaFragment myMediaFragment;
+    /** Whether the selector's spatial values are percentages. */
+    private boolean myIsPercent;
 
-    /** The selector's start. */
-    private float myStart;
+    /** Whether the selector has a spatial part. */
+    private boolean myIsSpatial;
+
+    /** Whether the selector has a temporal part. */
+    private boolean myIsTemporal;
+
+    /** The selector's start, in seconds. */
+    private double myStart;
 
     /** The selector's width. */
     private int myWidth;
@@ -81,18 +87,16 @@ public class MediaFragmentSelector implements FragmentSelector {
     }
 
     /**
-     * Creates a media fragment selector from the supplied spatial dimensions.
+     * Creates a media fragment selector from the supplied spatial dimensions, in pixels.
      *
      * @param aX A x-coordinate
      * @param aY A y-coordinate
      * @param aWidth A width value
      * @param aHeight a A height value
+     * @throws IllegalArgumentException If any of the supplied dimensions is negative
      */
     public MediaFragmentSelector(final int aX, final int aY, final int aWidth, final int aHeight) {
-        myMediaFragment = new MediaFragment();
-        myMediaFragment.setSpatialFragment(createSpatialFragment(aX, aY, aWidth, aHeight));
-
-        setXYWidthHeight(aX, aY, aWidth, aHeight);
+        setRegion(false, aX, aY, aWidth, aHeight);
     }
 
     /**
@@ -113,11 +117,7 @@ public class MediaFragmentSelector implements FragmentSelector {
      * @throws IllegalArgumentException If the supplied dimensions cannot be used to construct a valid media fragment
      */
     public MediaFragmentSelector(final StartTime aStart, final EndTime aEnd) {
-        myMediaFragment = new MediaFragment();
-        myMediaFragment.setTemporalFragment(createTemporalFragment(aStart, aEnd));
-
-        setStartEnd((float) myMediaFragment.getTemporalFragment().getStart().getValue(),
-                (float) myMediaFragment.getTemporalFragment().getEnd().getValue());
+        setInterval(aStart, aEnd);
     }
 
     /**
@@ -133,13 +133,8 @@ public class MediaFragmentSelector implements FragmentSelector {
      */
     public MediaFragmentSelector(final StartTime aStart, final EndTime aEnd, final int aX, final int aY,
             final int aWidth, final int aHeight) {
-        myMediaFragment = new MediaFragment();
-        myMediaFragment.setSpatialFragment(createSpatialFragment(aX, aY, aWidth, aHeight));
-        myMediaFragment.setTemporalFragment(createTemporalFragment(aStart, aEnd));
-
-        setXYWidthHeight(aX, aY, aWidth, aHeight);
-        setStartEnd((float) myMediaFragment.getTemporalFragment().getStart().getValue(),
-                (float) myMediaFragment.getTemporalFragment().getEnd().getValue());
+        setRegion(false, aX, aY, aWidth, aHeight);
+        setInterval(aStart, aEnd);
     }
 
     /**
@@ -158,28 +153,18 @@ public class MediaFragmentSelector implements FragmentSelector {
     }
 
     /**
-     * Creates a media fragment selector from the supplied string.
+     * Creates a media fragment selector from the supplied string, such as <code>xywh=0,0,100,200</code>,
+     * <code>xywh=percent:0,0,50,50</code>, <code>t=10,20</code> or <code>t=10&amp;xywh=0,0,100,200</code>. A leading
+     * <code>#</code> is allowed.
      *
      * @param aFragment A media fragment string
      * @throws IllegalArgumentException If the supplied string isn't a valid media fragment
      */
     public MediaFragmentSelector(final String aFragment) {
-        try {
-            final String fragmentValue = aFragment.charAt(0) == '#' ? aFragment.substring(1) : aFragment;
-            myMediaFragment = new FragmentParser(new StringReader(fragmentValue)).run(MediaFragment.Type.FRAGMENT);
-        } catch (final ParseException details) {
-            throw new IllegalArgumentException(LOGGER.getMessage(MessageCodes.JPA_042, aFragment, details));
-        }
+        final Fragment fragment = MediaFragmentParser.parse(aFragment);
 
-        if (myMediaFragment.hasSpatialFragment()) {
-            final SpatialFragment sf = myMediaFragment.getSpatialFragment();
-            setXYWidthHeight((int) sf.getX(), (int) sf.getY(), (int) sf.getWidth(), (int) sf.getHeight());
-        }
-
-        if (myMediaFragment.hasTemporalFragment()) {
-            final TemporalFragment<?> tf = myMediaFragment.getTemporalFragment();
-            setStartEnd((float) tf.getStart().getValue(), (float) tf.getEnd().getValue());
-        }
+        fragment.region().ifPresent(this::setRegion);
+        fragment.interval().ifPresent(this::setInterval);
     }
 
     /**
@@ -188,7 +173,18 @@ public class MediaFragmentSelector implements FragmentSelector {
      * @param aSelector The media fragment selector whose values are copied
      */
     public MediaFragmentSelector(final MediaFragmentSelector aSelector) {
-        this(toFragmentString(aSelector));
+        Objects.requireNonNull(aSelector);
+
+        myIsSpatial = aSelector.myIsSpatial;
+        myIsPercent = aSelector.myIsPercent;
+        myX = aSelector.myX;
+        myY = aSelector.myY;
+        myWidth = aSelector.myWidth;
+        myHeight = aSelector.myHeight;
+        myIsTemporal = aSelector.myIsTemporal;
+        myHasStart = aSelector.myHasStart;
+        myStart = aSelector.myStart;
+        myEnd = aSelector.myEnd;
     }
 
     /**
@@ -212,7 +208,7 @@ public class MediaFragmentSelector implements FragmentSelector {
      * @return The temporal duration for this selector
      */
     public float getDuration() {
-        return myEnd - myStart;
+        return (float) (myEnd - myStart);
     }
 
     /**
@@ -221,7 +217,7 @@ public class MediaFragmentSelector implements FragmentSelector {
      * @return The temporal end for this selector
      */
     public float getEnd() {
-        return myEnd;
+        return (float) myEnd;
     }
 
     /**
@@ -239,7 +235,7 @@ public class MediaFragmentSelector implements FragmentSelector {
      * @return The start for this selector
      */
     public float getStart() {
-        return myStart;
+        return (float) myStart;
     }
 
     /**
@@ -275,7 +271,18 @@ public class MediaFragmentSelector implements FragmentSelector {
      * @return True if this selector has a temporal end; else, false
      */
     public boolean hasEnd() {
-        return !Clocktime.INFINIT.equals(myMediaFragment.getTemporalFragment().getEnd());
+        return myIsTemporal && myEnd != Double.POSITIVE_INFINITY;
+    }
+
+    /**
+     * Returns whether this selector's spatial values are percentages of the resource's width and height, rather than
+     * pixels. When it's true, {@link #getX()}, {@link #getY()}, {@link #getWidth()} and {@link #getHeight()} return
+     * percentages.
+     *
+     * @return True if this selector is spatial and its values are percentages; else, false
+     */
+    public boolean isPercent() {
+        return myIsSpatial && myIsPercent;
     }
 
     /**
@@ -284,7 +291,7 @@ public class MediaFragmentSelector implements FragmentSelector {
      * @return True if this selector is spatial; else, false
      */
     public boolean isSpatial() {
-        return myMediaFragment.hasSpatialFragment();
+        return myIsSpatial;
     }
 
     /**
@@ -293,200 +300,122 @@ public class MediaFragmentSelector implements FragmentSelector {
      * @return True if this selector is temporal; else, false
      */
     public boolean isTemporal() {
-        return myMediaFragment.hasTemporalFragment();
+        return myIsTemporal;
     }
 
     /**
-     * Gets the value of the media fragment selector, with the spatial part ordered before the temporal part.
+     * Gets the value of the media fragment selector, with the temporal part ordered before the spatial part, as the
+     * IIIF Presentation API recommends.
      *
      * @return The serialization of the selector
      */
     @Override
     public String toString() {
-        final List<String> list = new ArrayList<>();
+        final List<String> list = new ArrayList<>(2);
 
-        if (myMediaFragment.hasTemporalFragment()) {
-            list.add(myMediaFragment.getTemporalFragment().stringValue());
+        if (myIsTemporal) {
+            final String start = myHasStart || !hasEnd() ? format(myStart) : EMPTY;
+            list.add("t=" + (hasEnd() ? String.join(COMMA, start, format(myEnd)) : start));
         }
 
-        if (myMediaFragment.hasSpatialFragment()) {
-            list.add(myMediaFragment.getSpatialFragment().stringValue());
+        if (myIsSpatial) {
+            final String values = String.join(COMMA, Integer.toString(myX), Integer.toString(myY),
+                    Integer.toString(myWidth), Integer.toString(myHeight));
+            list.add("xywh=" + (myIsPercent ? "percent:" : EMPTY) + values);
         }
 
-        return String.join("&", list);
+        return String.join(AMPERSAND, list);
     }
 
     /**
-     * Checks that the supplied end time is valid and throws an IllegalArgumentException if it isn't.
+     * Sets the spatial part of the selector from a parsed media fragment.
      *
-     * @param aStart A start time
-     * @param aEnd An end time
-     * @throws IllegalArgumentException If the end time precedes the start
+     * @param aRegion A spatial region
      */
-    private void checkEndTime(final StartTime aStart, final EndTime aEnd) {
-        Objects.requireNonNull(aStart);
-        Objects.requireNonNull(aEnd);
-
-        if (aEnd.getClocktime().compareTo(aStart.getClocktime()) < 0) {
-            throw new IllegalArgumentException(LOGGER.getMessage(MessageCodes.JPA_062));
-        }
+    private void setRegion(final Region aRegion) {
+        setRegion(aRegion.isPercent(), aRegion.x(), aRegion.y(), aRegion.width(), aRegion.height());
     }
 
     /**
-     * Checks that the supplied start time is valid and throws an IllegalArgumentException if it isn't.
+     * Sets the spatial part of the selector.
      *
-     * @param aStart A start time
-     * @throws IllegalArgumentException If the supplied start time isn't valid
-     */
-    private void checkStartTime(final StartTime aStart) {
-        Objects.requireNonNull(aStart);
-
-        if (aStart.getClocktime().compareTo(Clocktime.ZERO) < 0) {
-            throw new IllegalArgumentException(LOGGER.getMessage(MessageCodes.JPA_063));
-        }
-    }
-
-    /**
-     * Creates the spatial component of a media fragment.
-     *
+     * @param aIsPercent Whether the values are percentages
      * @param aX A x-coordinate
      * @param aY A y-coordinate
      * @param aWidth A width value
      * @param aHeight A height value
-     * @return The spatial fragment
+     * @throws IllegalArgumentException If any of the values is negative
      */
-    private SpatialFragment createSpatialFragment(final int aX, final int aY, final int aWidth, final int aHeight) {
-        return new SpatialFragment(aX, aY, aWidth, aHeight);
-    }
-
-    /**
-     * Creates the temporal component of a media fragment.
-     *
-     * @param aStart The start time of an interval in seconds
-     * @param aEnd The end time of an interval in seconds
-     * @return The temporal fragment
-     * @throws IllegalArgumentException If the supplied dimensions cannot be used to construct a valid media fragment
-     */
-    private NPTFragment createTemporalFragment(final StartTime aStart, final EndTime aEnd) {
-        final NPTFragment temporalFragment;
-
-        if (aStart != null && aEnd != null) {
-            checkStartTime(aStart);
-            checkEndTime(aStart, aEnd);
-
-            temporalFragment = new NPTFragment();
-            temporalFragment.setStart(aStart.getClocktime());
-            temporalFragment.setEnd(aEnd.getClocktime());
-
-            return temporalFragment;
+    private void setRegion(final boolean aIsPercent, final int aX, final int aY, final int aWidth,
+            final int aHeight) {
+        if (aX < 0 || aY < 0 || aWidth < 0 || aHeight < 0) {
+            throw new IllegalArgumentException(LOGGER.getMessage(MessageCodes.JPA_206));
         }
 
-        if (aStart != null) {
-            checkStartTime(aStart);
-
-            temporalFragment = new NPTFragment();
-            temporalFragment.setStart(aStart.getClocktime());
-        } else {
-            temporalFragment = new NPTFragment();
-            temporalFragment.setEnd(aEnd.getClocktime());
-        }
-
-        return temporalFragment;
-    }
-
-    /**
-     * Sets the start and end for the selector.
-     *
-     * @param aStart A start
-     * @param aEnd An end
-     * @return This selector
-     */
-    private MediaFragmentSelector setStartEnd(final Number aStart, final Number aEnd) {
-        myStart = aStart.floatValue();
-        myEnd = aEnd.floatValue();
-
-        return this;
-    }
-
-    /**
-     * Sets the dimensions of the media fragment selector.
-     *
-     * @param aX An 'X' coordinate
-     * @param aY A 'Y' coordinate
-     * @param aWidth A width coordinate
-     * @param aHeight A height coordinate
-     * @return This selector
-     */
-    private MediaFragmentSelector setXYWidthHeight(final int aX, final int aY, final int aWidth, final int aHeight) {
+        myIsSpatial = true;
+        myIsPercent = aIsPercent;
         myX = aX;
         myY = aY;
         myWidth = aWidth;
         myHeight = aHeight;
-
-        return this;
     }
 
     /**
-     * Creates a media fragment string from the supplied selector.
+     * Sets the temporal part of the selector from a parsed media fragment.
      *
-     * @param aSelector A selector
-     * @return The selector's media fragment string
-     * @throws IllegalArgumentException If the supplied selector is not spatial or temporal
+     * @param aInterval A temporal interval
      */
-    private static String toFragmentString(final MediaFragmentSelector aSelector) {
-        Objects.requireNonNull(aSelector);
-
-        if (aSelector.isSpatial() && aSelector.isTemporal()) {
-            return String.join(AMPERSAND, toTemporalFragmentString(aSelector), toSpatialFragmentString(aSelector));
-        }
-
-        if (aSelector.isSpatial()) {
-            return toSpatialFragmentString(aSelector);
-        }
-
-        if (aSelector.isTemporal()) {
-            return toTemporalFragmentString(aSelector);
-        }
-
-        throw new IllegalArgumentException();
+    private void setInterval(final Interval aInterval) {
+        setInterval(aInterval.start(), aInterval.hasStart(), aInterval.end());
     }
 
     /**
-     * Creates a spatial fragment string from the supplied selector.
+     * Sets the temporal part of the selector from a start and an end, either of which may be null (but not both).
      *
-     * @param aSelector A selector
-     * @return The selector's spatial fragment string
+     * @param aStart A start time
+     * @param aEnd An end time
+     * @throws IllegalArgumentException If the start is negative, or the end precedes the start
      */
-    private static String toSpatialFragmentString(final MediaFragmentSelector aSelector) {
-        return String.format("xywh=%d,%d,%d,%d", aSelector.myX, aSelector.myY, aSelector.myWidth, aSelector.myHeight);
+    private void setInterval(final StartTime aStart, final EndTime aEnd) {
+        if (aStart == null) {
+            Objects.requireNonNull(aEnd);
+        }
+
+        setInterval(aStart == null ? 0 : aStart.getSeconds(), aStart != null,
+                aEnd == null ? Double.POSITIVE_INFINITY : aEnd.getSeconds());
     }
 
     /**
-     * Creates a temporal fragment string from the supplied selector.
+     * Sets the temporal part of the selector.
      *
-     * @param aSelector A selector
-     * @return The selector's temporal fragment string
+     * @param aStart The start, in seconds
+     * @param aHasStart Whether the start was given
+     * @param aEnd The end, in seconds; positive infinity when there isn't one
+     * @throws IllegalArgumentException If the start is negative, or the end precedes the start
      */
-    private static String toTemporalFragmentString(final MediaFragmentSelector aSelector) {
-        if (aSelector.hasEnd()) {
-            return String.format("t=%s,%s", trimFloat(aSelector.myStart), trimFloat(aSelector.myEnd));
+    private void setInterval(final double aStart, final boolean aHasStart, final double aEnd) {
+        if (!Double.isFinite(aStart) || aStart < 0) {
+            throw new IllegalArgumentException(LOGGER.getMessage(MessageCodes.JPA_063));
         }
 
-        return String.format("t=%s", trimFloat(aSelector.myStart));
+        if (Double.isNaN(aEnd) || aEnd < aStart) {
+            throw new IllegalArgumentException(LOGGER.getMessage(MessageCodes.JPA_062));
+        }
+
+        myIsTemporal = true;
+        myHasStart = aHasStart;
+        myStart = aStart;
+        myEnd = aEnd;
     }
 
     /**
-     * Trims an integral float value to an integer string.
+     * Formats a number of seconds without a trailing <code>.0</code> or an exponent.
      *
-     * @param aValue A float value
-     * @return A string representation of the value
+     * @param aSeconds A number of seconds
+     * @return The formatted number
      */
-    private static String trimFloat(final float aValue) {
-        if (aValue == (long) aValue) {
-            return Long.toString((long) aValue);
-        }
-
-        return Float.toString(aValue);
+    private static String format(final double aSeconds) {
+        return BigDecimal.valueOf(aSeconds).stripTrailingZeros().toPlainString();
     }
 
     /**
@@ -496,9 +425,9 @@ public class MediaFragmentSelector implements FragmentSelector {
     public static class EndTime {
 
         /**
-         * The end time's clock time.
+         * The end time, in seconds.
          */
-        private final Clocktime myClocktime;
+        private final double mySeconds;
 
         /**
          * Creates a new end time.
@@ -506,16 +435,16 @@ public class MediaFragmentSelector implements FragmentSelector {
          * @param aEnd The end time of an interval in seconds
          */
         public EndTime(final Number aEnd) {
-            myClocktime = new Clocktime(aEnd.doubleValue());
+            mySeconds = aEnd.doubleValue();
         }
 
         /**
-         * Gets the {@link Clocktime} that represents the end time.
+         * Gets the end time in seconds.
          *
-         * @return The {@link Clocktime} representation of this end time.
+         * @return The end time in seconds
          */
-        Clocktime getClocktime() {
-            return myClocktime;
+        double getSeconds() {
+            return mySeconds;
         }
 
     }
@@ -527,9 +456,9 @@ public class MediaFragmentSelector implements FragmentSelector {
     public static class StartTime {
 
         /**
-         * The start time's clock time.
+         * The start time, in seconds.
          */
-        private final Clocktime myClocktime;
+        private final double mySeconds;
 
         /**
          * Creates a new start time.
@@ -537,16 +466,16 @@ public class MediaFragmentSelector implements FragmentSelector {
          * @param aStart The start time of an interval in seconds
          */
         public StartTime(final Number aStart) {
-            myClocktime = new Clocktime(aStart.doubleValue());
+            mySeconds = aStart.doubleValue();
         }
 
         /**
-         * Gets the {@link Clocktime} that represents the start time.
+         * Gets the start time in seconds.
          *
-         * @return The {@link Clocktime} representation of this start time.
+         * @return The start time in seconds
          */
-        Clocktime getClocktime() {
-            return myClocktime;
+        double getSeconds() {
+            return mySeconds;
         }
 
     }

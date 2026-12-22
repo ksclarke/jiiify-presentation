@@ -15,12 +15,6 @@ module info.freelibrary.iiif.presentation.v3 {
     requires transitive io.avaje.jsonb;
     requires transitive org.jsoup;
 
-    // These have no module name of their own; their names come from their jar file names
-    requires media.fragments.uri;
-
-    // media-fragments-uri's spatial fragments extend java.awt.geom.Rectangle2D
-    requires java.desktop;
-
     // Annotations that are only needed at compile time
     requires static org.jspecify;
 

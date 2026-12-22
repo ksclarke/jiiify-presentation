@@ -631,6 +631,31 @@ public class CanvasTest extends AbstractCookbookTest {
     }
 
     /**
+     * Tests painting an image onto a spatial fragment, given in percent, of a canvas with spatial dimensions.
+     */
+    @Test
+    public final void testPaintImageOnPercentFragmentOfSpatialCanvas() {
+        // A fragment selector for the bottom-right quarter of the canvas
+        final MediaFragmentSelector selector = new MediaFragmentSelector("xywh=percent:50,50,50,50");
+
+        myCanvas.setWidthHeight(WIDTH, HEIGHT).paintWith(selector, new ImageContent(IMAGE_1_ID));
+
+        assertEquals(IMAGE_1_ID, getPaintingContentResourceID());
+        assertEquals(selector.toString(), getPaintingMediaFragment());
+    }
+
+    /**
+     * Tests painting an image onto a spatial fragment, given in percent, that's wider than its canvas.
+     */
+    @Test(expected = SelectorOutOfBoundsException.class)
+    public final void testPaintImageOnUndefinedPercentFragmentOfSpatialCanvas() {
+        // A fragment selector that runs past the right edge of the canvas: 50% + 51% is more than 100%
+        final MediaFragmentSelector selector = new MediaFragmentSelector("xywh=percent:50,0,51,100");
+
+        myCanvas.setWidthHeight(WIDTH, HEIGHT).paintWith(selector, new ImageContent(IMAGE_1_ID));
+    }
+
+    /**
      * Tests painting an image onto a non-existent spatial fragment of a canvas with spatiotemporal dimensions.
      */
     @Test(expected = SelectorOutOfBoundsException.class)
