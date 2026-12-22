@@ -13,7 +13,7 @@ import info.freelibrary.iiif.presentation.v3.properties.MediaType;
 /**
  * An interface for other service implementations.
  */
-public interface OtherService extends Service {
+public sealed interface OtherService extends Service permits OtherService2, OtherService3 {
 
     /**
      * Gets the optional format of this service.
@@ -33,7 +33,7 @@ public interface OtherService extends Service {
     /**
      * A new profile for user defined or other unspecified services.
      */
-    class Profile implements Service.Profile {
+    final class Profile implements Service.Profile {
 
         /** The value of the profile. */
         private final String myLabel;

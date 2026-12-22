@@ -1,8 +1,14 @@
 package info.freelibrary.iiif.presentation.v3.utils.json;
 
 import info.freelibrary.iiif.presentation.v3.Service;
+import info.freelibrary.iiif.presentation.v3.services.AuthCookieService;
+import info.freelibrary.iiif.presentation.v3.services.AuthTokenService1;
+import info.freelibrary.iiif.presentation.v3.services.GeoJsonService;
 import info.freelibrary.iiif.presentation.v3.services.ImageService;
 import info.freelibrary.iiif.presentation.v3.services.ImageService2;
+import info.freelibrary.iiif.presentation.v3.services.OtherService2;
+import info.freelibrary.iiif.presentation.v3.services.OtherService3;
+import info.freelibrary.iiif.presentation.v3.services.PhysicalDimsService;
 import info.freelibrary.iiif.presentation.v3.services.image.Format;
 import info.freelibrary.iiif.presentation.v3.services.image.ImageAPI;
 import info.freelibrary.iiif.presentation.v3.services.image.Quality;
@@ -27,16 +33,21 @@ final class ServiceWriter {
     }
 
     /**
-     * Writes a service: an image service here, and any other through {@link OtherServiceWriter}.
+     * Writes a service: an image service here, and any other through {@link OtherServiceWriter}. {@link Service} is
+     * sealed, so this switch has to handle every kind of service; a new one doesn't compile until it's added here.
      *
      * @param aWriter The JSON writer
      * @param aService The service
      */
     static void write(final JsonWriter aWriter, final Service aService) {
-        if (aService instanceof ImageService) {
-            writeImageService(aWriter, (ImageService) aService);
-        } else {
-            OtherServiceWriter.write(aWriter, aService);
+        switch (aService) {
+            case final ImageService image -> writeImageService(aWriter, image);
+            case final AuthCookieService cookie -> OtherServiceWriter.writeCookie(aWriter, cookie);
+            case final AuthTokenService1 token -> OtherServiceWriter.writeToken(aWriter, token);
+            case final PhysicalDimsService dims -> OtherServiceWriter.writePhysicalDims(aWriter, dims);
+            case final GeoJsonService geoJson -> OtherServiceWriter.writeGeoJson(aWriter, geoJson);
+            case final OtherService2 v2 -> OtherServiceWriter.writeOther(aWriter, v2, true);
+            case final OtherService3 v3 -> OtherServiceWriter.writeOther(aWriter, v3, false);
         }
     }
 

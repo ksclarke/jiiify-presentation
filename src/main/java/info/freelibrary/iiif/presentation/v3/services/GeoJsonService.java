@@ -6,7 +6,7 @@ import info.freelibrary.iiif.presentation.v3.Service;
 /**
  * An external service that provides <a href="http://geojson.org/">GeoJSON</a> information.
  */
-public class GeoJsonService extends AbstractService<GeoJsonService> implements Service {
+public final class GeoJsonService extends AbstractService<GeoJsonService> implements Service {
 
     /** Context for the GeoJsonService service. */
     public static final String CONTEXT = "http://geojson.org/geojson-ld/geojson-context.jsonld";

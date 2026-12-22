@@ -5,7 +5,7 @@ package info.freelibrary.iiif.presentation.v3.services;
  * An access cookie service that uses the click-through pattern. With this pattern, the user will be required to click a
  * button within the client using content provided in the service description.
  */
-public class ClickthroughCookieService1 extends AbstractUserMediatedService<ClickthroughCookieService1>
+public final class ClickthroughCookieService1 extends AbstractUserMediatedService<ClickthroughCookieService1>
         implements UserMediatedCookieService {
 
     /**

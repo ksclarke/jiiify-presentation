@@ -13,7 +13,7 @@ import info.freelibrary.iiif.presentation.v3.services.image.Tile;
 /**
  * An interface for image service implementations.
  */
-public interface ImageService extends Service {
+public sealed interface ImageService extends Service permits ImageService2, ImageService3 {
 
     /**
      * Gets the image service's extra formats.
@@ -155,7 +155,7 @@ public interface ImageService extends Service {
     /**
      * An {@code ImageService} profile.
      */
-    interface Profile extends Service.Profile {
+    sealed interface Profile extends Service.Profile permits ImageService2.Profile, ImageService3.Profile {
 
         /**
          * Gets an {@code ImageService} profile from the supplied profile label.

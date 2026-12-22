@@ -3,6 +3,7 @@ package info.freelibrary.iiif.presentation.v3;
 
 import info.freelibrary.iiif.presentation.v3.services.AuthCookieService;
 import info.freelibrary.iiif.presentation.v3.services.AuthTokenService1;
+import info.freelibrary.iiif.presentation.v3.services.GeoJsonService;
 import info.freelibrary.iiif.presentation.v3.services.ImageService;
 import info.freelibrary.iiif.presentation.v3.services.OtherService;
 import info.freelibrary.iiif.presentation.v3.services.PhysicalDimsService;
@@ -16,7 +17,8 @@ import java.util.function.Function;
 /**
  * An interface for service implementations.
  */
-public interface Service {
+public sealed interface Service
+        permits AuthCookieService, AuthTokenService1, GeoJsonService, ImageService, OtherService, PhysicalDimsService {
 
     /**
      * Gets the service ID. Most services require an ID, but not all do so this is optional.
@@ -88,7 +90,8 @@ public interface Service {
     /**
      * An interface for {@link Service} profiles.
      */
-    interface Profile extends Labeled {
+    sealed interface Profile extends Labeled permits AuthCookieService.Profile, AuthTokenService1.Profile,
+            ImageService.Profile, OtherService.Profile, PhysicalDimsService.Profile {
 
         /**
          * Returns the profile label.

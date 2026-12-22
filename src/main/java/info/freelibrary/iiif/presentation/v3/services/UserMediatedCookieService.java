@@ -4,7 +4,8 @@ package info.freelibrary.iiif.presentation.v3.services;
 /**
  * A user mediated type of cookie service.
  */
-public interface UserMediatedCookieService extends AuthCookieService {
+public sealed interface UserMediatedCookieService extends AuthCookieService
+        permits ClickthroughCookieService1, LoginCookieService1 {
 
     /**
      * Gets the service confirmation label.

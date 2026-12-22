@@ -9,7 +9,8 @@ import info.freelibrary.iiif.presentation.v3.Service;
 /**
  * An interface for cookie service implementations.
  */
-public interface AuthCookieService extends Service {
+public sealed interface AuthCookieService extends Service
+        permits ExternalCookieService1, KioskCookieService1, UserMediatedCookieService {
 
     /**
      * Gets the auth cookie service failure description.

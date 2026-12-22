@@ -12,7 +12,7 @@ import java.util.Optional;
  * A <a href="https://iiif.io/api/annex/services/#physical-dimensions">physical dimensions service</a> that provides
  * information useful for rulers, etc.
  */
-public class PhysicalDimsService extends AbstractService<PhysicalDimsService> implements Service {
+public final class PhysicalDimsService extends AbstractService<PhysicalDimsService> implements Service {
 
     /** The JSON-LD context of a physical dimensions service. */
     public static final String CONTEXT = "http://iiif.io/api/annex/services/physdim/1/context.json";

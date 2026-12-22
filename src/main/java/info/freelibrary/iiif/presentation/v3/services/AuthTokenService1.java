@@ -12,7 +12,7 @@ import java.util.Optional;
 /**
  * A version 1 authorization token service.
  */
-public class AuthTokenService1 extends AbstractService<AuthTokenService1> implements Service {
+public final class AuthTokenService1 extends AbstractService<AuthTokenService1> implements Service {
 
     /** The auth token service's logger. */
     private static final Logger LOGGER = LoggerFactory.getLogger(AuthTokenService1.class, MessageCodes.BUNDLE);

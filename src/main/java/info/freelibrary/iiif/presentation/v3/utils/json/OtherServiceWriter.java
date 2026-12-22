@@ -1,14 +1,14 @@
 package info.freelibrary.iiif.presentation.v3.utils.json;
 
 import info.freelibrary.iiif.presentation.v3.Service;
+import info.freelibrary.iiif.presentation.v3.services.AuthCookieService;
 import info.freelibrary.iiif.presentation.v3.services.AuthTokenService1;
 import info.freelibrary.iiif.presentation.v3.services.ClickthroughCookieService1;
 import info.freelibrary.iiif.presentation.v3.services.ExternalCookieService1;
 import info.freelibrary.iiif.presentation.v3.services.GeoJsonService;
 import info.freelibrary.iiif.presentation.v3.services.KioskCookieService1;
 import info.freelibrary.iiif.presentation.v3.services.LoginCookieService1;
-import info.freelibrary.iiif.presentation.v3.services.OtherService2;
-import info.freelibrary.iiif.presentation.v3.services.OtherService3;
+import info.freelibrary.iiif.presentation.v3.services.OtherService;
 import info.freelibrary.iiif.presentation.v3.services.PhysicalDimsService;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import io.avaje.json.JsonWriter;
@@ -29,78 +29,45 @@ final class OtherServiceWriter {
     }
 
     /**
-     * Writes a service that isn't an image service.
-     *
-     * @param aWriter The JSON writer
-     * @param aService The service
-     * @throws IllegalArgumentException If the service type is not supported
-     */
-    static void write(final JsonWriter aWriter, final Service aService) {
-        if (isCookie(aService)) {
-            writeCookie(aWriter, aService);
-        } else if (aService instanceof AuthTokenService1 token) {
-            writeToken(aWriter, token);
-        } else if (aService instanceof PhysicalDimsService dims) {
-            writePhysicalDims(aWriter, dims);
-        } else if (aService instanceof GeoJsonService geoJson) {
-            writeGeoJson(aWriter, geoJson);
-        } else if (aService instanceof OtherService2 v2) {
-            writeOther(aWriter, v2, true);
-        } else if (aService instanceof OtherService3 v3) {
-            writeOther(aWriter, v3, false);
-        } else {
-            throw new IllegalArgumentException("Unsupported service type: " + aService.getClass().getName());
-        }
-    }
-
-    /**
-     * Checks whether a service is one of the auth cookie services.
-     *
-     * @param aService The service
-     * @return {@code true} if the service is a cookie service
-     */
-    private static boolean isCookie(final Service aService) {
-        return aService instanceof LoginCookieService1 || aService instanceof ClickthroughCookieService1
-                || aService instanceof ExternalCookieService1 || aService instanceof KioskCookieService1;
-    }
-
-    /**
      * Writes an auth cookie service. Login and clickthrough services carry a label, while external and kiosk services
      * don't.
      *
      * @param aWriter The JSON writer
      * @param aService The cookie service
      */
-    private static void writeCookie(final JsonWriter aWriter, final Service aService) {
+    static void writeCookie(final JsonWriter aWriter, final AuthCookieService aService) {
         aWriter.beginObject();
 
-        if (aService instanceof LoginCookieService1 login) {
-            writeCookieHeader(aWriter, login.getContext(), login.getID(), login.getType(), login.getProfile());
-            writeText(aWriter, JsonKeys.LABEL, login.getLabel());
-            writeUserMediatedText(aWriter, login.getHeader(), login.getDescription(), login.getConfirmLabel());
-            writeCookieFailure(aWriter, login.getFailureHeader(), login.getFailureDescription());
-            ServiceWriter.writeServices(aWriter, login.getServices());
-        } else if (aService instanceof ClickthroughCookieService1 clickthrough) {
-            writeCookieHeader(aWriter, clickthrough.getContext(), clickthrough.getID(), clickthrough.getType(),
-                    clickthrough.getProfile());
-            writeText(aWriter, JsonKeys.LABEL, clickthrough.getLabel());
-            writeUserMediatedText(aWriter, clickthrough.getHeader(), clickthrough.getDescription(),
-                    clickthrough.getConfirmLabel());
-            writeCookieFailure(aWriter, clickthrough.getFailureHeader(), clickthrough.getFailureDescription());
-            ServiceWriter.writeServices(aWriter, clickthrough.getServices());
-        } else if (aService instanceof ExternalCookieService1 external) {
-            writeCookieHeader(aWriter, external.getContext(), external.getID(), external.getType(),
-                    external.getProfile());
-            writeCookieFailure(aWriter, external.getFailureHeader(), external.getFailureDescription());
+        switch (aService) {
+            case final LoginCookieService1 login -> {
+                writeCookieHeader(aWriter, login.getContext(), login.getID(), login.getType(), login.getProfile());
+                writeText(aWriter, JsonKeys.LABEL, login.getLabel());
+                writeUserMediatedText(aWriter, login.getHeader(), login.getDescription(), login.getConfirmLabel());
+                writeCookieFailure(aWriter, login.getFailureHeader(), login.getFailureDescription());
+                ServiceWriter.writeServices(aWriter, login.getServices());
+            }
+            case final ClickthroughCookieService1 clickthrough -> {
+                writeCookieHeader(aWriter, clickthrough.getContext(), clickthrough.getID(), clickthrough.getType(),
+                        clickthrough.getProfile());
+                writeText(aWriter, JsonKeys.LABEL, clickthrough.getLabel());
+                writeUserMediatedText(aWriter, clickthrough.getHeader(), clickthrough.getDescription(),
+                        clickthrough.getConfirmLabel());
+                writeCookieFailure(aWriter, clickthrough.getFailureHeader(), clickthrough.getFailureDescription());
+                ServiceWriter.writeServices(aWriter, clickthrough.getServices());
+            }
+            case final ExternalCookieService1 external -> {
+                writeCookieHeader(aWriter, external.getContext(), external.getID(), external.getType(),
+                        external.getProfile());
+                writeCookieFailure(aWriter, external.getFailureHeader(), external.getFailureDescription());
 
-            ServiceWriter.writeServices(aWriter, external.getServices());
-        } else {
-            final KioskCookieService1 kiosk = (KioskCookieService1) aService;
+                ServiceWriter.writeServices(aWriter, external.getServices());
+            }
+            case final KioskCookieService1 kiosk -> {
+                writeCookieHeader(aWriter, kiosk.getContext(), kiosk.getID(), kiosk.getType(), kiosk.getProfile());
+                writeCookieFailure(aWriter, kiosk.getFailureHeader(), kiosk.getFailureDescription());
 
-            writeCookieHeader(aWriter, kiosk.getContext(), kiosk.getID(), kiosk.getType(), kiosk.getProfile());
-            writeCookieFailure(aWriter, kiosk.getFailureHeader(), kiosk.getFailureDescription());
-
-            ServiceWriter.writeServices(aWriter, kiosk.getServices());
+                ServiceWriter.writeServices(aWriter, kiosk.getServices());
+            }
         }
 
         aWriter.endObject();
@@ -157,7 +124,7 @@ final class OtherServiceWriter {
      * @param aWriter The JSON writer
      * @param aService The token service
      */
-    private static void writeToken(final JsonWriter aWriter, final AuthTokenService1 aService) {
+    static void writeToken(final JsonWriter aWriter, final AuthTokenService1 aService) {
         aWriter.beginObject();
         writeOptional(aWriter, JsonKeys.V2_ID, aService.getID());
         writeOptional(aWriter, JsonKeys.V2_TYPE, aService.getType());
@@ -171,7 +138,7 @@ final class OtherServiceWriter {
      * @param aWriter The JSON writer
      * @param aService The physical dimensions service
      */
-    private static void writePhysicalDims(final JsonWriter aWriter, final PhysicalDimsService aService) {
+    static void writePhysicalDims(final JsonWriter aWriter, final PhysicalDimsService aService) {
         aWriter.beginObject();
         writeText(aWriter, JsonKeys.CONTEXT, aService.getContext());
         writeOptional(aWriter, JsonKeys.ID, aService.getID());
@@ -189,7 +156,7 @@ final class OtherServiceWriter {
      * @param aWriter The JSON writer
      * @param aService The GeoJSON service
      */
-    private static void writeGeoJson(final JsonWriter aWriter, final GeoJsonService aService) {
+    static void writeGeoJson(final JsonWriter aWriter, final GeoJsonService aService) {
         aWriter.beginObject();
         writeText(aWriter, JsonKeys.CONTEXT, aService.getContext());
         writeOptional(aWriter, JsonKeys.ID, aService.getID());
@@ -205,30 +172,16 @@ final class OtherServiceWriter {
      * @param aService The other service
      * @param aVersion2 Whether the service uses the version 2 keys
      */
-    private static void writeOther(final JsonWriter aWriter, final Service aService, final boolean aVersion2) {
+    static void writeOther(final JsonWriter aWriter, final OtherService aService, final boolean aVersion2) {
         aWriter.beginObject();
         writeOptional(aWriter, aVersion2 ? JsonKeys.V2_ID : JsonKeys.ID, aService.getID());
         writeOptional(aWriter, aVersion2 ? JsonKeys.V2_TYPE : JsonKeys.TYPE, aService.getType());
         writeProfile(aWriter, aService.getProfile());
         ServiceWriter.writeServices(aWriter, aService.getServices());
 
-        writeFormat(aWriter, aService);
+        aService.getFormat().ifPresent(format -> writeText(aWriter, JsonKeys.FORMAT, format.toString()));
 
         aWriter.endObject();
-    }
-
-    /**
-     * Writes the format of an other service, if it has one.
-     *
-     * @param aWriter The JSON writer
-     * @param aService The other service
-     */
-    private static void writeFormat(final JsonWriter aWriter, final Service aService) {
-        if (aService instanceof OtherService2 v2) {
-            v2.getFormat().ifPresent(format -> writeText(aWriter, JsonKeys.FORMAT, format.toString()));
-        } else if (aService instanceof OtherService3 v3) {
-            v3.getFormat().ifPresent(format -> writeText(aWriter, JsonKeys.FORMAT, format.toString()));
-        }
     }
 
     /**
