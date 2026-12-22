@@ -50,9 +50,6 @@ class DefaultMinter implements Minter {
     /** The maximum number of NOIDs, given the size of our character array. */
     private static final int MAX_NOID_COUNT = 1_500_625;
 
-    /** The number of characters in a NOID. */
-    private static final int NOID_LENGTH = 4;
-
     /** The list of NOIDs. */
     private static final List<String> NOIDS; // Static array is initialized just once
 
@@ -68,24 +65,22 @@ class DefaultMinter implements Minter {
     // The static initialization of the NOID list.
     static {
         final Stopwatch stopwatch = new Stopwatch().start();
+        final List<String> pairs = new ArrayList<>(CHARS.length * CHARS.length);
         final List<String> noids = new ArrayList<>(MAX_NOID_COUNT);
-        int total = 1;
 
-        for (int position = 0; position < NOID_LENGTH; position++) {
-            total *= CHARS.length;
+        // Create every two-character pair, then every NOID as one pair followed by another. An earlier version
+        // computed each NOID's characters from a counter, and on Oracle GraalVM 25.0.4 on Apple Silicon, that loop
+        // stopped early, at a different point on each run; the size check below catches anything like that
+        for (final char first : CHARS) {
+            for (final char second : CHARS) {
+                pairs.add(String.valueOf(new char[] { first, second }));
+            }
         }
 
-        // Create every NOID: each index, written in base CHARS.length, picks one character per position
-        for (int index = 0; index < total; index++) {
-            final char[] noid = new char[NOID_LENGTH];
-            int remainder = index;
-
-            for (int position = NOID_LENGTH - 1; position >= 0; position--) {
-                noid[position] = CHARS[remainder % CHARS.length];
-                remainder /= CHARS.length;
+        for (final String start : pairs) {
+            for (final String end : pairs) {
+                noids.add(start + end);
             }
-
-            noids.add(new String(noid));
         }
 
         // Shuffle them so they appear to be random

@@ -19,6 +19,8 @@ jobs:
       run:
         shell: bash
     strategy:
+      # Temporarily off, so one failing platform doesn't cancel the others while we compare them
+      fail-fast: false
       matrix:
         include:
           - os: ubuntu-latest
@@ -78,6 +80,21 @@ jobs:
           path: ~/.sonar/cache
           key: ${{ runner.os }}-sonar
           restore-keys: ${{ runner.os }}-sonar
+
+      # Temporary diagnostic: runs DefaultMinter's earlier NOID loop with the default JIT and with C2 instead of the Graal
+      # JIT, to see where it builds too few NOIDs. Remove this step and .github/scripts/NoidInit.java once that's settled
+      - name: Check NOID generation under each JIT
+        continue-on-error: true
+        working-directory: .github/scripts
+        run: |
+          java -version
+          javac -d "$RUNNER_TEMP/noid" NoidInit.java
+          for opts in "" "-XX:-UseJVMCICompiler"; do
+            echo "== java ${opts:-(default JIT)}: expecting 1500625"
+            for run in 1 2 3 4 5; do
+              java $opts -cp "$RUNNER_TEMP/noid" NoidInit
+            done
+          done
 
       - name: Build with Maven as a native build
         if: ${{ github.base_ref == 'develop' }}
