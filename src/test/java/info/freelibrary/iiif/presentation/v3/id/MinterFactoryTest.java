@@ -29,8 +29,8 @@ import info.freelibrary.iiif.presentation.v3.properties.Label;
  */
 public class MinterFactoryTest {
 
-    /** The path of a canvas that's added to a manifest. */
-    private static final String ADDED_CANVAS = "/canvas-added";
+    /** The path of a canvas that's added to a manifest; it ends with something that could be a NOID. */
+    private static final String ADDED_CANVAS = "/canvas-add1";
 
     /** A manifest label. */
     private static final Label LABEL = new Label("A label");

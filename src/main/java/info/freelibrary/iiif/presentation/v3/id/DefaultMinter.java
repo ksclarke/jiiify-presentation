@@ -7,18 +7,15 @@ import info.freelibrary.iiif.presentation.v3.Canvas;
 import info.freelibrary.iiif.presentation.v3.CanvasResource;
 import info.freelibrary.iiif.presentation.v3.Manifest;
 import info.freelibrary.iiif.presentation.v3.Range;
+import info.freelibrary.iiif.presentation.v3.annotation.AbstractCanvasAnnotation;
 import info.freelibrary.iiif.presentation.v3.annotation.PaintingAnnotation;
 import info.freelibrary.iiif.presentation.v3.annotation.SupplementingAnnotation;
 import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
-import info.freelibrary.util.I18nRuntimeException;
 import info.freelibrary.util.Logger;
 import info.freelibrary.util.LoggerFactory;
-import info.freelibrary.util.Stopwatch;
 import info.freelibrary.util.StringUtils;
 import info.freelibrary.util.warnings.PMD;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
@@ -35,6 +32,9 @@ class DefaultMinter implements Minter {
     /** A template for supplying annotation IDs. */
     private static final String ANNO_ID_TEMPLATE = "{}/annotations/anno-{}";
 
+    /** What an annotation body is called in messages, since it doesn't have a class of its own. */
+    private static final String BODY_TYPE = "annotation body";
+
     /** A template for supplying canvas IDs. */
     private static final String CANVAS_ID_TEMPLATE = "{}/canvas-{}";
 
@@ -44,14 +44,29 @@ class DefaultMinter implements Minter {
     private static final char[] CHARS = { 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'm', 'n', 'o',
         'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0' };
 
+    /** The characters we use in creating NOIDs, as a string, for checking whether a character is one of them. */
+    private static final String NOID_CHARS = new String(CHARS);
+
+    /** The character that comes before the NOID in every ID template. */
+    private static final char NOID_SEPARATOR = '-';
+
     /** The default minter's logger. */
     private static final Logger LOGGER = LoggerFactory.getLogger(DefaultMinter.class, MessageCodes.BUNDLE);
 
-    /** The maximum number of NOIDs, given the size of our character array. */
+    /** The number of characters in a NOID. */
+    private static final int NOID_LENGTH = 4;
+
+    /** The maximum number of NOIDs, given the size of our character array and the NOID length: 35 to the 4th. */
     private static final int MAX_NOID_COUNT = 1_500_625;
 
-    /** The list of NOIDs. */
-    private static final List<String> NOIDS; // Static array is initialized just once
+    /** The LCG's modulus: the smallest power of two that's at least {@link #MAX_NOID_COUNT} (2,097,152). */
+    private static final long LCG_MODULUS = 1L << 21;
+
+    /** A mask that takes a number modulo {@link #LCG_MODULUS}. */
+    private static final long LCG_MASK = LCG_MODULUS - 1;
+
+    /** The LCG's multiplier, from Numerical Recipes; it's one more than a multiple of four, as a full cycle needs. */
+    private static final long LCG_MULTIPLIER = 1_664_525L;
 
     /** A template for supplying page IDs. */
     private static final String PAGE_ID_TEMPLATE = "{}/anno-page-{}";
@@ -62,44 +77,12 @@ class DefaultMinter implements Minter {
     /** A template for supplying range IDs. */
     private static final String RANGE_ID_TEMPLATE = "{}/range-{}";
 
-    // The static initialization of the NOID list.
-    static {
-        final Stopwatch stopwatch = new Stopwatch().start();
-        final List<String> pairs = new ArrayList<>(CHARS.length * CHARS.length);
-        final List<String> noids = new ArrayList<>(MAX_NOID_COUNT);
-
-        // Create every two-character pair, then every NOID as one pair followed by another. An earlier version
-        // computed each NOID's characters from a counter, and on Oracle GraalVM 25.0.4 on Apple Silicon, that loop
-        // stopped early, at a different point on each run; the size check below catches anything like that
-        for (final char first : CHARS) {
-            for (final char second : CHARS) {
-                pairs.add(String.valueOf(new char[] { first, second }));
-            }
-        }
-
-        for (final String start : pairs) {
-            for (final String end : pairs) {
-                noids.add(start + end);
-            }
-        }
-
-        // Shuffle them so they appear to be random
-        Collections.shuffle(noids);
-
-        // Finalize the NOIDs List for all future minters
-        NOIDS = Collections.unmodifiableList(noids);
-        LOGGER.debug(MessageCodes.JPA_101, stopwatch.stop().getSeconds());
-
-        // Do a sanity check on the number of NOIDs in our list
-        if (MAX_NOID_COUNT != NOIDS.size()) {
-            throw new I18nRuntimeException(MessageCodes.BUNDLE, MessageCodes.JPA_102, NOIDS.size(), MAX_NOID_COUNT);
-        }
-    }
-
     /**
-     * The IDs this minter mustn't mint: the ones the manifest already uses, and the ones this minter has minted.
+     * The NOIDs this minter mustn't use: the ones it has minted, and the ones at the end of IDs the manifest already
+     * uses. Keeping NOIDs rather than whole IDs means each NOID is used once in a manifest, whatever the ID's template,
+     * so the minter always knows how many it has left.
      */
-    private final Set<String> myExistingIDs = new HashSet<>();
+    private final Set<String> myUsedNoids = new HashSet<>();
 
     /**
      * A NOID iterator.
@@ -120,8 +103,8 @@ class DefaultMinter implements Minter {
         myManifestID = aManifest.getID();
         myIterator = new NoidIterator();
 
-        // Record which IDs are already in use by this manifest
-        myExistingIDs.addAll(findManifestIDs(aManifest));
+        // Record which NOIDs are already in use by this manifest
+        addUsedNoids(findManifestIDs(aManifest));
     }
 
     /**
@@ -142,8 +125,7 @@ class DefaultMinter implements Minter {
     @Override
     public synchronized String getAnnotationID() {
         try {
-            final String id = StringUtils.format(ANNO_ID_TEMPLATE, myManifestID, myIterator.next());
-            return myExistingIDs.contains(id) ? getAnnotationID() : remember(id);
+            return mint(ANNO_ID_TEMPLATE, myManifestID);
         } catch (final NoSuchElementException details) {
             throw new MintingException(details, MessageCodes.JPA_105, myManifestID, Annotation.class.getSimpleName());
         }
@@ -160,10 +142,7 @@ class DefaultMinter implements Minter {
     public synchronized <C extends CanvasResource<C>> String getAnnotationPageID(
             final CanvasResource<C> aCanvasResource) {
         try {
-            final String canvasID = aCanvasResource.getID();
-            final String id = StringUtils.format(PAGE_ID_TEMPLATE, canvasID, myIterator.next());
-
-            return myExistingIDs.contains(id) ? getAnnotationPageID(aCanvasResource) : remember(id);
+            return mint(PAGE_ID_TEMPLATE, aCanvasResource.getID());
         } catch (final NoSuchElementException details) {
             throw new MintingException(details, MessageCodes.JPA_105, myManifestID,
                     AnnotationPage.class.getSimpleName());
@@ -178,17 +157,15 @@ class DefaultMinter implements Minter {
     @Override
     public synchronized String getCanvasID() {
         try {
-            final String id = StringUtils.format(CANVAS_ID_TEMPLATE, myManifestID, myIterator.next());
-            return myExistingIDs.contains(id) ? getCanvasID() : remember(id);
+            return mint(CANVAS_ID_TEMPLATE, myManifestID);
         } catch (final NoSuchElementException details) {
             throw new MintingException(details, MessageCodes.JPA_105, myManifestID, Canvas.class.getSimpleName());
         }
     }
 
     /**
-     * Generates a unique annotation body ID based on the supplied annotation ID. If the generated ID already exists,
-     * the method recursively attempts to generate a new unique ID. It throws a MintingException if the ID generation
-     * process encounters an issue.
+     * Generates a unique annotation body ID based on the supplied annotation ID. It throws a MintingException if the
+     * ID generation process encounters an issue.
      *
      * @param anAnnotationID The annotation ID used as a base for generating the annotation body ID
      * @return A unique annotation body ID
@@ -197,10 +174,9 @@ class DefaultMinter implements Minter {
     @Override
     public synchronized String getAnnotationBodyID(final String anAnnotationID) {
         try {
-            final String id = StringUtils.format(BODY_ID_TEMPLATE, anAnnotationID, myIterator.next());
-            return myExistingIDs.contains(id) ? getAnnotationBodyID(anAnnotationID) : remember(id);
+            return mint(BODY_ID_TEMPLATE, anAnnotationID);
         } catch (final NoSuchElementException details) {
-            throw new MintingException(details, MessageCodes.JPA_105, myManifestID, Canvas.class.getSimpleName());
+            throw new MintingException(details, MessageCodes.JPA_105, myManifestID, BODY_TYPE);
         }
     }
 
@@ -224,8 +200,7 @@ class DefaultMinter implements Minter {
     @Override
     public synchronized String getRangeID() {
         try {
-            final String id = StringUtils.format(RANGE_ID_TEMPLATE, myManifestID, myIterator.next());
-            return myExistingIDs.contains(id) ? getRangeID() : remember(id);
+            return mint(RANGE_ID_TEMPLATE, myManifestID);
         } catch (final NoSuchElementException details) {
             throw new MintingException(details, MessageCodes.JPA_105, myManifestID, Range.class.getSimpleName());
         }
@@ -248,7 +223,7 @@ class DefaultMinter implements Minter {
      */
     @Override
     public synchronized int remaining() {
-        return NOIDS.size() - myExistingIDs.size();
+        return MAX_NOID_COUNT - myUsedNoids.size();
     }
 
     /**
@@ -258,35 +233,38 @@ class DefaultMinter implements Minter {
      */
     @Override
     public int size() {
-        return NOIDS.size();
+        return MAX_NOID_COUNT;
     }
 
     /**
-     * Records the IDs the supplied manifest already uses, so this minter won't mint them. This doesn't look for all
-     * IDs, just the ones a minter might create. The manifest is checked on its own first, so a duplicate within the
-     * manifest is still reported, while IDs this minter already knows are skipped.
+     * Records the NOIDs at the end of the IDs the supplied manifest already uses, so this minter won't use them. This
+     * doesn't look at all IDs, just the ones a minter might create. The manifest is checked on its own first, so a
+     * duplicate within the manifest is still reported, while NOIDs this minter already knows are skipped.
      *
      * @param aManifest A manifest whose IDs this minter should avoid
      * @throws MintingException If the manifest uses the same canvas ID more than once
      */
     @Override
     public synchronized void addExistingIDs(final Manifest aManifest) {
-        myExistingIDs.addAll(findManifestIDs(aManifest));
+        addUsedNoids(findManifestIDs(aManifest));
     }
 
     /**
-     * Gets the IDs from annotations.
+     * Gets the IDs from annotations, and from their bodies when they have one. Annotations may share a body, so a
+     * repeated body ID isn't reported.
      *
      * @param <A> A type of annotation
      * @param aAnnotationList A list of annotations
      * @param aIDs The IDs found so far in the manifest, to which these are added
      */
-    private static <A extends Annotation<A>> void findAnnotationIDs(final List<A> aAnnotationList,
+    private static <A extends AbstractCanvasAnnotation<A>> void findAnnotationIDs(final List<A> aAnnotationList,
             final Set<String> aIDs) {
         aAnnotationList.forEach(annotation -> {
             if (!aIDs.add(annotation.getID())) {
                 LOGGER.warn(MessageCodes.JPA_100, annotation.getID());
             }
+
+            annotation.getBodyID().ifPresent(aIDs::add);
         });
     }
 
@@ -333,99 +311,109 @@ class DefaultMinter implements Minter {
     }
 
     /**
-     * Records an ID this minter is about to return, so it's never minted again.
+     * Gets the NOID at the supplied position: the position written in base 35, using our characters as its digits.
      *
-     * @param aID An ID to be used
-     * @return The ID to be used
+     * @param aIndex A position, from zero to one less than {@link #MAX_NOID_COUNT}
+     * @return The NOID at that position
      */
-    private String remember(final String aID) {
-        myExistingIDs.add(aID);
-        return aID;
+    private static String getNoid(final int aIndex) {
+        final char[] noid = new char[NOID_LENGTH];
+
+        int remainder = aIndex;
+
+        for (int position = NOID_LENGTH - 1; position >= 0; position--) {
+            noid[position] = CHARS[remainder % CHARS.length];
+            remainder /= CHARS.length;
+        }
+
+        return new String(noid);
     }
 
     /**
-     * An iterator that returns NOIDs in a pseudo-random order.
+     * Records the NOIDs at the end of the supplied IDs as used. An ID that doesn't end with something that could be
+     * one of our NOIDs is ignored, since this minter could never mint it.
+     *
+     * @param aIDs IDs a manifest already uses
+     */
+    private void addUsedNoids(final Set<String> aIDs) {
+        for (final String id : aIDs) {
+            if (id != null) {
+                final String noid = id.substring(id.lastIndexOf(NOID_SEPARATOR) + 1);
+
+                if (noid.length() == NOID_LENGTH && noid.chars().allMatch(ch -> NOID_CHARS.indexOf(ch) != -1)) {
+                    myUsedNoids.add(noid);
+                }
+            }
+        }
+    }
+
+    /**
+     * Mints an ID from the supplied template and base, using a NOID that hasn't been used yet.
+     *
+     * @param aTemplate An ID template
+     * @param aBase The ID that goes in front of the NOID
+     * @return A new ID
+     * @throws NoSuchElementException If the minter has run out of NOIDs
+     */
+    private String mint(final String aTemplate, final String aBase) {
+        return StringUtils.format(aTemplate, aBase, myIterator.next());
+    }
+
+    /**
+     * An iterator that returns every unused NOID once, in a pseudo-random order, without building them all first. It
+     * steps a linear congruential generator (LCG), whose modulus is the smallest power of two that's at least the
+     * number of NOIDs, and skips the values that are too big to be a NOID's position. With an odd increment and a
+     * multiplier one more than a multiple of four, the LCG reaches every value below its modulus once before it
+     * repeats (the Hull-Dobell theorem), so the iterator gets to every NOID position once. It skips the NOIDs that are
+     * already used, and marks the ones it returns as used. So every NOID it has passed is used, and while any NOID is
+     * unused, the iterator still has one ahead of it.
      */
     private class NoidIterator implements Iterator<String> {
 
         /**
-         * The high end of an integer range used for randomization.
+         * The LCG's increment; any odd one gives a full cycle, and each one gives a different order.
          */
-        private static final int MAX_RANDOM_INT = 20;
+        private final long myIncrement;
 
         /**
-         * The number of NOIDs this iterator has returned.
+         * The LCG's latest value.
          */
-        private int myCount;
+        private long myIndex;
 
         /**
-         * The index position for the next available NOID.
-         */
-        private int myIndex;
-
-        /**
-         * The number of times we've cycled through the array.
-         */
-        private int myIteration;
-
-        /**
-         * The number of NOIDs to skip in each iteration.
-         */
-        private int mySkipCount;
-
-        /**
-         * Where the iterator started cycling through the array.
-         */
-        private final int myStart;
-
-        /**
-         * Creates a new NOID iterator with a randomized start and skip count.
+         * Creates a new NOID iterator with a random increment and starting point.
          */
         @SuppressWarnings({ "java:S2245" })
         NoidIterator() {
             final ThreadLocalRandom randomizer = ThreadLocalRandom.current();
 
-            // The MAX_RANDOM_INT + 1 makes the int range inclusive
-            myStart = randomizer.nextInt(0, MAX_RANDOM_INT + 1);
-            mySkipCount = randomizer.nextInt(1, MAX_RANDOM_INT + 1);
-            myIndex = myStart;
+            myIncrement = randomizer.nextLong(LCG_MODULUS / 2) * 2 + 1;
+            myIndex = randomizer.nextLong(LCG_MODULUS);
 
-            LOGGER.trace(MessageCodes.JPA_106, myManifestID, myStart, mySkipCount);
+            LOGGER.trace(MessageCodes.JPA_106, myManifestID, myIndex, myIncrement);
         }
 
         @Override
         public boolean hasNext() {
-            return myCount < MAX_NOID_COUNT;
+            return myUsedNoids.size() < MAX_NOID_COUNT;
         }
 
         @Override
-        @SuppressWarnings(PMD.AVOID_DEEPLY_NESTED_IF_STMTS)
         public String next() {
-            final String noid;
+            if (hasNext()) {
+                // One full LCG cycle is always enough to find an unused NOID; the limit just rules out an endless loop
+                for (long step = 0; step < LCG_MODULUS; step++) {
+                    myIndex = (LCG_MULTIPLIER * myIndex + myIncrement) & LCG_MASK;
 
-            if (!hasNext()) {
-                throw new NoSuchElementException(new IndexOutOfBoundsException(myIndex));
-            }
+                    final String noid = myIndex < MAX_NOID_COUNT ? getNoid((int) myIndex) : null;
 
-            noid = NOIDS.get(myIndex);
-
-            // Check to see if we've retrieved all the possible NOIDs and increment if not
-            if (++myCount < MAX_NOID_COUNT) {
-                myIndex += mySkipCount;
-
-                // When at the end of an iteration cycle, reset the index to a new start
-                if (myIndex >= MAX_NOID_COUNT) {
-                    myIndex = ++myIteration + myStart;
-
-                    // Loop around to get the remaining ones from the start of the array
-                    if (myIndex >= mySkipCount + myStart) {
-                        mySkipCount = 1;
-                        myIndex = 0;
+                    if (noid != null && myUsedNoids.add(noid)) {
+                        return noid;
                     }
                 }
             }
 
-            return noid;
+            throw new NoSuchElementException();
         }
 
     }
