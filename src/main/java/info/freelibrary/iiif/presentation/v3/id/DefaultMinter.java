@@ -16,7 +16,6 @@ import info.freelibrary.util.LoggerFactory;
 import info.freelibrary.util.Stopwatch;
 import info.freelibrary.util.StringUtils;
 import info.freelibrary.util.warnings.PMD;
-import org.paukov.combinatorics3.Generator;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -26,7 +25,6 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.stream.Collectors;
 
 /**
  * Mints intra-manifest IDs using predictable ID templates.
@@ -42,7 +40,7 @@ class DefaultMinter implements Minter {
     /**
      * All the alpha-numeric characters we use in creating NOIDs; lower case L is not used because it looks like "1".
      */
-    private static final Character[] CHARS = { 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'm', 'n', 'o',
+    private static final char[] CHARS = { 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'm', 'n', 'o',
         'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0' };
 
     /** The default minter's logger. */
@@ -50,6 +48,9 @@ class DefaultMinter implements Minter {
 
     /** The maximum number of NOIDs, given the size of our character array. */
     private static final int MAX_NOID_COUNT = 1_500_625;
+
+    /** The number of characters in a NOID. */
+    private static final int NOID_LENGTH = 4;
 
     /** The list of NOIDs. */
     private static final List<String> NOIDS; // Static array is initialized just once
@@ -66,11 +67,25 @@ class DefaultMinter implements Minter {
     // The static initialization of the NOID list.
     static {
         final Stopwatch stopwatch = new Stopwatch().start();
-        final List<String> noids = new ArrayList<>();
+        final List<String> noids = new ArrayList<>(MAX_NOID_COUNT);
+        int total = 1;
 
-        // Create a list of NOIDs for the manuscript to use in constructing IDs
-        Generator.<Character>permutation(CHARS).withRepetitions(4).stream()
-                .forEach(charList -> noids.add(charList.stream().map(String::valueOf).collect(Collectors.joining())));
+        for (int position = 0; position < NOID_LENGTH; position++) {
+            total *= CHARS.length;
+        }
+
+        // Create every NOID: each index, written in base CHARS.length, picks one character per position
+        for (int index = 0; index < total; index++) {
+            final char[] noid = new char[NOID_LENGTH];
+            int remainder = index;
+
+            for (int position = NOID_LENGTH - 1; position >= 0; position--) {
+                noid[position] = CHARS[remainder % CHARS.length];
+                remainder /= CHARS.length;
+            }
+
+            noids.add(new String(noid));
+        }
 
         // Shuffle them so they appear to be random
         Collections.shuffle(noids);

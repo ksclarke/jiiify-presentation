@@ -1,3 +1,5 @@
+import info.freelibrary.util.warnings.JDK;
+
 /**
  * A Java library for creating and reading IIIF Presentation API 3 resources.
  *
@@ -5,6 +7,7 @@
  * {@link info.freelibrary.iiif.presentation.v3.utils.json.IIIFJsonb} is the entry point for reading and writing JSON.
  * </p>
  */
+@SuppressWarnings(JDK.MODULE)
 module info.freelibrary.iiif.presentation.v3 {
 
     // Their types appear in this library's public API, so code that uses this module gets them too
@@ -13,7 +16,6 @@ module info.freelibrary.iiif.presentation.v3 {
     requires transitive org.jsoup;
 
     // These have no module name of their own; their names come from their jar file names
-    requires combinatoricslib3;
     requires media.fragments.uri;
 
     // media-fragments-uri's spatial fragments extend java.awt.geom.Rectangle2D
