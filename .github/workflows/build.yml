@@ -19,8 +19,6 @@ jobs:
       run:
         shell: bash
     strategy:
-      # Temporarily off, so one failing platform doesn't cancel the others while we compare them
-      fail-fast: false
       matrix:
         include:
           - os: ubuntu-latest
@@ -81,25 +79,6 @@ jobs:
           key: ${{ runner.os }}-sonar
           restore-keys: ${{ runner.os }}-sonar
 
-      # Temporary diagnostic: runs DefaultMinter's earlier NOID loop with the default JIT and with C2 instead of the Graal
-      # JIT, to see where it builds too few NOIDs. Remove this step and .github/scripts/NoidInit.java once that's settled
-      - name: Check NOID generation under each JIT
-        continue-on-error: true
-        working-directory: .github/scripts
-        run: |
-          java -version
-          javac -d "$RUNNER_TEMP/noid" NoidInit.java
-          for opts in "" "-XX:-UseJVMCICompiler"; do
-            echo "== java ${opts:-(default JIT)}: expecting 1500625"
-            short=0
-            for run in $(seq 1 20); do
-              count=$(java $opts -cp "$RUNNER_TEMP/noid" NoidInit | tr -d '\r')
-              echo "run $run: $count"
-              if [ "$count" != "1500625" ]; then short=$((short + 1)); fi
-            done
-            echo "== java ${opts:-(default JIT)}: $short of 20 runs were wrong"
-          done
-
       - name: Build with Maven as a native build
         if: ${{ github.base_ref == 'develop' }}
         env:
@@ -115,62 +94,3 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: |
           mvn -B -ntp -Pjava${{ matrix.java }} verify javadoc:javadoc
-
-  # Temporary diagnostic: runs DefaultMinter's earlier NOID loop on a newer GraalVM, on an Intel Mac and on Linux ARM,
-  # to see which of them build too few NOIDs. Remove this job and .github/scripts/NoidInit.java once that's settled
-  noid-diagnostic:
-    name: NOID diagnostic (${{ matrix.label }})
-    runs-on: ${{ matrix.os }}
-    defaults:
-      run:
-        shell: bash
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - label: "macOS arm64, GraalVM 25.0.4"
-            os: "macos-latest"
-            java-version: "25"
-            version: ""
-          - label: "macOS arm64, latest GraalVM 25 innovation release"
-            os: "macos-latest"
-            java-version: ""
-            version: "25i-latest"
-          - label: "macOS x64, GraalVM 25.0.4"
-            os: "macos-26-intel"
-            java-version: "25"
-            version: ""
-          - label: "Linux arm64, GraalVM 25.0.4"
-            os: "ubuntu-24.04-arm"
-            java-version: "25"
-            version: ""
-
-    steps:
-      - name: Check out code
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-
-      # A newer release than the build job's, because v1.3.6 can't install innovation releases
-      - name: Install GraalVM
-        uses: graalvm/setup-graalvm@aa9f8f0403ea5923f3136e7d965d41f98c28ac37 # v1.6.11
-        with:
-          java-version: ${{ matrix.java-version }}
-          version: ${{ matrix.version }}
-          distribution: 'graalvm'
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Check NOID generation under each JIT
-        working-directory: .github/scripts
-        run: |
-          uname -sm
-          java -version
-          javac -d "$RUNNER_TEMP/noid" NoidInit.java
-          for opts in "" "-XX:-UseJVMCICompiler"; do
-            echo "== java ${opts:-(default JIT)}: expecting 1500625"
-            short=0
-            for run in $(seq 1 50); do
-              count=$(java $opts -cp "$RUNNER_TEMP/noid" NoidInit | tr -d '\r')
-              echo "run $run: $count"
-              if [ "$count" != "1500625" ]; then short=$((short + 1)); fi
-            done
-            echo "== java ${opts:-(default JIT)}: $short of 50 runs were wrong"
-          done
