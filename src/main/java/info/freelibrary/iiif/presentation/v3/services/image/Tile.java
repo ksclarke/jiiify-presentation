@@ -14,9 +14,9 @@ public class Tile {
     private int myHeight;
 
     /**
-     * My scale factors.
+     * My scale factors; a tile made with the no-argument constructor has none until they're set.
      */
-    private int[] myScaleFactors;
+    private int[] myScaleFactors = new int[0];
 
     /**
      * My tile width.

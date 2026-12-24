@@ -8,7 +8,6 @@ import static org.junit.Assert.assertTrue;
 import info.freelibrary.iiif.presentation.v3.Service;
 import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
 import info.freelibrary.util.StringUtils;
-import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
@@ -177,26 +176,6 @@ public class KioskCookieService1Test {
         final AuthTokenService1 tokenService = new AuthTokenService1(myID);
 
         assertEquals(1, cookieService.setServices(tokenService).getServices().size());
-    }
-
-    /**
-     * Test method for {@link KioskCookieService1#setType(String)}.
-     */
-    @Test
-    public final void testSetTypeString() {
-        try {
-            new KioskCookieService1(myID).setType(AbstractCookieService.TYPE);
-        } catch (final IllegalArgumentException details) {
-            Assert.fail(details.getMessage());
-        }
-    }
-
-    /**
-     * Test method for {@link KioskCookieService1#setType(String)}.
-     */
-    @Test(expected = IllegalArgumentException.class)
-    public final void testSetTypeStringInvalid() {
-        new KioskCookieService1(myID).setType(AuthTokenService1.class.getSimpleName());
     }
 
     /**

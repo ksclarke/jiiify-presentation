@@ -3,10 +3,14 @@ package info.freelibrary.iiif.presentation.v3.utils.json;
 
 import static info.freelibrary.iiif.presentation.v3.utils.TestUtils.assertOptEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+
+import java.util.List;
 
 import org.junit.Test;
 
+import info.freelibrary.iiif.presentation.v3.services.AuthTokenService1;
 import info.freelibrary.iiif.presentation.v3.services.ClickthroughCookieService1;
 import info.freelibrary.iiif.presentation.v3.services.ExternalCookieService1;
 import info.freelibrary.iiif.presentation.v3.services.GeoJsonService;
@@ -17,11 +21,26 @@ import info.freelibrary.iiif.presentation.v3.services.LoginCookieService1;
 import info.freelibrary.iiif.presentation.v3.services.OtherService2;
 import info.freelibrary.iiif.presentation.v3.services.OtherService3;
 import info.freelibrary.iiif.presentation.v3.services.PhysicalDimsService;
+import info.freelibrary.iiif.presentation.v3.services.image.Format;
+import info.freelibrary.iiif.presentation.v3.services.image.ImageAPI;
+import info.freelibrary.iiif.presentation.v3.services.image.Quality;
+
+import io.avaje.jsonb.Jsonb;
 
 /**
  * Tests reading services with avaje.
  */
 public class ServiceFromJsonTest {
+
+    /** An Image API 2 service whose profile lists extra formats and qualities, and a feature that isn't modeled. */
+    private static final String IMAGE_2_PROFILE_OBJECT = """
+        {
+            "@context": "http://iiif.io/api/image/2/context.json",
+            "@id": "https://example.org/image-service/abcd1234",
+            "profile": [ "http://iiif.io/api/image/2/level2.json",
+                { "formats": [ "png" ], "qualities": [ "gray" ], "supports": [ "mirroring" ] } ]
+        }
+        """;
 
     /**
      * Tests deserializing a {@code ClickthroughCookieService1}.
@@ -163,8 +182,8 @@ public class ServiceFromJsonTest {
             }
             """);
 
-        assertEquals("Login", service.getConfirmLabel());
-        assertEquals("Example Institution requires that you log in with your account.", service.getDescription());
+        assertOptEquals("Login", service.getConfirmLabel());
+        assertOptEquals("Example Institution requires that you log in with your account.", service.getDescription());
         assertOptEquals("Authentication Failed", service.getFailureHeader());
         assertOptEquals("<a href=\"http://example.org/policy\">Access Policy</a>", service.getFailureDescription());
         assertOptEquals("https://authentication.example.org/login", service.getID());
@@ -629,5 +648,63 @@ public class ServiceFromJsonTest {
                 "physicalScale": 0.0025
             }
             """);
+    }
+
+    /**
+     * Tests that deserializing an {@code ExternalCookieService1} keeps its ID, which is optional.
+     */
+    @Test
+    public void testDeserializeAuthExternalWithID() {
+        final ExternalCookieService1 service = IIIFJsonb.standard().type(ExternalCookieService1.class).fromJson("""
+            {
+                "@context": "http://iiif.io/api/auth/1/context.json",
+                "@id": "https://example.org/external",
+                "profile": "http://iiif.io/api/auth/1/external"
+            }
+            """);
+
+        assertOptEquals("https://example.org/external", service.getID());
+    }
+
+    /**
+     * Tests that deserializing an {@code AuthTokenService1} keeps its nested services.
+     */
+    @Test
+    public void testDeserializeAuthTokenNestedServices() {
+        final AuthTokenService1 service = IIIFJsonb.standard().type(AuthTokenService1.class).fromJson("""
+            {
+                "@id": "https://example.org/token",
+                "profile": "http://iiif.io/api/auth/1/token",
+                "service": [ { "@id": "https://example.org/nested", "@type": "Nested" } ]
+            }
+            """);
+
+        assertEquals(1, service.getServices().size());
+    }
+
+    /**
+     * Tests that deserializing an {@code ImageService2} reads the extra formats and qualities in its profile object.
+     */
+    @Test
+    public void testDeserializeImageService2ProfileObject() {
+        final ImageService2 service = IIIFJsonb.standard().type(ImageService2.class).fromJson(IMAGE_2_PROFILE_OBJECT);
+
+        assertEquals(List.of(Format.PNG), service.getExtraFormats());
+        assertEquals(List.of(Quality.GRAY), service.getExtraQualities());
+    }
+
+    /**
+     * Tests that an {@code ImageService2}'s extra formats and qualities are written back in its profile object, not
+     * as the version 3 fields.
+     */
+    @Test
+    public void testRoundTripImageService2ProfileObject() {
+        final Jsonb jsonb = IIIFJsonb.standard();
+        final String json = jsonb.type(ImageService2.class)
+                .toJson(jsonb.type(ImageService2.class).fromJson(IMAGE_2_PROFILE_OBJECT));
+
+        assertTrue(json, json.contains("\"profile\":[\"http://iiif.io/api/image/2/level2.json\","
+                + "{\"formats\":[\"png\"],\"qualities\":[\"gray\"]}]"));
+        assertFalse(json, json.contains(ImageAPI.EXTRA_FORMATS));
     }
 }

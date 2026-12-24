@@ -60,7 +60,7 @@ final class OtherServiceReader {
             }
 
             if (AuthTokenService1.Profile.fromLabel(profile.get()).isPresent()) {
-                return new AuthTokenService1(requireID(id));
+                return withServices(aNode, new AuthTokenService1(requireID(id)));
             }
 
             if (PhysicalDimsService.Profile.fromLabel(profile.get()).isPresent()) {
@@ -124,6 +124,8 @@ final class OtherServiceReader {
             case EXTERNAL:
                 final ExternalCookieService1 external = new ExternalCookieService1();
 
+                // An external cookie service's ID is optional
+                aID.ifPresent(external::setID);
                 applyFailure(aNode, external::setFailureHeader, external::setFailureDescription);
 
                 return external;

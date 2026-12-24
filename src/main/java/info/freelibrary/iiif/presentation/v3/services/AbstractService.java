@@ -4,6 +4,7 @@ package info.freelibrary.iiif.presentation.v3.services;
 import static java.util.stream.Collectors.toCollection;
 
 import info.freelibrary.iiif.presentation.v3.Service;
+import info.freelibrary.iiif.presentation.v3.id.InvalidIdentifierException;
 import info.freelibrary.iiif.presentation.v3.id.UriUtils;
 import info.freelibrary.iiif.presentation.v3.utils.json.IIIFJsonb;
 import info.freelibrary.util.warnings.JDK;
@@ -43,23 +44,27 @@ abstract class AbstractService<T extends AbstractService<T>> {
     /**
      * Creates a new service from the supplied ID and type.
      *
-     * @param aID A service ID
+     * @param aID A service ID, or {@code null} for a service that doesn't have one
      * @param aType A service type
+     * @throws InvalidIdentifierException If the ID isn't a valid URI
      */
     protected AbstractService(final String aID, final String aType) {
         // In theory, both should be required (according to the spec), but there are exceptions in practice:
         // e.g., ExternalCookieService1 (has an optional ID) and GeoJsonService (has an optional type).
         myType = aType;
-        myID = aID;
 
+        if (aID != null) {
+            myID = UriUtils.checkID(aID, false);
+        }
     }
 
     /**
      * Creates a new service from the supplied profile, ID, and type.
      *
-     * @param aID A service ID
+     * @param aID A service ID, or {@code null} for a service that doesn't have one
      * @param aType A service type
      * @param aProfile A service profile
+     * @throws InvalidIdentifierException If the ID isn't a valid URI
      */
     protected AbstractService(final String aID, final String aType, final Service.Profile aProfile) {
         this(aID, aType);
@@ -110,7 +115,8 @@ abstract class AbstractService<T extends AbstractService<T>> {
      * Sets the service ID.
      *
      * @param aID A service ID
-     * @return This serviceaID
+     * @return This service
+     * @throws InvalidIdentifierException If the ID isn't a valid URI
      */
     @SuppressWarnings({ JDK.UNCHECKED })
     public T setID(final String aID) {
@@ -121,19 +127,17 @@ abstract class AbstractService<T extends AbstractService<T>> {
     /**
      * Sets services related to this service.
      *
-     * @param aServiceList A list of services
+     * @param aServiceList A list of services, which replaces any the service already has; an empty list removes them
      * @return This service
+     * @throws NullPointerException If the list is null
      */
     @SuppressWarnings({ JDK.UNCHECKED })
     public T setServices(final List<Service> aServiceList) {
-        if (!aServiceList.isEmpty()) {
-            final List<Service> services = getServices();
+        // Copied first, in case the supplied list is the one getServices() returned
+        final List<Service> services = new ArrayList<>(Objects.requireNonNull(aServiceList));
 
-            Objects.requireNonNull(aServiceList);
-
-            services.clear();
-            services.addAll(aServiceList);
-        }
+        getServices().clear();
+        getServices().addAll(services);
 
         return (T) this;
     }
@@ -149,13 +153,13 @@ abstract class AbstractService<T extends AbstractService<T>> {
     }
 
     /**
-     * Sets the service type.
+     * Sets the service type. Only services whose type isn't fixed by their class make this public.
      *
      * @param aType A service type
      * @return This service
      */
     @SuppressWarnings({ JDK.UNCHECKED })
-    public T setType(final String aType) {
+    protected T setType(final String aType) {
         myType = aType;
         return (T) this;
     }

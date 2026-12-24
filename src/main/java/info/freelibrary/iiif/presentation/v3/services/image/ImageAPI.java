@@ -15,6 +15,12 @@ public final class ImageAPI {
     /** The image API's extra qualities. */
     public static final String EXTRA_QUALITIES = "extraQualities";
 
+    /** The extra formats in an Image API 2 profile object, which version 3 calls extra formats. */
+    public static final String FORMATS = "formats";
+
+    /** The extra qualities in an Image API 2 profile object, which version 3 calls extra qualities. */
+    public static final String QUALITIES = "qualities";
+
     /** The image API's protocol. */
     public static final String PROTOCOL = "protocol";
 

@@ -75,4 +75,15 @@ abstract class AbstractOtherService<T extends AbstractOtherService<T>> extends A
         super.copyTo(aService);
         aService.myFormat = myFormat;
     }
+
+    /**
+     * Sets the service type.
+     *
+     * @param aType A service type
+     * @return This service
+     */
+    @Override
+    public T setType(final String aType) {
+        return super.setType(aType);
+    }
 }

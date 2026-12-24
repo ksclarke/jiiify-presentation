@@ -1,11 +1,6 @@
 
 package info.freelibrary.iiif.presentation.v3.services;
 
-import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
-import info.freelibrary.util.Logger;
-import info.freelibrary.util.LoggerFactory;
-
-import java.net.URI;
 import java.util.Optional;
 
 /**
@@ -16,9 +11,6 @@ public final class ImageService3 extends AbstractImageService<ImageService3> imp
 
     /** The default profile level for the image info service. */
     private static final ImageService3.Profile DEFAULT_LEVEL = ImageService3.Profile.LEVEL_TWO;
-
-    /** The logger for this service. */
-    private static final Logger LOGGER = LoggerFactory.getLogger(ImageService3.class, MessageCodes.BUNDLE);
 
     /**
      * Creates a new IIIF Image API 3 service.
@@ -58,17 +50,6 @@ public final class ImageService3 extends AbstractImageService<ImageService3> imp
     @Override
     public ImageService3 copy() {
         return new ImageService3(this);
-    }
-
-    @Override
-    public ImageService3 setType(final String aType) {
-        final String serviceType = ImageService3.class.getSimpleName();
-
-        if (!serviceType.equals(aType)) {
-            throw new IllegalArgumentException(LOGGER.getMessage(MessageCodes.JPA_125, aType, serviceType));
-        }
-
-        return this;
     }
 
     /**
@@ -112,13 +93,7 @@ public final class ImageService3 extends AbstractImageService<ImageService3> imp
          * @return An image service profile
          */
         public static Optional<ImageService3.Profile> fromLabel(final String aLabel) {
-            for (final ImageService3.Profile profile : ImageService3.Profile.values()) {
-                if (profile.label().equalsIgnoreCase(aLabel)) {
-                    return Optional.of(profile);
-                }
-            }
-
-            return Optional.empty();
+            return Profiles.fromLabel(ImageService3.Profile.class, aLabel);
         }
 
         @Override
@@ -129,11 +104,6 @@ public final class ImageService3 extends AbstractImageService<ImageService3> imp
         @Override
         public String toString() {
             return myLabel;
-        }
-
-        @Override
-        public URI uri() {
-            return URI.create(myLabel);
         }
     }
 

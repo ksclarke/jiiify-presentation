@@ -3,6 +3,8 @@ package info.freelibrary.iiif.presentation.v3.services;
 
 import info.freelibrary.util.warnings.JDK;
 
+import java.util.Optional;
+
 /**
  * A user mediated type of cookie service.
  */
@@ -36,28 +38,28 @@ abstract class AbstractUserMediatedService<T extends AbstractUserMediatedService
     /**
      * Gets the service confirmation label.
      *
-     * @return The service confirmation label
+     * @return The service confirmation label, or an empty optional if it hasn't been set
      */
-    public String getConfirmLabel() {
-        return myConfirmLabel;
+    public Optional<String> getConfirmLabel() {
+        return Optional.ofNullable(myConfirmLabel);
     }
 
     /**
      * Gets the description for the service.
      *
-     * @return The description for the service
+     * @return The description for the service, or an empty optional if it hasn't been set
      */
-    public String getDescription() {
-        return myDescription;
+    public Optional<String> getDescription() {
+        return Optional.ofNullable(myDescription);
     }
 
     /**
      * Gets the description header for the service.
      *
-     * @return The description header for the service
+     * @return The description header for the service, or an empty optional if it hasn't been set
      */
-    public String getHeader() {
-        return myHeader;
+    public Optional<String> getHeader() {
+        return Optional.ofNullable(myHeader);
     }
 
     /**

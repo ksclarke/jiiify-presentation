@@ -4,7 +4,6 @@ package info.freelibrary.iiif.presentation.v3.services;
 import static info.freelibrary.iiif.presentation.v3.utils.TestUtils.assertOptEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
 
 import info.freelibrary.iiif.presentation.v3.Service;
 import info.freelibrary.iiif.presentation.v3.utils.TestUtils;
@@ -146,26 +145,6 @@ public class ExternalCookieService1Test {
         final ExternalCookieService1 cookieService = new ExternalCookieService1();
 
         assertEquals(1, cookieService.setServices(tokenService).getServices().size());
-    }
-
-    /**
-     * Tests {@link ExternalCookieService1#setType(String) setType}.
-     */
-    @Test
-    public final void testSetTypeString() {
-        try {
-            new ExternalCookieService1().setType(AbstractCookieService.TYPE);
-        } catch (final IllegalArgumentException details) {
-            fail(details.getMessage());
-        }
-    }
-
-    /**
-     * Tests {@link ExternalCookieService1#setType(String) setType}.
-     */
-    @Test(expected = IllegalArgumentException.class)
-    public final void testSetTypeStringBad() {
-        new ExternalCookieService1().setType(UUID.randomUUID().toString());
     }
 
     /**

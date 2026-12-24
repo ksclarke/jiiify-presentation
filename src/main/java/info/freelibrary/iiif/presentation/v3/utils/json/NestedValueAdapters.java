@@ -48,8 +48,8 @@ final class NestedValueAdapters {
                         (writer, motivation) -> writer.value(motivation.label())))
                 .add(SupplementaryAnnotations.class,
                         tree(RangeAdapter::readSupplementary, RangeAdapter::writeSupplementary))
-                .add(Size.class, tree(ServiceAdapter::readSize, ServiceWriter::writeSize))
-                .add(Tile.class, tree(ServiceAdapter::readTile, ServiceWriter::writeTile))
+                .add(Size.class, tree(ImageServiceReader::readSize, ServiceWriter::writeSize))
+                .add(Tile.class, tree(ImageServiceReader::readTile, ServiceWriter::writeTile))
                 .add(Geometry.class, tree(GeoJsonCodec::readGeometry, GeoJsonCodec::writeGeometry))
                 .add(Properties.class, tree(GeoJsonCodec::readProperties, GeoJsonCodec::writeProperties))
                 .add(Property.class, tree(NestedValueAdapters::readProperty, NestedValueAdapters::writeProperty))

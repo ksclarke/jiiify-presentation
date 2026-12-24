@@ -48,4 +48,15 @@ public final class GeoJsonService extends AbstractService<GeoJsonService> implem
     public String getContext() {
         return CONTEXT;
     }
+
+    /**
+     * Sets the service type.
+     *
+     * @param aType A service type
+     * @return This service
+     */
+    @Override
+    public GeoJsonService setType(final String aType) {
+        return super.setType(aType);
+    }
 }

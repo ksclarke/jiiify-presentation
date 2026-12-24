@@ -3,7 +3,9 @@ package info.freelibrary.iiif.presentation.v3.services;
 
 import static info.freelibrary.iiif.presentation.v3.utils.TestUtils.assertOptEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
+import java.util.OptionalInt;
 import java.util.UUID;
 
 import org.junit.Before;
@@ -24,6 +26,12 @@ public class ImageService3Test {
 
     /** A test profile for level2. */
     private static final Profile LEVEL_2 = Profile.fromLabel("level2").get();
+
+    /** A test image width. */
+    private static final int WIDTH = 6000;
+
+    /** A test image height. */
+    private static final int HEIGHT = 4000;
 
     /** A test ID. */
     private String myID;
@@ -89,5 +97,45 @@ public class ImageService3Test {
         assertOptEquals(LEVEL_0, Profile.fromLabel(LEVEL_0.toString()));
         assertOptEquals(LEVEL_1, Profile.fromLabel(LEVEL_1.toString()));
         assertOptEquals(LEVEL_2, Profile.fromLabel(LEVEL_2.toString()));
+    }
+
+    /**
+     * Tests that a new image service has no width or height.
+     */
+    @Test
+    public final void testNoWidthOrHeight() {
+        final ImageService3 service = new ImageService3(myID);
+
+        assertTrue(service.getWidth().isEmpty());
+        assertTrue(service.getHeight().isEmpty());
+    }
+
+    /**
+     * Tests that setting a width or height of 0 removes it.
+     */
+    @Test
+    public final void testZeroRemovesWidthAndHeight() {
+        final ImageService3 service = new ImageService3(myID).setWidth(WIDTH).setHeight(HEIGHT);
+
+        assertEquals(OptionalInt.of(WIDTH), service.getWidth());
+        assertEquals(OptionalInt.of(HEIGHT), service.getHeight());
+        assertTrue(service.setWidth(0).setHeight(0).getWidth().isEmpty());
+        assertTrue(service.getHeight().isEmpty());
+    }
+
+    /**
+     * Tests that a negative width is rejected.
+     */
+    @Test(expected = IllegalArgumentException.class)
+    public final void testNegativeWidth() {
+        new ImageService3(myID).setWidth(-1);
+    }
+
+    /**
+     * Tests that a negative height is rejected.
+     */
+    @Test(expected = IllegalArgumentException.class)
+    public final void testNegativeHeight() {
+        new ImageService3(myID).setHeight(-1);
     }
 }

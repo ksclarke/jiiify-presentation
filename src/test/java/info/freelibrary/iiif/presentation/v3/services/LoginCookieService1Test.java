@@ -42,7 +42,7 @@ public class LoginCookieService1Test {
         final LoginCookieService1 service = new LoginCookieService1(myID, myLabel);
         final String confirmLabel = UUID.randomUUID().toString();
 
-        assertEquals(confirmLabel, service.setConfirmLabel(confirmLabel).getConfirmLabel());
+        assertOptEquals(confirmLabel, service.setConfirmLabel(confirmLabel).getConfirmLabel());
     }
 
     /**
@@ -53,7 +53,7 @@ public class LoginCookieService1Test {
         final LoginCookieService1 service = new LoginCookieService1(myID, myLabel);
         final String description = UUID.randomUUID().toString();
 
-        assertEquals(description, service.setDescription(description).getDescription());
+        assertOptEquals(description, service.setDescription(description).getDescription());
     }
 
     /**
@@ -86,7 +86,7 @@ public class LoginCookieService1Test {
         final LoginCookieService1 service = new LoginCookieService1(myID, myLabel);
         final String header = UUID.randomUUID().toString();
 
-        assertEquals(header, service.setHeader(header).getHeader());
+        assertOptEquals(header, service.setHeader(header).getHeader());
     }
 
     /**
@@ -165,11 +165,14 @@ public class LoginCookieService1Test {
     }
 
     /**
-     * Test method for {@link LoginCookieService1#setType(String)}.
+     * Tests that a new service has no header, description or confirmation label.
      */
-    @Test(expected = IllegalArgumentException.class)
-    public final void testSetTypeStringInvalid() {
-        new LoginCookieService1(myID, myLabel).setType(LoginCookieService1.class.getSimpleName());
-    }
+    @Test
+    public final void testNoUserMediatedText() {
+        final LoginCookieService1 service = new LoginCookieService1(myID, myLabel);
 
+        assertTrue(service.getHeader().isEmpty());
+        assertTrue(service.getDescription().isEmpty());
+        assertTrue(service.getConfirmLabel().isEmpty());
+    }
 }

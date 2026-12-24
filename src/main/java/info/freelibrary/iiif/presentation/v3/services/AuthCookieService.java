@@ -1,7 +1,6 @@
 
 package info.freelibrary.iiif.presentation.v3.services;
 
-import java.net.URI;
 import java.util.Optional;
 
 import info.freelibrary.iiif.presentation.v3.Service;
@@ -102,29 +101,13 @@ public sealed interface AuthCookieService extends Service
         }
 
         /**
-         * Gets the service profile as a URI.
-         *
-         * @return The service profile as a URI
-         */
-        @Override
-        public URI uri() {
-            return URI.create(myLabel);
-        }
-
-        /**
          * Creates a cookie service profile from the profile value's label.
          *
          * @param aLabel A profile value's label
          * @return An optional cookie service profile, if found; else, an empty optional
          */
         public static Optional<AuthCookieService.Profile> fromLabel(final String aLabel) {
-            for (final AuthCookieService.Profile profile : AuthCookieService.Profile.values()) {
-                if (profile.label().equalsIgnoreCase(aLabel)) {
-                    return Optional.of(profile);
-                }
-            }
-
-            return Optional.empty();
+            return Profiles.fromLabel(AuthCookieService.Profile.class, aLabel);
         }
     }
 }

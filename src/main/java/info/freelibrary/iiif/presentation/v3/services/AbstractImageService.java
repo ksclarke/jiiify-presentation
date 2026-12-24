@@ -4,20 +4,29 @@ package info.freelibrary.iiif.presentation.v3.services;
 import static java.util.stream.Collectors.toCollection;
 
 import info.freelibrary.iiif.presentation.v3.services.image.Format;
+import info.freelibrary.iiif.presentation.v3.services.image.ImageAPI;
 import info.freelibrary.iiif.presentation.v3.services.image.Quality;
 import info.freelibrary.iiif.presentation.v3.services.image.Size;
 import info.freelibrary.iiif.presentation.v3.services.image.Tile;
+import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
+import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
+import info.freelibrary.util.Logger;
+import info.freelibrary.util.LoggerFactory;
 import info.freelibrary.util.warnings.JDK;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 
 /**
  * Abstract base class for image services.
  */
 abstract class AbstractImageService<T extends AbstractImageService<T>> extends AbstractService<T> {
+
+    /** The logger for image services. */
+    private static final Logger LOGGER = LoggerFactory.getLogger(AbstractImageService.class, MessageCodes.BUNDLE);
 
     /** The image service's formats. */
     private List<Format> myFormats;
@@ -85,12 +94,12 @@ abstract class AbstractImageService<T extends AbstractImageService<T>> extends A
     }
 
     /**
-     * Gets the image service's height.
+     * Gets the image service's height, if it has one.
      *
-     * @return The image service's height
+     * @return The image service's height, or an empty optional if it hasn't been set
      */
-    public int getHeight() {
-        return myHeight;
+    public OptionalInt getHeight() {
+        return myHeight == 0 ? OptionalInt.empty() : OptionalInt.of(myHeight);
     }
 
     /**
@@ -99,7 +108,7 @@ abstract class AbstractImageService<T extends AbstractImageService<T>> extends A
      * @return The service's optional protocol if it's been set; else, an empty optional
      */
     public Optional<String> getProtocol() {
-        return myProtocolIsSet ? Optional.of("http://iiif.io/api/image") : Optional.empty();
+        return myProtocolIsSet ? Optional.of(ImageAPI.DEFAULT_PROTOCOL) : Optional.empty();
     }
 
     /**
@@ -129,12 +138,12 @@ abstract class AbstractImageService<T extends AbstractImageService<T>> extends A
     }
 
     /**
-     * Gets the service image's width.
+     * Gets the service image's width, if it has one.
      *
-     * @return The service images's width
+     * @return The service image's width, or an empty optional if it hasn't been set
      */
-    public int getWidth() {
-        return myWidth;
+    public OptionalInt getWidth() {
+        return myWidth == 0 ? OptionalInt.empty() : OptionalInt.of(myWidth);
     }
 
     /**
@@ -182,14 +191,15 @@ abstract class AbstractImageService<T extends AbstractImageService<T>> extends A
     }
 
     /**
-     * Sets the image service's height.
+     * Sets the image service's height. A height of 0 removes it.
      *
      * @param aHeight A height
      * @return This image service
+     * @throws IllegalArgumentException If the height is negative
      */
     @SuppressWarnings({ JDK.UNCHECKED })
     public T setHeight(final int aHeight) {
-        myHeight = aHeight;
+        myHeight = checkDimension(JsonKeys.HEIGHT, aHeight);
         return (T) this;
     }
 
@@ -250,15 +260,32 @@ abstract class AbstractImageService<T extends AbstractImageService<T>> extends A
     }
 
     /**
-     * Sets the service image's width.
+     * Sets the service image's width. A width of 0 removes it.
      *
      * @param aWidth A width
      * @return This image service
+     * @throws IllegalArgumentException If the width is negative
      */
     @SuppressWarnings({ JDK.UNCHECKED })
     public T setWidth(final int aWidth) {
-        myWidth = aWidth;
+        myWidth = checkDimension(JsonKeys.WIDTH, aWidth);
         return (T) this;
+    }
+
+    /**
+     * Checks that a width or height isn't negative.
+     *
+     * @param aName The dimension's name
+     * @param aValue The dimension's value
+     * @return The dimension's value
+     * @throws IllegalArgumentException If the value is negative
+     */
+    private static int checkDimension(final String aName, final int aValue) {
+        if (aValue < 0) {
+            throw new IllegalArgumentException(LOGGER.getMessage(MessageCodes.JPA_207, aName, aValue));
+        }
+
+        return aValue;
     }
 
     /**

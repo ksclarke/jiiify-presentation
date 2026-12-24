@@ -6,7 +6,6 @@ import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
 import info.freelibrary.util.Logger;
 import info.freelibrary.util.LoggerFactory;
 
-import java.net.URI;
 import java.util.Optional;
 
 /**
@@ -41,22 +40,6 @@ public final class AuthTokenService1 extends AbstractService<AuthTokenService1> 
         return new AuthTokenService1(this);
     }
 
-    @Override
-    public Optional<String> getType() {
-        return Optional.of(AuthTokenService1.class.getSimpleName());
-    }
-
-    @Override
-    public AuthTokenService1 setType(final String aType) {
-        final String type = AuthTokenService1.class.getSimpleName();
-
-        if (!type.equals(aType)) {
-            throw new IllegalArgumentException(LOGGER.getMessage(MessageCodes.JPA_125, aType, type));
-        }
-
-        return super.setType(type);
-    }
-
     /**
      * The {@link AuthTokenService1} profile.
      */
@@ -84,13 +67,7 @@ public final class AuthTokenService1 extends AbstractService<AuthTokenService1> 
          * @return An optional auth token service profile, if found; else, an empty optional
          */
         public static Optional<AuthTokenService1.Profile> fromLabel(final String aLabel) {
-            for (final AuthTokenService1.Profile profile : AuthTokenService1.Profile.values()) {
-                if (profile.label().equals(aLabel)) {
-                    return Optional.of(profile);
-                }
-            }
-
-            return Optional.empty();
+            return Profiles.fromLabel(AuthTokenService1.Profile.class, aLabel);
         }
 
         @Override
@@ -101,11 +78,6 @@ public final class AuthTokenService1 extends AbstractService<AuthTokenService1> 
         @Override
         public String toString() {
             return myLabel;
-        }
-
-        @Override
-        public URI uri() {
-            return URI.create(myLabel);
         }
     }
 }

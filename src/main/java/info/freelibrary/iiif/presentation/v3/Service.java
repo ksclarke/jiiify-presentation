@@ -73,14 +73,6 @@ public sealed interface Service
     Service setServices(Service... aServiceArray);
 
     /**
-     * Sets the service type.
-     *
-     * @param aType A service type
-     * @return The service
-     */
-    Service setType(String aType);
-
-    /**
      * Copies this service.
      *
      * @return A copy of this service
@@ -114,7 +106,9 @@ public sealed interface Service
          *
          * @return The URI form of the profile
          */
-        URI uri();
+        default URI uri() {
+            return URI.create(label());
+        }
 
         /**
          * Gets the service profile from the supplied profile label.

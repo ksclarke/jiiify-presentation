@@ -1,11 +1,6 @@
 
 package info.freelibrary.iiif.presentation.v3.services;
 
-import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
-import info.freelibrary.util.Logger;
-import info.freelibrary.util.LoggerFactory;
-
-import java.net.URI;
 import java.util.Optional;
 
 /**
@@ -16,9 +11,6 @@ public final class ImageService2 extends AbstractImageService<ImageService2> imp
 
     /** The default profile level for the image info service. */
     private static final ImageService2.Profile DEFAULT_LEVEL = ImageService2.Profile.LEVEL_TWO;
-
-    /** Logger for this service. */
-    private static final Logger LOGGER = LoggerFactory.getLogger(ImageService2.class, MessageCodes.BUNDLE);
 
     /**
      * Creates a new IIIF Image API 2 service with a default level of two.
@@ -60,17 +52,6 @@ public final class ImageService2 extends AbstractImageService<ImageService2> imp
         return new ImageService2(this);
     }
 
-    @Override
-    public ImageService2 setType(final String aType) {
-        final String serviceType = ImageService2.class.getSimpleName();
-
-        if (!serviceType.equals(aType)) {
-            throw new IllegalArgumentException(LOGGER.getMessage(MessageCodes.JPA_125, aType, serviceType));
-        }
-
-        return this;
-    }
-
     /**
      * The profiles (API compliance levels) supported by an {@link ImageService2}.
      */
@@ -107,11 +88,6 @@ public final class ImageService2 extends AbstractImageService<ImageService2> imp
             return myLabel;
         }
 
-        @Override
-        public URI uri() {
-            return URI.create(myLabel);
-        }
-
         /**
          * Creates an image service profile from the supplied label.
          *
@@ -119,13 +95,7 @@ public final class ImageService2 extends AbstractImageService<ImageService2> imp
          * @return An image service profile
          */
         public static Optional<ImageService2.Profile> fromLabel(final String aLabel) {
-            for (final ImageService2.Profile profile : ImageService2.Profile.values()) {
-                if (profile.label().equalsIgnoreCase(aLabel)) {
-                    return Optional.of(profile);
-                }
-            }
-
-            return Optional.empty();
+            return Profiles.fromLabel(ImageService2.Profile.class, aLabel);
         }
     }
 

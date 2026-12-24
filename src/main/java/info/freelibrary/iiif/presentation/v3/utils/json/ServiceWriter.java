@@ -68,22 +68,22 @@ final class ServiceWriter {
             writeOptional(aWriter, JsonKeys.TYPE, aService.getType());
         }
 
-        writeOptional(aWriter, JsonKeys.PROFILE, aService.getProfile().map(Service.Profile::label));
-        writeStrings(aWriter, ImageAPI.EXTRA_FORMATS, aService.getExtraFormats().stream().map(Format::label).toList());
-        writeStrings(aWriter, ImageAPI.EXTRA_QUALITIES, aService.getExtraQualities().stream().map(Quality::label)
-                .toList());
+        final List<String> formats = aService.getExtraFormats().stream().map(Format::label).toList();
+        final List<String> qualities = aService.getExtraQualities().stream().map(Quality::label).toList();
+        final Optional<String> profile = aService.getProfile().map(Service.Profile::label);
+
+        if (aService instanceof ImageService2 && !(formats.isEmpty() && qualities.isEmpty())) {
+            writeVersion2Profile(aWriter, profile, formats, qualities);
+        } else {
+            writeOptional(aWriter, JsonKeys.PROFILE, profile);
+            writeStrings(aWriter, ImageAPI.EXTRA_FORMATS, formats);
+            writeStrings(aWriter, ImageAPI.EXTRA_QUALITIES, qualities);
+        }
         writeOptional(aWriter, ImageAPI.PROTOCOL, aService.getProtocol());
         writeTiles(aWriter, aService.getTiles());
 
-        if (aService.getHeight() != 0) {
-            aWriter.name(JsonKeys.HEIGHT);
-            aWriter.value(aService.getHeight());
-        }
-
-        if (aService.getWidth() != 0) {
-            aWriter.name(JsonKeys.WIDTH);
-            aWriter.value(aService.getWidth());
-        }
+        aService.getHeight().ifPresent(height -> writeInt(aWriter, JsonKeys.HEIGHT, height));
+        aService.getWidth().ifPresent(width -> writeInt(aWriter, JsonKeys.WIDTH, width));
 
         writeSizes(aWriter, aService.getSizes());
         writeServices(aWriter, aService.getServices());
@@ -121,6 +121,18 @@ final class ServiceWriter {
     }
 
     /**
+     * Writes an integer field.
+     *
+     * @param aWriter The JSON writer
+     * @param aName The field name
+     * @param aValue The value
+     */
+    private static void writeInt(final JsonWriter aWriter, final String aName, final int aValue) {
+        aWriter.name(aName);
+        aWriter.value(aValue);
+    }
+
+    /**
      * Writes a non-empty list of strings as a JSON array.
      *
      * @param aWriter The JSON writer
@@ -134,6 +146,27 @@ final class ServiceWriter {
             aValues.forEach(aWriter::value);
             aWriter.endArray();
         }
+    }
+
+    /**
+     * Writes the profile of an Image API 2 service that has extra formats or qualities. Version 2 has no top-level
+     * fields for them, so they go in an object after the profile's label, in the profile array.
+     *
+     * @param aWriter The JSON writer
+     * @param aProfile The profile's label, if there is one
+     * @param aFormats The extra formats' labels
+     * @param aQualities The extra qualities' labels
+     */
+    private static void writeVersion2Profile(final JsonWriter aWriter, final Optional<String> aProfile,
+            final List<String> aFormats, final List<String> aQualities) {
+        aWriter.name(JsonKeys.PROFILE);
+        aWriter.beginArray();
+        aProfile.ifPresent(aWriter::value);
+        aWriter.beginObject();
+        writeStrings(aWriter, ImageAPI.FORMATS, aFormats);
+        writeStrings(aWriter, ImageAPI.QUALITIES, aQualities);
+        aWriter.endObject();
+        aWriter.endArray();
     }
 
     /**

@@ -93,7 +93,6 @@
     <entry key="JPA-122">{} is not a valid profile for {}</entry>
     <entry key="JPA-123">{} missing the required profile</entry>
     <entry key="JPA-124">{} missing the required label</entry>
-    <entry key="JPA-125">{} is not a valid type for {}</entry>
     <entry key="JPA-126">{} is not a valid context for {}</entry>
     <entry key="JPA-127">ID URI '{}' does not start with 'https://'</entry>
     <entry key="JPA-128">Canvas IDs are not allowed to have URI fragments: {}</entry>
@@ -153,4 +152,5 @@
     <entry key="JPA-206">
         Unable to generate the media fragment's spatial component: x, y, width and height must be non-negative
     </entry>
+    <entry key="JPA-207">An image service's {} can't be negative ({} was given)</entry>
 </properties>

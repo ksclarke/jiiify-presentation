@@ -1,9 +1,6 @@
 
 package info.freelibrary.iiif.presentation.v3.services;
 
-import info.freelibrary.iiif.presentation.v3.utils.MessageCodes;
-import info.freelibrary.util.Logger;
-import info.freelibrary.util.LoggerFactory;
 import info.freelibrary.util.warnings.JDK;
 
 import java.util.Optional;
@@ -18,9 +15,6 @@ abstract class AbstractCookieService<T extends AbstractCookieService<T>> extends
 
     /** The auth cookie service type. */
     static final String TYPE = "AuthCookieService1";
-
-    /** The abstract cookie service logger. */
-    private static final Logger LOGGER = LoggerFactory.getLogger(AbstractCookieService.class, MessageCodes.BUNDLE);
 
     /** The service's failure description. */
     private String myFailureDescription;
@@ -96,22 +90,6 @@ abstract class AbstractCookieService<T extends AbstractCookieService<T>> extends
     public T setFailureHeader(final String aFailureHeader) {
         myFailureHeader = aFailureHeader;
         return (T) this;
-    }
-
-    /**
-     * Can be used to set service type; if an incorrect type is set it will return an IllegalArgumentException.
-     *
-     * @param aType A type of service
-     * @return This service
-     * @throws IllegalArgumentException If an incorrect type for the service class is set
-     */
-    @Override
-    public T setType(final String aType) {
-        if (!TYPE.equals(aType)) {
-            throw new IllegalArgumentException(LOGGER.getMessage(MessageCodes.JPA_125, aType, TYPE));
-        }
-
-        return super.setType(TYPE);
     }
 
     /**

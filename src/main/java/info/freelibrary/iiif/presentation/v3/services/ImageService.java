@@ -3,6 +3,7 @@ package info.freelibrary.iiif.presentation.v3.services;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 
 import info.freelibrary.iiif.presentation.v3.Service;
 import info.freelibrary.iiif.presentation.v3.services.image.Format;
@@ -30,11 +31,11 @@ public sealed interface ImageService extends Service permits ImageService2, Imag
     List<Quality> getExtraQualities();
 
     /**
-     * Gets the image service's height.
+     * Gets the image service's height, if it has one.
      *
-     * @return The height for the image service
+     * @return The height for the image service, or an empty optional if it hasn't been set
      */
-    int getHeight();
+    OptionalInt getHeight();
 
     /**
      * Gets the protocol for an Image API service.
@@ -58,11 +59,11 @@ public sealed interface ImageService extends Service permits ImageService2, Imag
     List<Tile> getTiles();
 
     /**
-     * Gets the image service's width.
+     * Gets the image service's width, if it has one.
      *
-     * @return The width for the image service
+     * @return The width for the image service, or an empty optional if it hasn't been set
      */
-    int getWidth();
+    OptionalInt getWidth();
 
     /**
      * Sets the image service's extra formats.
@@ -97,12 +98,13 @@ public sealed interface ImageService extends Service permits ImageService2, Imag
     ImageService setExtraQualities(Quality... aQualityArray);
 
     /**
-     * Sets the image service's height.
+     * Sets the image service's height. A height of 0 removes it.
      *
-     * @param aWidth A height of an image service image
+     * @param aHeight A height of an image service image
      * @return The image service
+     * @throws IllegalArgumentException If the height is negative
      */
-    ImageService setHeight(int aWidth);
+    ImageService setHeight(int aHeight);
 
     /**
      * Sets whether the protocol should be included in the output JSON.
@@ -145,10 +147,11 @@ public sealed interface ImageService extends Service permits ImageService2, Imag
     ImageService setTiles(Tile... aTileArray);
 
     /**
-     * Sets the image service's width.
+     * Sets the image service's width. A width of 0 removes it.
      *
      * @param aWidth A width of an image service image
      * @return The image service
+     * @throws IllegalArgumentException If the width is negative
      */
     ImageService setWidth(int aWidth);
 

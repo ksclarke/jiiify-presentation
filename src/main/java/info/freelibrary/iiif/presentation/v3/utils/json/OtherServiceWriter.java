@@ -94,15 +94,15 @@ final class OtherServiceWriter {
      * Writes the header, description and confirmation label of a user-mediated cookie service, if present.
      *
      * @param aWriter The JSON writer
-     * @param aHeader The header, or {@code null}
-     * @param aDescription The description, or {@code null}
-     * @param aConfirmLabel The confirmation label, or {@code null}
+     * @param aHeader The optional header
+     * @param aDescription The optional description
+     * @param aConfirmLabel The optional confirmation label
      */
-    private static void writeUserMediatedText(final JsonWriter aWriter, final String aHeader,
-            final String aDescription, final String aConfirmLabel) {
-        writeText(aWriter, JsonKeys.HEADER, aHeader);
-        writeText(aWriter, JsonKeys.DESCRIPTION, aDescription);
-        writeText(aWriter, JsonKeys.CONFIRM_LABEL, aConfirmLabel);
+    private static void writeUserMediatedText(final JsonWriter aWriter, final Optional<String> aHeader,
+            final Optional<String> aDescription, final Optional<String> aConfirmLabel) {
+        writeOptional(aWriter, JsonKeys.HEADER, aHeader);
+        writeOptional(aWriter, JsonKeys.DESCRIPTION, aDescription);
+        writeOptional(aWriter, JsonKeys.CONFIRM_LABEL, aConfirmLabel);
     }
 
     /**

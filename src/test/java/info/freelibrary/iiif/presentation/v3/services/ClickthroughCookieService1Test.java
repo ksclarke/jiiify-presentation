@@ -52,7 +52,7 @@ public class ClickthroughCookieService1Test {
         final String confirmLabel = UUID.randomUUID().toString();
 
         service.setConfirmLabel(confirmLabel);
-        assertEquals(confirmLabel, service.getConfirmLabel());
+        assertOptEquals(confirmLabel, service.getConfirmLabel());
     }
 
     /**
@@ -64,7 +64,7 @@ public class ClickthroughCookieService1Test {
         final String description = UUID.randomUUID().toString();
 
         service.setDescription(description);
-        assertEquals(description, service.getDescription());
+        assertOptEquals(description, service.getDescription());
     }
 
     /**
@@ -98,7 +98,7 @@ public class ClickthroughCookieService1Test {
         final String header = UUID.randomUUID().toString();
 
         service.setHeader(header);
-        assertEquals(header, service.getHeader());
+        assertOptEquals(header, service.getHeader());
     }
 
     /**
@@ -142,7 +142,7 @@ public class ClickthroughCookieService1Test {
         final ClickthroughCookieService1 service = new ClickthroughCookieService1(myID, myLabel);
         final String confirmLabel = UUID.randomUUID().toString();
 
-        assertEquals(confirmLabel, service.setConfirmLabel(confirmLabel).getConfirmLabel());
+        assertOptEquals(confirmLabel, service.setConfirmLabel(confirmLabel).getConfirmLabel());
     }
 
     /**
@@ -153,7 +153,7 @@ public class ClickthroughCookieService1Test {
         final ClickthroughCookieService1 service = new ClickthroughCookieService1(myID, myLabel);
         final String description = UUID.randomUUID().toString();
 
-        assertEquals(description, service.setDescription(description).getDescription());
+        assertOptEquals(description, service.setDescription(description).getDescription());
     }
 
     /**
@@ -164,7 +164,7 @@ public class ClickthroughCookieService1Test {
         final ClickthroughCookieService1 service = new ClickthroughCookieService1(myID, myLabel);
         final String header = UUID.randomUUID().toString();
 
-        assertEquals(header, service.setHeader(header).getHeader());
+        assertOptEquals(header, service.setHeader(header).getHeader());
     }
 
     /**
@@ -199,26 +199,6 @@ public class ClickthroughCookieService1Test {
 
         assertTrue(services.add(new AuthTokenService1(myID)));
         assertEquals(1, service.setServices(services).getServices().size());
-    }
-
-    /**
-     * Tests {@link ClickthroughCookieService1#setType(String) setType}.
-     */
-    @Test
-    public final void testSetTypeString() {
-        final ClickthroughCookieService1 service = new ClickthroughCookieService1(myID, myLabel);
-
-        assertOptEquals(AbstractCookieService.TYPE, service.setType(AbstractCookieService.TYPE).getType());
-    }
-
-    /**
-     * Tests {@link ClickthroughCookieService1#setType(String) setType}.
-     */
-    @Test(expected = IllegalArgumentException.class)
-    public final void testSetTypeStringInvalid() {
-        final ClickthroughCookieService1 service = new ClickthroughCookieService1(myID, myLabel);
-
-        service.setType(ClickthroughCookieService1.class.getSimpleName());
     }
 
 }

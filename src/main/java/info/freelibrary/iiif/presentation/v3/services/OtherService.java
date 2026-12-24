@@ -1,7 +1,6 @@
 
 package info.freelibrary.iiif.presentation.v3.services;
 
-import java.net.URI;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -29,6 +28,14 @@ public sealed interface OtherService extends Service permits OtherService2, Othe
      * @return The service
      */
     OtherService setFormat(MediaType aMediaType);
+
+    /**
+     * Sets the service type.
+     *
+     * @param aType A service type
+     * @return The service
+     */
+    OtherService setType(String aType);
 
     /**
      * A new profile for user defined or other unspecified services.
@@ -73,11 +80,6 @@ public sealed interface OtherService extends Service permits OtherService2, Othe
         @Override
         public String toString() {
             return myLabel;
-        }
-
-        @Override
-        public URI uri() {
-            return URI.create(myLabel);
         }
 
         /**

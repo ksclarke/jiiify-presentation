@@ -4,7 +4,6 @@ package info.freelibrary.iiif.presentation.v3.services;
 import info.freelibrary.iiif.presentation.v3.Service;
 import info.freelibrary.util.DoubleUtils;
 
-import java.net.URI;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -166,11 +165,6 @@ public final class PhysicalDimsService extends AbstractService<PhysicalDimsServi
             return myLabel;
         }
 
-        @Override
-        public URI uri() {
-            return URI.create(myLabel);
-        }
-
         /**
          * Creates a physical dims service profile from a label. Returns an empty optional if the supplied label doesn't
          * match a profile label.
@@ -179,13 +173,7 @@ public final class PhysicalDimsService extends AbstractService<PhysicalDimsServi
          * @return A physical dims service profile
          */
         public static Optional<PhysicalDimsService.Profile> fromLabel(final String aLabel) {
-            for (final PhysicalDimsService.Profile profile : PhysicalDimsService.Profile.values()) {
-                if (profile.toString().equals(aLabel)) {
-                    return Optional.of(profile);
-                }
-            }
-
-            return Optional.empty();
+            return Profiles.fromLabel(PhysicalDimsService.Profile.class, aLabel);
         }
     }
 }

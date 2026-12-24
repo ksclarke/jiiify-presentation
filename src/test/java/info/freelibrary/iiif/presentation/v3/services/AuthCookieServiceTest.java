@@ -44,7 +44,7 @@ public class AuthCookieServiceTest {
         final String confirmLabel = "This is a confirmation label";
 
         service.setConfirmLabel(confirmLabel);
-        assertEquals(confirmLabel, service.getConfirmLabel());
+        assertOptEquals(confirmLabel, service.getConfirmLabel());
         assertEquals(confirmLabel, field(service, JsonKeys.CONFIRM_LABEL));
     }
 
@@ -70,7 +70,7 @@ public class AuthCookieServiceTest {
         final String description = "This is a description";
 
         service.setDescription(description);
-        assertEquals(description, service.getDescription());
+        assertOptEquals(description, service.getDescription());
         assertEquals(description, field(service, JsonKeys.DESCRIPTION));
     }
 
@@ -112,7 +112,7 @@ public class AuthCookieServiceTest {
         final String header = "This is a header";
 
         service.setHeader(header);
-        assertEquals(header, service.getHeader());
+        assertOptEquals(header, service.getHeader());
         assertEquals(header, field(service, JsonKeys.HEADER));
     }
 

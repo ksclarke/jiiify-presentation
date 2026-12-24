@@ -1,6 +1,8 @@
 
 package info.freelibrary.iiif.presentation.v3.services;
 
+import java.util.Optional;
+
 /**
  * A user mediated type of cookie service.
  */
@@ -10,23 +12,23 @@ public sealed interface UserMediatedCookieService extends AuthCookieService
     /**
      * Gets the service confirmation label.
      *
-     * @return The service confirmation label
+     * @return The service confirmation label, or an empty optional if it hasn't been set
      */
-    String getConfirmLabel();
+    Optional<String> getConfirmLabel();
 
     /**
      * Gets the description for the service.
      *
-     * @return The description for the service
+     * @return The description for the service, or an empty optional if it hasn't been set
      */
-    String getDescription();
+    Optional<String> getDescription();
 
     /**
      * Gets the description header for the service.
      *
-     * @return The description header for the service
+     * @return The description header for the service, or an empty optional if it hasn't been set
      */
-    String getHeader();
+    Optional<String> getHeader();
 
     /**
      * Gets the service label.
