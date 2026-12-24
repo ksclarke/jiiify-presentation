@@ -6,7 +6,6 @@ import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertThrows;
 
-import java.net.URI;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -32,6 +31,9 @@ public class MinterFactoryTest {
     /** The path of a canvas that's added to a manifest; it ends with something that could be a NOID. */
     private static final String ADDED_CANVAS = "/canvas-add1";
 
+    /** The path of a canvas that's put in a manifest twice. */
+    private static final String DUPLICATE_CANVAS = "/canvas-twice";
+
     /** A manifest label. */
     private static final Label LABEL = new Label("A label");
 
@@ -47,32 +49,11 @@ public class MinterFactoryTest {
     }
 
     /**
-     * Tests the {@link MinterFactory#getMinter(URI)}. This can take up to two seconds to run because the first run
-     * initializes the minter.
+     * Tests that {@link MinterFactory#getMinter(String)} returns the default minter.
      */
     @Test
     public final void testGetMinter() {
-        assertEquals(DefaultMinter.class.getName(), MinterFactory.getMinter(myManifestID).getClass().getName());
-    }
-
-    /**
-     * Tests the {@link MinterFactory#getMinter(URI)} when the minter is set via environmental property.
-     */
-    @Test
-    public final void testGetMinterViaEnvProperty() {
-        MinterFactory.setMinter(EnvAltMinter.class);
-        assertEquals(EnvAltMinter.class.getName(), MinterFactory.getMinter(myManifestID).getClass().getName());
-        assertEquals(EnvAltMinter.class.getName(), MinterFactory.clearMinter());
-    }
-
-    /**
-     * Tests the {@link MinterFactory#getMinter(URI)} when the minter is set via System property.
-     */
-    @Test
-    public final void testGetMinterViaSysProperty() {
-        System.setProperty(MinterFactory.MINTER_NAME_PROPERTY, AltMinter.class.getName());
-        assertEquals(AltMinter.class.getName(), MinterFactory.getMinter(myManifestID).getClass().getName());
-        System.clearProperty(MinterFactory.MINTER_NAME_PROPERTY);
+        assertEquals(DefaultMinter.class, MinterFactory.getMinter(myManifestID).getClass());
     }
 
     /**
@@ -106,15 +87,14 @@ public class MinterFactoryTest {
      */
     @Test
     public final void testGetMinterFailureNotRemembered() {
-        System.setProperty(MinterFactory.MINTER_NAME_PROPERTY, "info.freelibrary.NoSuchMinter");
+        final Manifest manifest = newManifest();
+        final String canvasID = manifest.getID() + DUPLICATE_CANVAS;
 
-        try {
-            assertThrows(MintingException.class, () -> MinterFactory.getMinter(myManifestID));
-        } finally {
-            System.clearProperty(MinterFactory.MINTER_NAME_PROPERTY);
-        }
+        manifest.setCanvases(new Canvas(canvasID), new Canvas(canvasID));
+        assertThrows(MintingException.class, () -> MinterFactory.getMinter(manifest));
 
-        assertEquals(DefaultMinter.class, MinterFactory.getMinter(myManifestID).getClass());
+        manifest.setCanvases(new Canvas(canvasID));
+        assertEquals(DefaultMinter.class, MinterFactory.getMinter(manifest).getClass());
     }
 
     /**
@@ -208,7 +188,7 @@ public class MinterFactoryTest {
     @Test
     public final void testDuplicateCanvasID() {
         final Manifest manifest = newManifest();
-        final String canvasID = manifest.getID() + "/canvas-twice";
+        final String canvasID = manifest.getID() + DUPLICATE_CANVAS;
 
         manifest.setCanvases(new Canvas(canvasID), new Canvas(canvasID));
         assertThrows(MintingException.class, () -> MinterFactory.getMinter(manifest));

@@ -4,7 +4,7 @@ package info.freelibrary.iiif.presentation.v3.id;
 import info.freelibrary.iiif.presentation.v3.CanvasResource;
 
 /**
- * An alternate minter just used for testing the {@link MinterFactory}.
+ * A minter of a user's own, for testing that one can be passed to the constructors that take a minter.
  */
 public final class AltMinter implements Minter {
 

@@ -13,6 +13,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
 
 import org.junit.Rule;
 import org.junit.Test;
@@ -34,11 +35,8 @@ public class ModulePathIT {
     /** The test module's name. */
     private static final String MODULE = "demo";
 
-    /** The minter whose package the test module exports to this library. */
-    private static final String EXPORTED_MINTER = "DemoMinter";
-
-    /** The minter whose package the test module doesn't export. */
-    private static final String HIDDEN_MINTER = "HiddenMinter";
+    /** The test module's own minter, in a package it doesn't export. */
+    private static final String DEMO_MINTER = "DemoMinter";
 
     /** This library's module name. */
     private static final String LIBRARY = "info.freelibrary.iiif.presentation.v3";
@@ -48,8 +46,7 @@ public class ModulePathIT {
             module demo {
                 requires info.freelibrary.iiif.presentation.v3;
 
-                // The library creates minters by reflection, so their package has to be exported to it
-                exports demo.minter to info.freelibrary.iiif.presentation.v3;
+                // Nothing is exported: the module's minter is passed to the library, so the library needn't reach it
             }
             """;
 
@@ -57,9 +54,9 @@ public class ModulePathIT {
     private static final String MAIN = """
             package demo;
 
+            import info.freelibrary.iiif.presentation.v3.Canvas;
             import info.freelibrary.iiif.presentation.v3.Manifest;
             import info.freelibrary.iiif.presentation.v3.id.MinterFactory;
-            import info.freelibrary.iiif.presentation.v3.id.MintingException;
             import info.freelibrary.iiif.presentation.v3.properties.selectors.MediaFragmentSelector;
             import info.freelibrary.iiif.presentation.v3.utils.json.IIIFJsonb;
 
@@ -79,37 +76,26 @@ public class ModulePathIT {
                         System.out.println("message: " + details.getMessage());
                     }
 
-                    MinterFactory.setMinter(demo.minter.DemoMinter.class);
-                    MinterFactory.getMinter("https://example.org/manifest");
-
-                    MinterFactory.setMinter(demo.hidden.HiddenMinter.class);
-
-                    try {
-                        MinterFactory.getMinter("https://example.org/hidden");
-                    } catch (final MintingException details) {
-                        System.out.println("hidden minter: refused");
-                    }
+                    System.out.println("custom canvas: " + new Canvas(new demo.minter.DemoMinter()).getID());
+                    System.out.println("factory canvas: "
+                            + MinterFactory.getMinter("https://example.org/manifest").getCanvasID());
                 }
             }
             """;
 
-    /** A minter template, with placeholders for its package and class name. */
+    /** The test module's minter. */
     private static final String MINTER = """
-            package demo.%1$s;
+            package demo.minter;
 
             import info.freelibrary.iiif.presentation.v3.CanvasResource;
             import info.freelibrary.iiif.presentation.v3.id.Minter;
 
-            public class %2$s implements Minter {
-                public %2$s(final String aManifestID) {
-                    System.out.println("%1$s minter: created");
-                }
-
+            public class DemoMinter implements Minter {
                 @Override public String getAnnotationID() { return "a"; }
                 @Override public String getAnnotationBodyID(final String aID) { return "b"; }
                 @Override public <C extends CanvasResource<C>> String getAnnotationPageID(
                         final CanvasResource<C> aCanvas) { return "p"; }
-                @Override public String getCanvasID() { return "c"; }
+                @Override public String getCanvasID() { return "https://example.org/manifest/canvas-demo"; }
                 @Override public String getManifestID() { return "m"; }
                 @Override public String getRangeID() { return "r"; }
                 @Override public boolean hasNext() { return true; }
@@ -123,7 +109,8 @@ public class ModulePathIT {
     public TemporaryFolder myTempDir = new TemporaryFolder();
 
     /**
-     * Tests reading a manifest, using a media fragment, getting a message, and using minters from another module.
+     * Tests reading a manifest, using a media fragment, getting a message, and minting IDs with the test module's own
+     * minter and with one from the library's factory.
      *
      * @throws IOException If the test module can't be written or its output can't be read
      * @throws InterruptedException If the test is interrupted while waiting for the test module
@@ -142,9 +129,9 @@ public class ModulePathIT {
         assertTrue(output, output.contains("manifest: Demo manifest"));
         assertTrue(output, output.contains("fragment: 3"));
         assertTrue(output, output.contains("message: Error while parsing media fragment 'xywh=bad'"));
-        assertTrue(output, output.contains("minter minter: created"));
-        assertTrue(output, output.contains("hidden minter: refused"));
-        assertTrue(output, !output.contains("hidden minter: created"));
+        assertTrue(output, output.contains("custom canvas: https://example.org/manifest/canvas-demo"));
+        assertTrue(output, Pattern.compile("factory canvas: https://example.org/manifest/canvas-[0-9a-z]{4}\\R")
+                .matcher(output).find());
     }
 
     /**
@@ -162,8 +149,7 @@ public class ModulePathIT {
 
         files.add(Files.writeString(sources.resolve("module-info.java"), MODULE_INFO).toString());
         files.add(write(sources, MODULE, "Main", MAIN));
-        files.add(write(sources, "demo/minter", EXPORTED_MINTER, MINTER.formatted("minter", EXPORTED_MINTER)));
-        files.add(write(sources, "demo/hidden", HIDDEN_MINTER, MINTER.formatted("hidden", HIDDEN_MINTER)));
+        files.add(write(sources, "demo/minter", DEMO_MINTER, MINTER));
 
         // javac runs in its own process: this test is part of the library's module, which doesn't read java.compiler
         final List<String> command = new ArrayList<>(

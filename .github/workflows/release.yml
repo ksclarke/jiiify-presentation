@@ -51,4 +51,4 @@ jobs:
           MAVEN_GPG_KEY: ${{ secrets.BUILD_KEY }}
         run: |
           mvn -V -B -ntp deploy -Prelease -Drevision="${{ env.RELEASE_VERSION }}" \
-            -DlogLevel="DEBUG" -DtestLogLevel="DEBUG"
+          -DlogLevel="INFO" -DtestLogLevel="ERROR"
