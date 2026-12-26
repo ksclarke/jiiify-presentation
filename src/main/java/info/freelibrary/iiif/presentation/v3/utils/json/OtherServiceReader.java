@@ -1,13 +1,11 @@
 package info.freelibrary.iiif.presentation.v3.utils.json;
 
 import info.freelibrary.iiif.presentation.v3.Service;
+import info.freelibrary.iiif.presentation.v3.properties.I18n;
+import info.freelibrary.iiif.presentation.v3.properties.Label;
 import info.freelibrary.iiif.presentation.v3.services.AuthCookieService;
 import info.freelibrary.iiif.presentation.v3.services.AuthTokenService1;
-import info.freelibrary.iiif.presentation.v3.services.ClickthroughCookieService1;
-import info.freelibrary.iiif.presentation.v3.services.ExternalCookieService1;
 import info.freelibrary.iiif.presentation.v3.services.GeoJsonService;
-import info.freelibrary.iiif.presentation.v3.services.KioskCookieService1;
-import info.freelibrary.iiif.presentation.v3.services.LoginCookieService1;
 import info.freelibrary.iiif.presentation.v3.services.OtherService;
 import info.freelibrary.iiif.presentation.v3.services.OtherService2;
 import info.freelibrary.iiif.presentation.v3.services.OtherService3;
@@ -15,7 +13,9 @@ import info.freelibrary.iiif.presentation.v3.services.PhysicalDimsService;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import info.freelibrary.util.StringUtils;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Consumer;
 
 /**
@@ -23,6 +23,22 @@ import java.util.function.Consumer;
  * public constructors and setters only.
  */
 final class OtherServiceReader {
+
+    /** The properties of an auth token service. */
+    private static final Set<String> TOKEN = Set.of(JsonKeys.ID, JsonKeys.V2_ID, JsonKeys.TYPE, JsonKeys.V2_TYPE,
+            JsonKeys.PROFILE, JsonKeys.SERVICE);
+
+    /** The properties of a physical dimensions service. */
+    private static final Set<String> PHYSICAL_DIMS = Set.of(JsonKeys.CONTEXT, JsonKeys.ID, JsonKeys.V2_ID,
+            JsonKeys.PROFILE, JsonKeys.SERVICE, JsonKeys.PHYSICAL_SCALE, JsonKeys.PHYSICAL_UNITS);
+
+    /** The properties of a GeoJSON service. */
+    private static final Set<String> GEO_JSON = Set.of(JsonKeys.CONTEXT, JsonKeys.ID, JsonKeys.V2_ID,
+            JsonKeys.TYPE, JsonKeys.SERVICE);
+
+    /** The properties of any other service. */
+    private static final Set<String> OTHER = Set.of(JsonKeys.ID, JsonKeys.V2_ID, JsonKeys.TYPE, JsonKeys.V2_TYPE,
+            JsonKeys.PROFILE, JsonKeys.SERVICE, JsonKeys.FORMAT, JsonKeys.LABEL);
 
     /** The message for a service that is missing its ID. */
     private static final String ID_REQUIRED = "A service requires an ID";
@@ -56,15 +72,15 @@ final class OtherServiceReader {
             final Optional<AuthCookieService.Profile> cookie = AuthCookieService.Profile.fromLabel(profile.get());
 
             if (cookie.isPresent()) {
-                return withServices(aNode, readCookieService(aNode, cookie.get(), id));
+                return CookieServiceReader.read(aNode, cookie.get(), id);
             }
 
             if (AuthTokenService1.Profile.fromLabel(profile.get()).isPresent()) {
-                return withServices(aNode, new AuthTokenService1(requireID(id)));
+                return finish(aNode, new AuthTokenService1(requireID(id)), TOKEN);
             }
 
             if (PhysicalDimsService.Profile.fromLabel(profile.get()).isPresent()) {
-                return withServices(aNode, readPhysicalDims(aNode, id));
+                return finish(aNode, readPhysicalDims(aNode, id), PHYSICAL_DIMS);
             }
         }
 
@@ -73,97 +89,26 @@ final class OtherServiceReader {
 
             setIfPresent(aNode, JsonKeys.TYPE, service::setType);
 
-            return withServices(aNode, service);
+            return finish(aNode, service, GEO_JSON);
         }
 
-        return withServices(aNode, readOtherService(aNode, requireID(id), profile));
+        return finish(aNode, readOtherService(aNode, requireID(id), profile), OTHER);
     }
 
     /**
-     * Reads any nested services into a service that has been built.
+     * Finishes a service that has been built: warns about the properties it doesn't support, which are dropped, and
+     * reads its nested services.
      *
      * @param aNode A service tree
      * @param aService The service
+     * @param aSupported The properties the service supports
      * @return The same service, with its nested services
      */
-    private static Service withServices(final JsonTree aNode, final Service aService) {
+    static Service finish(final JsonTree aNode, final Service aService, final Set<String> aSupported) {
+        UnsupportedProperties.check(aNode, aService.getClass(), aSupported);
         ServiceAdapter.applyServices(aNode, aService);
 
         return aService;
-    }
-
-    /**
-     * Builds an auth cookie service for the login, clickthrough, external or kiosk pattern.
-     *
-     * @param aNode A service tree
-     * @param aProfile The cookie profile
-     * @param aID The service ID, if any
-     * @return The cookie service
-     * @throws IllegalArgumentException If a required field is missing
-     */
-    private static Service readCookieService(final JsonTree aNode, final AuthCookieService.Profile aProfile,
-            final Optional<String> aID) {
-        switch (aProfile) {
-            case LOGIN:
-                final LoginCookieService1 login = new LoginCookieService1(requireID(aID), requireText(aNode,
-                        JsonKeys.LABEL));
-
-                applyUserMediated(aNode, login::setConfirmLabel, login::setHeader, login::setDescription);
-                applyFailure(aNode, login::setFailureHeader, login::setFailureDescription);
-
-                return login;
-            case CLICKTHROUGH:
-                final ClickthroughCookieService1 clickthrough = new ClickthroughCookieService1(requireID(aID),
-                        requireText(aNode, JsonKeys.LABEL));
-
-                applyUserMediated(aNode, clickthrough::setConfirmLabel, clickthrough::setHeader,
-                        clickthrough::setDescription);
-                applyFailure(aNode, clickthrough::setFailureHeader, clickthrough::setFailureDescription);
-
-                return clickthrough;
-            case EXTERNAL:
-                final ExternalCookieService1 external = new ExternalCookieService1();
-
-                // An external cookie service's ID is optional
-                aID.ifPresent(external::setID);
-                applyFailure(aNode, external::setFailureHeader, external::setFailureDescription);
-
-                return external;
-            default:
-                final KioskCookieService1 kiosk = new KioskCookieService1(requireID(aID));
-
-                applyFailure(aNode, kiosk::setFailureHeader, kiosk::setFailureDescription);
-
-                return kiosk;
-        }
-    }
-
-    /**
-     * Applies the confirmation label, header and description of a user-mediated cookie service.
-     *
-     * @param aNode A service tree
-     * @param aConfirmLabel The confirmation label setter
-     * @param aHeader The header setter
-     * @param aDescription The description setter
-     */
-    private static void applyUserMediated(final JsonTree aNode, final Consumer<String> aConfirmLabel,
-            final Consumer<String> aHeader, final Consumer<String> aDescription) {
-        setIfPresent(aNode, JsonKeys.CONFIRM_LABEL, aConfirmLabel);
-        setIfPresent(aNode, JsonKeys.HEADER, aHeader);
-        setIfPresent(aNode, JsonKeys.DESCRIPTION, aDescription);
-    }
-
-    /**
-     * Applies the failure header and description of a cookie service.
-     *
-     * @param aNode A service tree
-     * @param aFailureHeader The failure header setter
-     * @param aFailureDescription The failure description setter
-     */
-    private static void applyFailure(final JsonTree aNode, final Consumer<String> aFailureHeader,
-            final Consumer<String> aFailureDescription) {
-        setIfPresent(aNode, JsonKeys.FAILURE_HEADER, aFailureHeader);
-        setIfPresent(aNode, JsonKeys.FAILURE_DESCRIPTION, aFailureDescription);
     }
 
     /**
@@ -219,7 +164,34 @@ final class OtherServiceReader {
             service.setFormat(MediaTypeAdapter.parse(format));
         }
 
+        applyLabel(aNode, service);
+
         return service;
+    }
+
+    /**
+     * Applies the label of another service: a plain string in version 2 and a language map in version 3. A label of
+     * the other kind is warned about and dropped.
+     *
+     * @param aNode A service tree
+     * @param aService The other service
+     */
+    private static void applyLabel(final JsonTree aNode, final OtherService aService) {
+        final JsonTree label = aNode.get(JsonKeys.LABEL);
+
+        if (label == null) {
+            return;
+        }
+
+        final List<I18n> i18ns = label.isObject() ? I18nCodec.fromTree(label) : List.of();
+
+        if (aService instanceof final OtherService2 v2 && label.isTextual()) {
+            v2.setLabel(label.asText());
+        } else if (aService instanceof final OtherService3 v3 && !i18ns.isEmpty()) {
+            v3.setLabel(new Label(i18ns));
+        } else {
+            UnsupportedProperties.value(aService.getClass(), JsonKeys.LABEL, label.toString());
+        }
     }
 
     /**
@@ -261,7 +233,7 @@ final class OtherServiceReader {
      * @return The ID
      * @throws IllegalArgumentException If there is no ID
      */
-    private static String requireID(final Optional<String> aID) {
+    static String requireID(final Optional<String> aID) {
         return aID.orElseThrow(() -> new IllegalArgumentException(ID_REQUIRED));
     }
 
@@ -273,7 +245,7 @@ final class OtherServiceReader {
      * @return The trimmed text of the field
      * @throws IllegalArgumentException If the field is missing or blank
      */
-    private static String requireText(final JsonTree aNode, final String aKey) {
+    static String requireText(final JsonTree aNode, final String aKey) {
         final String value = text(aNode, aKey);
 
         if (value == null) {
@@ -290,7 +262,7 @@ final class OtherServiceReader {
      * @param aKey The field name
      * @param aSetter The setter to pass the text to
      */
-    private static void setIfPresent(final JsonTree aNode, final String aKey, final Consumer<String> aSetter) {
+    static void setIfPresent(final JsonTree aNode, final String aKey, final Consumer<String> aSetter) {
         final String value = text(aNode, aKey);
 
         if (value != null) {
@@ -305,7 +277,7 @@ final class OtherServiceReader {
      * @param aKey The field name
      * @return The trimmed text, or {@code null}
      */
-    private static String text(final JsonTree aNode, final String aKey) {
+    static String text(final JsonTree aNode, final String aKey) {
         final JsonTree value = aNode.get(aKey);
 
         return value == null ? null : StringUtils.trimToNull(value.asText(null));

@@ -1,7 +1,12 @@
 
 package info.freelibrary.iiif.presentation.v3.services;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
+
+import info.freelibrary.iiif.presentation.v3.services.image.Format;
 
 /**
  * A service that will return information about a particular image via <a href="https://iiif.io/api/image/3/">IIIF Image
@@ -11,6 +16,9 @@ public final class ImageService3 extends AbstractImageService<ImageService3> imp
 
     /** The default profile level for the image info service. */
     private static final ImageService3.Profile DEFAULT_LEVEL = ImageService3.Profile.LEVEL_TWO;
+
+    /** The formats the service prefers, most preferred first. */
+    private List<Format> myPreferredFormats;
 
     /**
      * Creates a new IIIF Image API 3 service.
@@ -40,6 +48,10 @@ public final class ImageService3 extends AbstractImageService<ImageService3> imp
         super(aService.getID().orElseThrow(), ImageService3.class.getSimpleName(),
                 (ImageService.Profile) aService.getProfile().orElseThrow());
         aService.copyTo(this);
+
+        if (aService.myPreferredFormats != null) {
+            myPreferredFormats = new ArrayList<>(aService.myPreferredFormats); // Formats are immutable
+        }
     }
 
     /**
@@ -50,6 +62,40 @@ public final class ImageService3 extends AbstractImageService<ImageService3> imp
     @Override
     public ImageService3 copy() {
         return new ImageService3(this);
+    }
+
+    /**
+     * Gets the formats the service prefers, most preferred first. Only Image API 3 has preferred formats.
+     *
+     * @return The service's preferred formats
+     */
+    public List<Format> getPreferredFormats() {
+        if (myPreferredFormats == null) {
+            myPreferredFormats = new ArrayList<>();
+        }
+
+        return myPreferredFormats;
+    }
+
+    /**
+     * Sets the formats the service prefers, most preferred first, replacing any it already has.
+     *
+     * @param aFormatList A list of preferred formats
+     * @return This service
+     */
+    public ImageService3 setPreferredFormats(final List<Format> aFormatList) {
+        myPreferredFormats = new ArrayList<>(aFormatList);
+        return this;
+    }
+
+    /**
+     * Sets the formats the service prefers, most preferred first, replacing any it already has.
+     *
+     * @param aFormatArray An array of preferred formats
+     * @return This service
+     */
+    public ImageService3 setPreferredFormats(final Format... aFormatArray) {
+        return setPreferredFormats(Arrays.asList(aFormatArray));
     }
 
     /**

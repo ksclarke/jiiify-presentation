@@ -240,9 +240,11 @@
                     <skipTests>${skipUTs}</skipTests>
                     <!-- Uses 'add-opens' argument for system-lambda functionality in unit tests -->
                     <!--suppress UnresolvedMavenProperty warning for jacoco.agent.arg -->
+                    <!-- Uses 'add-reads' so tests can capture log events with logback, which the module doesn't read -->
                     <argLine><![CDATA[ ${jacoco.agent.arg}
                         --add-opens java.base/java.util=ALL-UNNAMED
                         --add-opens=java.base/java.lang=ALL-UNNAMED
+                        --add-reads info.freelibrary.iiif.presentation.v3=ch.qos.logback.classic,ch.qos.logback.core
                         --enable-native-access=ALL-UNNAMED
                     ]]></argLine>
                     <forkCount>1</forkCount>

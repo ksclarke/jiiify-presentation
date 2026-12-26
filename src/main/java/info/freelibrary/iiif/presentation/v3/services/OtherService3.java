@@ -1,10 +1,17 @@
 
 package info.freelibrary.iiif.presentation.v3.services;
 
+import java.util.Optional;
+
+import info.freelibrary.iiif.presentation.v3.properties.Label;
+
 /**
  * A generic service class for other service implementations.
  */
 public final class OtherService3 extends AbstractOtherService<OtherService3> implements OtherService {
+
+    /** The service's label, a language map in version 3. */
+    private Label myLabel;
 
     /**
      * Creates a new unspecified service from the supplied ID.
@@ -54,6 +61,10 @@ public final class OtherService3 extends AbstractOtherService<OtherService3> imp
     public OtherService3(final OtherService3 aService) {
         super();
         aService.copyTo(this);
+
+        if (aService.myLabel != null) {
+            myLabel = aService.myLabel.copy();
+        }
     }
 
     /**
@@ -64,5 +75,25 @@ public final class OtherService3 extends AbstractOtherService<OtherService3> imp
     @Override
     public OtherService3 copy() {
         return new OtherService3(this);
+    }
+
+    /**
+     * Gets the service's label, if it has one.
+     *
+     * @return The service's label, a language map in version 3, or an empty optional if it hasn't been set
+     */
+    public Optional<Label> getLabel() {
+        return Optional.ofNullable(myLabel);
+    }
+
+    /**
+     * Sets the service's label.
+     *
+     * @param aLabel A label, or {@code null} to remove it
+     * @return This service
+     */
+    public OtherService3 setLabel(final Label aLabel) {
+        myLabel = aLabel;
+        return this;
     }
 }

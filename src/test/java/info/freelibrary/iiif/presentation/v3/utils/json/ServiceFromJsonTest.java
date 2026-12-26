@@ -7,10 +7,14 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.OptionalLong;
 
 import org.junit.Test;
 
 import info.freelibrary.iiif.presentation.v3.services.AuthTokenService1;
+import info.freelibrary.iiif.presentation.v3.properties.Label;
 import info.freelibrary.iiif.presentation.v3.services.ClickthroughCookieService1;
 import info.freelibrary.iiif.presentation.v3.services.ExternalCookieService1;
 import info.freelibrary.iiif.presentation.v3.services.GeoJsonService;
@@ -21,6 +25,7 @@ import info.freelibrary.iiif.presentation.v3.services.LoginCookieService1;
 import info.freelibrary.iiif.presentation.v3.services.OtherService2;
 import info.freelibrary.iiif.presentation.v3.services.OtherService3;
 import info.freelibrary.iiif.presentation.v3.services.PhysicalDimsService;
+import info.freelibrary.iiif.presentation.v3.services.image.Feature;
 import info.freelibrary.iiif.presentation.v3.services.image.Format;
 import info.freelibrary.iiif.presentation.v3.services.image.ImageAPI;
 import info.freelibrary.iiif.presentation.v3.services.image.Quality;
@@ -32,7 +37,13 @@ import io.avaje.jsonb.Jsonb;
  */
 public class ServiceFromJsonTest {
 
-    /** An Image API 2 service whose profile lists extra formats and qualities, and a feature that isn't modeled. */
+    /** The language tag for English. */
+    private static final String ENGLISH = "en";
+
+    /** A search service's label. */
+    private static final String SEARCH_LABEL = "Search this book";
+
+    /** An Image API 2 service whose profile object lists extra formats, qualities and a supported feature. */
     private static final String IMAGE_2_PROFILE_OBJECT = """
         {
             "@context": "http://iiif.io/api/image/2/context.json",
@@ -704,7 +715,84 @@ public class ServiceFromJsonTest {
                 .toJson(jsonb.type(ImageService2.class).fromJson(IMAGE_2_PROFILE_OBJECT));
 
         assertTrue(json, json.contains("\"profile\":[\"http://iiif.io/api/image/2/level2.json\","
-                + "{\"formats\":[\"png\"],\"qualities\":[\"gray\"]}]"));
+                + "{\"formats\":[\"png\"],\"qualities\":[\"gray\"],\"supports\":[\"mirroring\"]}]"));
         assertFalse(json, json.contains(ImageAPI.EXTRA_FORMATS));
+    }
+
+    /**
+     * Tests that an {@code ImageService3}'s largest sizes, preferred formats and extra features are read and written
+     * back.
+     */
+    @Test
+    public void testRoundTripImageService3NewFields() {
+        final Jsonb jsonb = IIIFJsonb.standard();
+        final ImageService3 service = jsonb.type(ImageService3.class).fromJson("""
+            {
+                "id": "https://example.org/image-service/v3",
+                "type": "ImageService3",
+                "profile": "level1",
+                "preferredFormats": [ "webp", "png" ],
+                "extraFeatures": [ "mirroring", "sizeUpscaling" ],
+                "maxWidth": 2000,
+                "maxHeight": 1500,
+                "maxArea": 3000000
+            }
+            """);
+        final String json = jsonb.type(ImageService3.class).toJson(service);
+
+        assertEquals(List.of(Format.WEBP, Format.PNG), service.getPreferredFormats());
+        assertEquals(List.of(Feature.MIRRORING, Feature.SIZE_UPSCALING), service.getExtraFeatures());
+        assertEquals(OptionalLong.of(3_000_000L), service.getMaxArea());
+        assertTrue(json, json.contains("\"preferredFormats\":[\"webp\",\"png\"]"));
+        assertTrue(json, json.contains("\"extraFeatures\":[\"mirroring\",\"sizeUpscaling\"]"));
+        assertTrue(json, json.contains("\"maxWidth\":2000,\"maxHeight\":1500,\"maxArea\":3000000"));
+    }
+
+    /**
+     * Tests that an {@code ImageService2}'s largest sizes are read from its profile object and written back there.
+     */
+    @Test
+    public void testRoundTripImageService2MaxSizes() {
+        final Jsonb jsonb = IIIFJsonb.standard();
+        final ImageService2 service = jsonb.type(ImageService2.class).fromJson("""
+            {
+                "@id": "https://example.org/image-service/v2",
+                "profile": [ "http://iiif.io/api/image/2/level1.json", { "maxWidth": 1000, "maxArea": 500000 } ]
+            }
+            """);
+        final String json = jsonb.type(ImageService2.class).toJson(service);
+
+        assertEquals(OptionalInt.of(1000), service.getMaxWidth());
+        assertTrue(json, json.contains("{\"maxWidth\":1000,\"maxArea\":500000}"));
+        assertFalse(json, json.contains("\"maxWidth\":1000,\"@"));
+    }
+
+    /**
+     * Tests that a version 2 service's label, a plain string, is read and written back.
+     */
+    @Test
+    public void testRoundTripOtherService2Label() {
+        final String json = """
+            {"@id":"https://example.org/search","@type":"SearchService1",\
+            "profile":"http://iiif.io/api/search/1/search","label":"Search this book"}""";
+        final Jsonb jsonb = IIIFJsonb.standard();
+        final OtherService2 service = jsonb.type(OtherService2.class).fromJson(json);
+
+        assertOptEquals(SEARCH_LABEL, service.getLabel());
+        assertEquals(json, jsonb.type(OtherService2.class).toJson(service));
+    }
+
+    /**
+     * Tests that a version 3 service's label, a language map, is read and written back.
+     */
+    @Test
+    public void testRoundTripOtherService3Label() {
+        final String json = """
+            {"id":"https://example.org/search","type":"SearchService2","label":{"en":["Search this book"]}}""";
+        final Jsonb jsonb = IIIFJsonb.standard();
+        final OtherService3 service = jsonb.type(OtherService3.class).fromJson(json);
+
+        assertEquals(Optional.of(new Label(ENGLISH, SEARCH_LABEL)), service.getLabel());
+        assertEquals(json, jsonb.type(OtherService3.class).toJson(service));
     }
 }

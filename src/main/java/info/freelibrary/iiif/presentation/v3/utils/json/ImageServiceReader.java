@@ -4,6 +4,7 @@ import info.freelibrary.iiif.presentation.v3.Service;
 import info.freelibrary.iiif.presentation.v3.services.ImageService;
 import info.freelibrary.iiif.presentation.v3.services.ImageService2;
 import info.freelibrary.iiif.presentation.v3.services.ImageService3;
+import info.freelibrary.iiif.presentation.v3.services.image.Feature;
 import info.freelibrary.iiif.presentation.v3.services.image.Format;
 import info.freelibrary.iiif.presentation.v3.services.image.ImageAPI;
 import info.freelibrary.iiif.presentation.v3.services.image.Quality;
@@ -12,14 +13,37 @@ import info.freelibrary.iiif.presentation.v3.services.image.Tile;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 
 /**
  * Reads image services from service trees. Other services are read by {@link OtherServiceReader}.
  */
 final class ImageServiceReader {
+
+    /** The properties every image service supports. */
+    private static final Set<String> COMMON = Set.of(JsonKeys.CONTEXT, JsonKeys.PROFILE, ImageAPI.PROTOCOL,
+            JsonKeys.WIDTH, JsonKeys.HEIGHT, ImageAPI.SIZES, ImageAPI.TILES, JsonKeys.SERVICE, ImageAPI.EXTRA_FORMATS,
+            ImageAPI.EXTRA_QUALITIES);
+
+    /** The properties an Image API 2 service supports. */
+    private static final Set<String> VERSION_2 = union(COMMON, JsonKeys.V2_ID, JsonKeys.V2_TYPE);
+
+    /** The properties an Image API 3 service supports; the version 2 keys for the ID and type are accepted too. */
+    private static final Set<String> VERSION_3 = union(COMMON, JsonKeys.ID, JsonKeys.TYPE, JsonKeys.V2_ID,
+            JsonKeys.V2_TYPE,
+            ImageAPI.MAX_WIDTH, ImageAPI.MAX_HEIGHT, ImageAPI.MAX_AREA, ImageAPI.EXTRA_FEATURES,
+            ImageAPI.PREFERRED_FORMATS);
+
+    /** The properties of the object in an Image API 2 profile array. */
+    private static final Set<String> VERSION_2_PROFILE = Set.of(ImageAPI.FORMATS, ImageAPI.QUALITIES,
+            ImageAPI.SUPPORTS, ImageAPI.MAX_WIDTH, ImageAPI.MAX_HEIGHT, ImageAPI.MAX_AREA);
+
+    /** The prefix for the names of an Image API 2 profile object's properties, in warnings. */
+    private static final String PROFILE_PREFIX = JsonKeys.PROFILE + ".";
 
     /**
      * Prevents instantiation of this utility class.
@@ -48,13 +72,59 @@ final class ImageServiceReader {
 
         applyImageFields(aNode, service);
 
-        if (service instanceof ImageService2) {
+        if (service instanceof final ImageService3 v3) {
+            applyMaxSizes(aNode, v3);
+            v3.setExtraFeatures(readLabels(aNode.get(ImageAPI.EXTRA_FEATURES), Feature::fromLabel, v3,
+                    ImageAPI.EXTRA_FEATURES));
+            v3.setPreferredFormats(readLabels(aNode.get(ImageAPI.PREFERRED_FORMATS), Format::fromLabel, v3,
+                    ImageAPI.PREFERRED_FORMATS));
+            UnsupportedProperties.check(aNode, ImageService3.class, VERSION_3);
+        } else {
             applyVersion2Profile(aNode, service);
+            UnsupportedProperties.check(aNode, ImageService2.class, VERSION_2);
         }
 
         ServiceAdapter.applyServices(aNode, service);
 
         return service;
+    }
+
+    /**
+     * Makes a set from another set and some more names.
+     *
+     * @param aSet A set of names
+     * @param aNames More names
+     * @return A set of all the names
+     */
+    private static Set<String> union(final Set<String> aSet, final String... aNames) {
+        final Set<String> names = new HashSet<>(aSet);
+
+        names.addAll(List.of(aNames));
+
+        return Set.copyOf(names);
+    }
+
+    /**
+     * Applies the largest width, height and area an image service returns. Image API 3 has them at the top level of
+     * the service, and Image API 2 in the object in its profile array.
+     *
+     * @param aNode A service tree, or an Image API 2 profile object
+     * @param aService The image service to populate
+     */
+    private static void applyMaxSizes(final JsonTree aNode, final ImageService aService) {
+        final JsonTree area = aNode.get(ImageAPI.MAX_AREA);
+
+        if (aNode.has(ImageAPI.MAX_WIDTH)) {
+            aService.setMaxWidth(aNode.get(ImageAPI.MAX_WIDTH).asInt());
+        }
+
+        if (aNode.has(ImageAPI.MAX_HEIGHT)) {
+            aService.setMaxHeight(aNode.get(ImageAPI.MAX_HEIGHT).asInt());
+        }
+
+        if (area != null && area.isNumber()) {
+            aService.setMaxArea(area.decimalValue().longValue());
+        }
     }
 
     /**
@@ -98,13 +168,15 @@ final class ImageServiceReader {
             aService.setHeight(aNode.get(JsonKeys.HEIGHT).asInt());
         }
 
-        final List<Format> formats = readLabels(aNode.get(ImageAPI.EXTRA_FORMATS), Format::fromLabel);
+        final List<Format> formats = readLabels(aNode.get(ImageAPI.EXTRA_FORMATS), Format::fromLabel, aService,
+                ImageAPI.EXTRA_FORMATS);
 
         if (!formats.isEmpty()) {
             aService.setExtraFormats(formats);
         }
 
-        final List<Quality> qualities = readLabels(aNode.get(ImageAPI.EXTRA_QUALITIES), Quality::fromLabel);
+        final List<Quality> qualities = readLabels(aNode.get(ImageAPI.EXTRA_QUALITIES), Quality::fromLabel,
+                aService, ImageAPI.EXTRA_QUALITIES);
 
         if (!qualities.isEmpty()) {
             aService.setExtraQualities(qualities);
@@ -124,17 +196,24 @@ final class ImageServiceReader {
     }
 
     /**
-     * Applies the extra formats and qualities of an Image API 2 service, which it lists in an object in its profile
-     * array, after the profile's label. Any other fields of that object aren't modeled, so they're not kept.
+     * Applies the object in an Image API 2 service's profile array, after the profile's label: its formats,
+     * qualities, supported features and largest sizes. Its other properties, and any other profile URIs in the array,
+     * aren't modeled, so they're warned about and dropped.
      *
      * @param aNode A service tree
      * @param aService The image service to populate
      */
     private static void applyVersion2Profile(final JsonTree aNode, final ImageService aService) {
-        for (final JsonTree item : arrayItems(aNode.get(JsonKeys.PROFILE))) {
+        final List<JsonTree> items = arrayItems(aNode.get(JsonKeys.PROFILE));
+
+        for (int index = 1; index < items.size(); index++) {
+            final JsonTree item = items.get(index);
+
             if (item.isObject()) {
-                final List<Format> formats = readLabels(item.get(ImageAPI.FORMATS), Format::fromLabel);
-                final List<Quality> qualities = readLabels(item.get(ImageAPI.QUALITIES), Quality::fromLabel);
+                final List<Format> formats = readLabels(item.get(ImageAPI.FORMATS), Format::fromLabel, aService,
+                        PROFILE_PREFIX + ImageAPI.FORMATS);
+                final List<Quality> qualities = readLabels(item.get(ImageAPI.QUALITIES), Quality::fromLabel,
+                        aService, PROFILE_PREFIX + ImageAPI.QUALITIES);
 
                 if (!formats.isEmpty()) {
                     aService.setExtraFormats(formats);
@@ -143,6 +222,13 @@ final class ImageServiceReader {
                 if (!qualities.isEmpty()) {
                     aService.setExtraQualities(qualities);
                 }
+
+                aService.setExtraFeatures(readLabels(item.get(ImageAPI.SUPPORTS), Feature::fromLabel, aService,
+                        PROFILE_PREFIX + ImageAPI.SUPPORTS));
+                applyMaxSizes(item, aService);
+                UnsupportedProperties.check(item, ImageService2.class, VERSION_2_PROFILE, PROFILE_PREFIX);
+            } else {
+                UnsupportedProperties.value(ImageService2.class, JsonKeys.PROFILE, item.asText());
             }
         }
     }
@@ -164,18 +250,27 @@ final class ImageServiceReader {
     }
 
     /**
-     * Reads a list of labelled values, skipping any value that the label lookup doesn't recognize.
+     * Reads a list of labelled values. A value that the label lookup doesn't recognize is warned about and skipped.
      *
      * @param <T> The type of labelled value
      * @param aNode A JSON array of labels, or {@code null}; a value that isn't an array is ignored
      * @param aLookup Finds a value from its label
+     * @param aService The service the values are read for
+     * @param aName The name of the property the values are read from, for warnings
      * @return The recognized values
      */
-    private static <T> List<T> readLabels(final JsonTree aNode, final Function<String, Optional<T>> aLookup) {
+    private static <T> List<T> readLabels(final JsonTree aNode, final Function<String, Optional<T>> aLookup,
+            final ImageService aService, final String aName) {
         final List<T> values = new ArrayList<>();
 
         for (final JsonTree item : arrayItems(aNode)) {
-            aLookup.apply(item.asText()).ifPresent(values::add);
+            final Optional<T> value = aLookup.apply(item.asText());
+
+            if (value.isPresent()) {
+                values.add(value.get());
+            } else {
+                UnsupportedProperties.value(aService.getClass(), aName, item.asText());
+            }
         }
 
         return values;

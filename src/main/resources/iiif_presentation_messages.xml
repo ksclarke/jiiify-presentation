@@ -153,4 +153,6 @@
         Unable to generate the media fragment's spatial component: x, y, width and height must be non-negative
     </entry>
     <entry key="JPA-207">An image service's {} can't be negative ({} was given)</entry>
+    <entry key="JPA-208">Ignoring unsupported property '{}' on {}; later occurrences won't be logged</entry>
+    <entry key="JPA-209">Ignoring unsupported value '{}' of '{}' on {}; later occurrences won't be logged</entry>
 </properties>

@@ -3,6 +3,7 @@ package info.freelibrary.iiif.presentation.v3.services;
 
 import static java.util.stream.Collectors.toCollection;
 
+import info.freelibrary.iiif.presentation.v3.services.image.Feature;
 import info.freelibrary.iiif.presentation.v3.services.image.Format;
 import info.freelibrary.iiif.presentation.v3.services.image.ImageAPI;
 import info.freelibrary.iiif.presentation.v3.services.image.Quality;
@@ -19,6 +20,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.OptionalLong;
 
 /**
  * Abstract base class for image services.
@@ -28,11 +30,23 @@ abstract class AbstractImageService<T extends AbstractImageService<T>> extends A
     /** The logger for image services. */
     private static final Logger LOGGER = LoggerFactory.getLogger(AbstractImageService.class, MessageCodes.BUNDLE);
 
+    /** The image service's extra features. */
+    private List<Feature> myFeatures;
+
     /** The image service's formats. */
     private List<Format> myFormats;
 
     /** My height. */
     private int myHeight;
+
+    /** The largest area the service returns, or 0 if it isn't set. */
+    private long myMaxArea;
+
+    /** The largest height the service returns, or 0 if it isn't set. */
+    private int myMaxHeight;
+
+    /** The largest width the service returns, or 0 if it isn't set. */
+    private int myMaxWidth;
 
     /** Whether this service has a protocol set. */
     private boolean myProtocolIsSet;
@@ -78,6 +92,46 @@ abstract class AbstractImageService<T extends AbstractImageService<T>> extends A
         }
 
         return myFormats;
+    }
+
+    /**
+     * Gets the image service's extra features: those it supports beyond its compliance level.
+     *
+     * @return The service's extra features
+     */
+    public List<Feature> getExtraFeatures() {
+        if (myFeatures == null) {
+            myFeatures = new ArrayList<>();
+        }
+
+        return myFeatures;
+    }
+
+    /**
+     * Gets the largest area, in pixels, that the image service returns, if it has one.
+     *
+     * @return The service's largest area, or an empty optional if it hasn't been set
+     */
+    public OptionalLong getMaxArea() {
+        return myMaxArea == 0 ? OptionalLong.empty() : OptionalLong.of(myMaxArea);
+    }
+
+    /**
+     * Gets the largest height that the image service returns, if it has one.
+     *
+     * @return The service's largest height, or an empty optional if it hasn't been set
+     */
+    public OptionalInt getMaxHeight() {
+        return myMaxHeight == 0 ? OptionalInt.empty() : OptionalInt.of(myMaxHeight);
+    }
+
+    /**
+     * Gets the largest width that the image service returns, if it has one.
+     *
+     * @return The service's largest width, or an empty optional if it hasn't been set
+     */
+    public OptionalInt getMaxWidth() {
+        return myMaxWidth == 0 ? OptionalInt.empty() : OptionalInt.of(myMaxWidth);
     }
 
     /**
@@ -165,6 +219,71 @@ abstract class AbstractImageService<T extends AbstractImageService<T>> extends A
     @SuppressWarnings({ JDK.UNCHECKED })
     public T setExtraFormats(final List<Format> aFormatList) {
         myFormats = aFormatList;
+        return (T) this;
+    }
+
+    /**
+     * Sets the image service's extra features, replacing any it already has.
+     *
+     * @param aFeatureList A list of extra features
+     * @return This service
+     */
+    @SuppressWarnings({ JDK.UNCHECKED })
+    public T setExtraFeatures(final List<Feature> aFeatureList) {
+        myFeatures = new ArrayList<>(aFeatureList);
+        return (T) this;
+    }
+
+    /**
+     * Sets the image service's extra features, replacing any it already has.
+     *
+     * @param aFeatureArray An array of extra features
+     * @return This service
+     */
+    public T setExtraFeatures(final Feature... aFeatureArray) {
+        return setExtraFeatures(Arrays.asList(aFeatureArray));
+    }
+
+    /**
+     * Sets the largest area, in pixels, that the image service returns. An area of 0 removes it.
+     *
+     * @param aMaxArea A largest area
+     * @return This image service
+     * @throws IllegalArgumentException If the area is negative
+     */
+    @SuppressWarnings({ JDK.UNCHECKED })
+    public T setMaxArea(final long aMaxArea) {
+        if (aMaxArea < 0) {
+            throw new IllegalArgumentException(LOGGER.getMessage(MessageCodes.JPA_207, ImageAPI.MAX_AREA, aMaxArea));
+        }
+
+        myMaxArea = aMaxArea;
+        return (T) this;
+    }
+
+    /**
+     * Sets the largest height that the image service returns. A height of 0 removes it.
+     *
+     * @param aMaxHeight A largest height
+     * @return This image service
+     * @throws IllegalArgumentException If the height is negative
+     */
+    @SuppressWarnings({ JDK.UNCHECKED })
+    public T setMaxHeight(final int aMaxHeight) {
+        myMaxHeight = checkDimension(ImageAPI.MAX_HEIGHT, aMaxHeight);
+        return (T) this;
+    }
+
+    /**
+     * Sets the largest width that the image service returns. A width of 0 removes it.
+     *
+     * @param aMaxWidth A largest width
+     * @return This image service
+     * @throws IllegalArgumentException If the width is negative
+     */
+    @SuppressWarnings({ JDK.UNCHECKED })
+    public T setMaxWidth(final int aMaxWidth) {
+        myMaxWidth = checkDimension(ImageAPI.MAX_WIDTH, aMaxWidth);
         return (T) this;
     }
 
@@ -299,6 +418,13 @@ abstract class AbstractImageService<T extends AbstractImageService<T>> extends A
         aService.myProtocolIsSet = myProtocolIsSet;
         aService.myWidth = myWidth;
         aService.myHeight = myHeight;
+        aService.myMaxWidth = myMaxWidth;
+        aService.myMaxHeight = myMaxHeight;
+        aService.myMaxArea = myMaxArea;
+
+        if (myFeatures != null) {
+            aService.myFeatures = new ArrayList<>(myFeatures); // Features are immutable
+        }
 
         if (myFormats != null) {
             aService.myFormats = new ArrayList<>(myFormats); // Format(s) are immutable

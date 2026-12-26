@@ -4,8 +4,10 @@ package info.freelibrary.iiif.presentation.v3.services;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.OptionalLong;
 
 import info.freelibrary.iiif.presentation.v3.Service;
+import info.freelibrary.iiif.presentation.v3.services.image.Feature;
 import info.freelibrary.iiif.presentation.v3.services.image.Format;
 import info.freelibrary.iiif.presentation.v3.services.image.Quality;
 import info.freelibrary.iiif.presentation.v3.services.image.Size;
@@ -22,6 +24,34 @@ public sealed interface ImageService extends Service permits ImageService2, Imag
      * @return The list of extra formats
      */
     List<Format> getExtraFormats();
+
+    /**
+     * Gets the image service's extra features: those it supports beyond its compliance level.
+     *
+     * @return The list of extra features
+     */
+    List<Feature> getExtraFeatures();
+
+    /**
+     * Gets the largest area, in pixels, that the image service returns, if it has one.
+     *
+     * @return The largest area, or an empty optional if it hasn't been set
+     */
+    OptionalLong getMaxArea();
+
+    /**
+     * Gets the largest height that the image service returns, if it has one.
+     *
+     * @return The largest height, or an empty optional if it hasn't been set
+     */
+    OptionalInt getMaxHeight();
+
+    /**
+     * Gets the largest width that the image service returns, if it has one.
+     *
+     * @return The largest width, or an empty optional if it hasn't been set
+     */
+    OptionalInt getMaxWidth();
 
     /**
      * Gets the image service's extra qualities.
@@ -96,6 +126,49 @@ public sealed interface ImageService extends Service permits ImageService2, Imag
      * @return This image service
      */
     ImageService setExtraQualities(Quality... aQualityArray);
+
+    /**
+     * Sets the image service's extra features, replacing any it already has.
+     *
+     * @param aFeatureList A list of extra features
+     * @return This image service
+     */
+    ImageService setExtraFeatures(List<Feature> aFeatureList);
+
+    /**
+     * Sets the image service's extra features, replacing any it already has.
+     *
+     * @param aFeatureArray An array of extra features
+     * @return This image service
+     */
+    ImageService setExtraFeatures(Feature... aFeatureArray);
+
+    /**
+     * Sets the largest area, in pixels, that the image service returns. An area of 0 removes it.
+     *
+     * @param aMaxArea A largest area
+     * @return This image service
+     * @throws IllegalArgumentException If the area is negative
+     */
+    ImageService setMaxArea(long aMaxArea);
+
+    /**
+     * Sets the largest height that the image service returns. A height of 0 removes it.
+     *
+     * @param aMaxHeight A largest height
+     * @return This image service
+     * @throws IllegalArgumentException If the height is negative
+     */
+    ImageService setMaxHeight(int aMaxHeight);
+
+    /**
+     * Sets the largest width that the image service returns. A width of 0 removes it.
+     *
+     * @param aMaxWidth A largest width
+     * @return This image service
+     * @throws IllegalArgumentException If the width is negative
+     */
+    ImageService setMaxWidth(int aMaxWidth);
 
     /**
      * Sets the image service's height. A height of 0 removes it.

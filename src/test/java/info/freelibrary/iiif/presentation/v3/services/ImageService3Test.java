@@ -3,15 +3,20 @@ package info.freelibrary.iiif.presentation.v3.services;
 
 import static info.freelibrary.iiif.presentation.v3.utils.TestUtils.assertOptEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
+import java.util.List;
 import java.util.OptionalInt;
+import java.util.OptionalLong;
 import java.util.UUID;
 
 import org.junit.Before;
 import org.junit.Test;
 
 import info.freelibrary.iiif.presentation.v3.services.ImageService3.Profile;
+import info.freelibrary.iiif.presentation.v3.services.image.Feature;
+import info.freelibrary.iiif.presentation.v3.services.image.Format;
 
 /**
  * A ImageService3 test.
@@ -137,5 +142,37 @@ public class ImageService3Test {
     @Test(expected = IllegalArgumentException.class)
     public final void testNegativeHeight() {
         new ImageService3(myID).setHeight(-1);
+    }
+
+    /**
+     * Tests that setting a largest size of 0 removes it, and that a negative one is rejected.
+     */
+    @Test
+    public final void testMaxSizes() {
+        final ImageService3 service = new ImageService3(myID).setMaxWidth(WIDTH).setMaxHeight(HEIGHT).setMaxArea(1L);
+
+        assertEquals(OptionalInt.of(WIDTH), service.getMaxWidth());
+        assertTrue(service.setMaxWidth(0).setMaxHeight(0).setMaxArea(0).getMaxWidth().isEmpty());
+        assertTrue(service.getMaxHeight().isEmpty());
+        assertTrue(service.getMaxArea().isEmpty());
+        assertThrows(IllegalArgumentException.class, () -> service.setMaxArea(-1L));
+        assertThrows(IllegalArgumentException.class, () -> service.setMaxWidth(-1));
+    }
+
+    /**
+     * Tests that a copy's preferred formats and extra features are its own.
+     */
+    @Test
+    public final void testCopyLists() {
+        final ImageService3 service = new ImageService3(myID).setPreferredFormats(Format.WEBP)
+                .setExtraFeatures(Feature.CORS).setMaxArea(1L);
+        final ImageService3 copy = service.copy();
+
+        service.getPreferredFormats().add(Format.PNG);
+        service.getExtraFeatures().add(Feature.MIRRORING);
+
+        assertEquals(List.of(Format.WEBP), copy.getPreferredFormats());
+        assertEquals(List.of(Feature.CORS), copy.getExtraFeatures());
+        assertEquals(OptionalLong.of(1L), copy.getMaxArea());
     }
 }

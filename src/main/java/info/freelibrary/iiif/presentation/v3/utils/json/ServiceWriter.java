@@ -6,15 +6,15 @@ import info.freelibrary.iiif.presentation.v3.services.AuthTokenService1;
 import info.freelibrary.iiif.presentation.v3.services.GeoJsonService;
 import info.freelibrary.iiif.presentation.v3.services.ImageService;
 import info.freelibrary.iiif.presentation.v3.services.ImageService2;
+import info.freelibrary.iiif.presentation.v3.services.ImageService3;
 import info.freelibrary.iiif.presentation.v3.services.OtherService2;
 import info.freelibrary.iiif.presentation.v3.services.OtherService3;
 import info.freelibrary.iiif.presentation.v3.services.PhysicalDimsService;
-import info.freelibrary.iiif.presentation.v3.services.image.Format;
 import info.freelibrary.iiif.presentation.v3.services.image.ImageAPI;
-import info.freelibrary.iiif.presentation.v3.services.image.Quality;
 import info.freelibrary.iiif.presentation.v3.services.image.Size;
 import info.freelibrary.iiif.presentation.v3.services.image.Tile;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
+import info.freelibrary.util.Labeled;
 import io.avaje.json.JsonWriter;
 
 import java.util.List;
@@ -68,22 +68,34 @@ final class ServiceWriter {
             writeOptional(aWriter, JsonKeys.TYPE, aService.getType());
         }
 
-        final List<String> formats = aService.getExtraFormats().stream().map(Format::label).toList();
-        final List<String> qualities = aService.getExtraQualities().stream().map(Quality::label).toList();
+        final List<String> formats = labels(aService.getExtraFormats());
+        final List<String> qualities = labels(aService.getExtraQualities());
+        final List<String> features = labels(aService.getExtraFeatures());
         final Optional<String> profile = aService.getProfile().map(Service.Profile::label);
+        final boolean version2 = aService instanceof ImageService2;
 
-        if (aService instanceof ImageService2 && !(formats.isEmpty() && qualities.isEmpty())) {
-            writeVersion2Profile(aWriter, profile, formats, qualities);
+        if (version2 && hasVersion2ProfileObject(aService, formats, qualities, features)) {
+            writeVersion2Profile(aWriter, profile, aService, formats, qualities, features);
         } else {
             writeOptional(aWriter, JsonKeys.PROFILE, profile);
+
+            if (aService instanceof final ImageService3 v3) {
+                writeStrings(aWriter, ImageAPI.PREFERRED_FORMATS, labels(v3.getPreferredFormats()));
+            }
+
             writeStrings(aWriter, ImageAPI.EXTRA_FORMATS, formats);
             writeStrings(aWriter, ImageAPI.EXTRA_QUALITIES, qualities);
+            writeStrings(aWriter, ImageAPI.EXTRA_FEATURES, features);
         }
         writeOptional(aWriter, ImageAPI.PROTOCOL, aService.getProtocol());
         writeTiles(aWriter, aService.getTiles());
 
         aService.getHeight().ifPresent(height -> writeInt(aWriter, JsonKeys.HEIGHT, height));
         aService.getWidth().ifPresent(width -> writeInt(aWriter, JsonKeys.WIDTH, width));
+
+        if (!version2) {
+            writeMaxSizes(aWriter, aService);
+        }
 
         writeSizes(aWriter, aService.getSizes());
         writeServices(aWriter, aService.getServices());
@@ -149,24 +161,73 @@ final class ServiceWriter {
     }
 
     /**
-     * Writes the profile of an Image API 2 service that has extra formats or qualities. Version 2 has no top-level
-     * fields for them, so they go in an object after the profile's label, in the profile array.
+     * Gets the labels of some labelled values.
+     *
+     * @param aValues Labelled values
+     * @return Their labels
+     */
+    private static List<String> labels(final List<? extends Labeled> aValues) {
+        return aValues.stream().map(Labeled::label).toList();
+    }
+
+    /**
+     * Tells whether an Image API 2 service needs an object in its profile array.
+     *
+     * @param aService An Image API 2 service
+     * @param aFormats The extra formats' labels
+     * @param aQualities The extra qualities' labels
+     * @param aFeatures The extra features' labels
+     * @return Whether the service has anything that goes in the object
+     */
+    private static boolean hasVersion2ProfileObject(final ImageService aService, final List<String> aFormats,
+            final List<String> aQualities, final List<String> aFeatures) {
+        final boolean hasLists = !(aFormats.isEmpty() && aQualities.isEmpty() && aFeatures.isEmpty());
+        final boolean hasMaxSizes = aService.getMaxWidth().isPresent() || aService.getMaxHeight().isPresent()
+                || aService.getMaxArea().isPresent();
+
+        return hasLists || hasMaxSizes;
+    }
+
+    /**
+     * Writes the profile of an Image API 2 service. Version 2 has no top-level fields for the extra formats,
+     * qualities and features, or for the largest sizes, so they go in an object after the profile's label, in the
+     * profile array.
      *
      * @param aWriter The JSON writer
      * @param aProfile The profile's label, if there is one
+     * @param aService The image service
      * @param aFormats The extra formats' labels
      * @param aQualities The extra qualities' labels
+     * @param aFeatures The extra features' labels
      */
     private static void writeVersion2Profile(final JsonWriter aWriter, final Optional<String> aProfile,
-            final List<String> aFormats, final List<String> aQualities) {
+            final ImageService aService, final List<String> aFormats, final List<String> aQualities,
+            final List<String> aFeatures) {
         aWriter.name(JsonKeys.PROFILE);
         aWriter.beginArray();
         aProfile.ifPresent(aWriter::value);
         aWriter.beginObject();
         writeStrings(aWriter, ImageAPI.FORMATS, aFormats);
         writeStrings(aWriter, ImageAPI.QUALITIES, aQualities);
+        writeStrings(aWriter, ImageAPI.SUPPORTS, aFeatures);
+        writeMaxSizes(aWriter, aService);
         aWriter.endObject();
         aWriter.endArray();
+    }
+
+    /**
+     * Writes the largest width, height and area of an image service, if it has them.
+     *
+     * @param aWriter The JSON writer
+     * @param aService The image service
+     */
+    private static void writeMaxSizes(final JsonWriter aWriter, final ImageService aService) {
+        aService.getMaxWidth().ifPresent(width -> writeInt(aWriter, ImageAPI.MAX_WIDTH, width));
+        aService.getMaxHeight().ifPresent(height -> writeInt(aWriter, ImageAPI.MAX_HEIGHT, height));
+        aService.getMaxArea().ifPresent(area -> {
+            aWriter.name(ImageAPI.MAX_AREA);
+            aWriter.value(area);
+        });
     }
 
     /**

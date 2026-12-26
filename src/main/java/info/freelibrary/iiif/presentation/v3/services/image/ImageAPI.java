@@ -21,6 +21,24 @@ public final class ImageAPI {
     /** The extra qualities in an Image API 2 profile object, which version 3 calls extra qualities. */
     public static final String QUALITIES = "qualities";
 
+    /** The key for an Image API 2 profile object's supported features. */
+    public static final String SUPPORTS = "supports";
+
+    /** The key for an image service's extra features (Image API 3). */
+    public static final String EXTRA_FEATURES = "extraFeatures";
+
+    /** The key for the largest area an image service returns. */
+    public static final String MAX_AREA = "maxArea";
+
+    /** The key for the largest height an image service returns. */
+    public static final String MAX_HEIGHT = "maxHeight";
+
+    /** The key for the largest width an image service returns. */
+    public static final String MAX_WIDTH = "maxWidth";
+
+    /** The key for an image service's preferred formats (Image API 3). */
+    public static final String PREFERRED_FORMATS = "preferredFormats";
+
     /** The image API's protocol. */
     public static final String PROTOCOL = "protocol";
 

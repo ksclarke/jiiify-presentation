@@ -9,6 +9,8 @@ import info.freelibrary.iiif.presentation.v3.services.GeoJsonService;
 import info.freelibrary.iiif.presentation.v3.services.KioskCookieService1;
 import info.freelibrary.iiif.presentation.v3.services.LoginCookieService1;
 import info.freelibrary.iiif.presentation.v3.services.OtherService;
+import info.freelibrary.iiif.presentation.v3.services.OtherService2;
+import info.freelibrary.iiif.presentation.v3.services.OtherService3;
 import info.freelibrary.iiif.presentation.v3.services.PhysicalDimsService;
 import info.freelibrary.iiif.presentation.v3.utils.JsonKeys;
 import io.avaje.json.JsonWriter;
@@ -177,6 +179,15 @@ final class OtherServiceWriter {
         writeOptional(aWriter, aVersion2 ? JsonKeys.V2_ID : JsonKeys.ID, aService.getID());
         writeOptional(aWriter, aVersion2 ? JsonKeys.V2_TYPE : JsonKeys.TYPE, aService.getType());
         writeProfile(aWriter, aService.getProfile());
+
+        switch (aService) {
+            case final OtherService2 v2 -> v2.getLabel().ifPresent(label -> writeText(aWriter, JsonKeys.LABEL, label));
+            case final OtherService3 v3 -> v3.getLabel().ifPresent(label -> {
+                aWriter.name(JsonKeys.LABEL);
+                I18nCodec.writeObject(aWriter, label.getI18ns());
+            });
+        }
+
         ServiceWriter.writeServices(aWriter, aService.getServices());
 
         aService.getFormat().ifPresent(format -> writeText(aWriter, JsonKeys.FORMAT, format.toString()));
